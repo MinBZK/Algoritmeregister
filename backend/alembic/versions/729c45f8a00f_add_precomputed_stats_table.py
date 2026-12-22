@@ -5,11 +5,11 @@ Revises: fd3c6095627b
 Create Date: 2024-09-13 17:18:48.551788
 
 """
+
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 from app.schemas import Language
-
 
 # revision identifiers, used by Alembic.
 revision = "729c45f8a00f"

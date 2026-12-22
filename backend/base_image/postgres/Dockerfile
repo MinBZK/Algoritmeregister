@@ -1,3 +1,3 @@
-FROM pgvector/pgvector:pg15-trixie
+FROM pgvector/pgvector:pg17-trixie
 
-COPY base_image/postgres/tsearch_data/ /usr/share/postgresql/15/tsearch_data/
+COPY base_image/postgres/tsearch_data/ /usr/share/postgresql/17/tsearch_data/

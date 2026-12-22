@@ -1,66 +1,212 @@
-[tool.poetry]
-name = "areg-packages"
+[project]
+name = "areg-be-packages"
 version = "0.1.0"
 description = ""
-authors = ["Alg Reg"]
-
-[tool.poetry.dependencies]
-python = "^3.12"
-SQLAlchemy = "^2.0.21"
-python-dotenv = "^0.21.0"
-alembic = "^1.8.1"
-psycopg2-binary = "^2.9.5"
-openpyxl = "^3.0.10"
-python-slugify = "^7.0.0"
-cryptography = "^41.0.7"
-passlib = "^1.7.4"
-wheel = "^0.38.1"
-pytest = "^7.1.2"
-coverage = "^6.0"
-pyjwt = {version = "2.10.0", extras = ["crypto"]}
-certifi = "^2023.5.7"
-slowapi = "^0.1.8"
-lxml = "^4.9.2"
-pytest-mock = "^3.11.1"
-python-docx = "^0.8.11"
-flake8 = "^5.0.4"
-black = {extras = ["jupyter"], version = "^22.10.0"}
-pymupdf = "^1.23.2"
-reportlab = "^4.0.4"
-delayed_assert = "^0.3.6"
-deepl = "^1.16.1"
-pyotp = "^2.9.0"
-fastapi-cache2 = "^0.2.1"
-fastapi-utils = "^0.7.0"
-beautifulsoup4 = "^4.12.3"
-plotly = "^5.22.0"
-kaleido = [
-    # Newest version hangs on Windows, see https://github.com/plotly/Kaleido/issues/110
-    {version = "0.1.0post1", markers = "platform_system == 'Windows'" },
-    {version = "0.2.1", markers = "platform_system != 'Windows'"}
+requires-python = "==3.13.*"
+dependencies = [
+    "SQLAlchemy>=2.0.49",
+    "python-dotenv>=0.21.0",
+    "alembic>=1.8.1",
+    "psycopg2-binary>=2.9.5",
+    "openpyxl>=3.0.10",
+    "python-slugify>=7.0.0",
+    "cryptography>=41.0.7",
+    "passlib>=1.7.4",
+    "wheel>=0.38.1",
+    "PyJWT[crypto]>=2.13.0",
+    "certifi>=2023.5.7",
+    "slowapi>=0.1.8",
+    "lxml>=4.9.2",
+    "lxml-html-clean>=0.1.0",
+    "python-docx>=0.8.11",
+    "pymupdf>=1.23.2",
+    "reportlab>=4.0.4",
+    "deepl>=1.16.1",
+    "pyotp>=2.9.0",
+    "fastapi-cache2>=0.2.1",
+    "fastapi-utils>=0.7.0",
+    "beautifulsoup4>=4.12.3",
+    "pyyaml>=6.0.1",
+    # Newest kaleido hangs on Windows, see https://github.com/plotly/Kaleido/issues/110
+    # kaleido==0.1.0post1 (Windows) and kaleido==0.2.1 (Linux) both only support plotly <6.0
+    "plotly>=5.22.0,<6.0",
+    "kaleido==0.1.0post1; platform_system == 'Windows'",
+    "kaleido==0.2.1; platform_system != 'Windows'",
+    "pandas>=2.2.3",
+    "pgvector>=0.3.2",
+    "snowballstemmer>=2.2.0",
+    "nltk>=3.8.1",
+    "transformers>=4.43.4",
+    "torch==2.14.0; platform_system == 'Windows'",
+    "torch @ https://download.pytorch.org/whl/cpu/torch-2.14.0%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl; platform_system != 'Windows'",
+    "numpy>=1.25.2",
+    "fastapi[standard]>=0.136.1",
+    "asgi-correlation-id>=4.3.4",
+    "python-json-logger>=2.0.7",
+    "pydantic>=2.13.4",
+    "python-keycloak>=5.1.1",
+    "pydantic-settings>=2.14.1",
+    "thefuzz[speedup]>=0.22.1",
+    "markdown>=3.10.3",
+    "pymdown-extensions>=11.0.1",
+    "boto3>=1.40.69",
+    "clamd>=1.0.2",
+    "pypdf>=7.0.1",
 ]
-pandas = "^2.2.3"
-pgvector = "^0.3.2"
-snowballstemmer = "^2.2.0"
-nltk = "^3.8.1"
-transformers = "^4.43.4"
-tensor = "^0.3.6"
-torch = [
-    {version = "2.6.0", markers = "platform_system == 'Windows'" },
-    {url = "https://download.pytorch.org/whl/cpu/torch-2.6.0%2Bcpu-cp312-cp312-linux_x86_64.whl", markers = "platform_system != 'Windows'"}
+
+[project.optional-dependencies]
+dev = [
+    # Testing
+    "pytest>=7.1.2",
+    "pytest-mock>=3.11.1",
+    "pytest-cov>=7.0.0",
+    "coverage>=6.0",
+    "delayed_assert>=0.3.6",
+
+    # Code quality
+    "ruff>=0.14.0",
+    "ty>=0.0.14",
+
+    # Development tools
+    "ipykernel>=6.16.2",
+    "opentelemetry-sdk>=1.45.1",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.1",
 ]
-numpy = "^1.25.2"
-fastapi = "^0.115.6"
-python-keycloak = "^5.1.1"
-pydantic-settings = "^2.7.0"
-thefuzz = {extras = ["speedup"], version = "^0.22.1"}
 
-[tool.poetry.dev-dependencies]
-ipykernel = "^6.16.2"
-
-[tool.poetry.group.dev.dependencies]
-black = {version = "^22.10.0", allow-prereleases = true}
+[tool.uv]
+package = false
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.12",
+]
+
+# ==============================================================================
+# Ruff Configuration
+# ==============================================================================
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    ".pytest_cache",
+    "alembic/versions",
+    "app/notebooks",
+]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "ARG", "SIM", "RUF", "PTH", "T20", "G", "S"]
+ignore = [
+    "E501",   # line too long (formatter handles this)
+    "B008",   # FastAPI Depends() in default arg
+    "B904",   # raise from (not always applicable)
+    "T201",   # print() allowed in scripts
+    "ARG001", # unused function arg — FastAPI/SQLAlchemy require these in signatures
+    "ARG005", # unused lambda arg — framework callbacks
+    # PTH* deferred: pathlib upgrades are a follow-up refactor PR
+    "PTH123", # open() → Path.open()
+    "PTH208", # os.listdir() → Path.iterdir()
+    "PTH110", # os.path.exists() → Path.exists()
+    "PTH118", # os.path.join() → Path
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert, use fake credentials and call fixed commands; none of that ships.
+"tests/**" = ["S101", "S105", "S106", "S110", "S113", "S603"]
+# Every query here is concatenated from module-level constants; request values
+# are always bound parameters.
+"app/services/rag/retrieval.py" = ["S608"]
+"app/main.py" = ["E402"]
+"app/api.py" = ["E402"]
+"alembic/env.py" = ["E402"]
+# Intentional Unicode (curly quotes / dashes) in Dutch PDF canvas strings
+"app/controllers/pdf_wrapper/canvas.py" = ["RUF001"]
+# Abstract base without @abstractmethod — Keycloak repo uses duck-typing pattern
+"app/services/keycloak/repository.py" = ["B024"]
+# Broad Exception catch in tests is acceptable for integration smoke tests
+"tests/test_pdf_download.py" = ["B017"]
+"tests/test_word_download.py" = ["B017"]
+# FakeClient.embed(model, texts) mirrors the real BigoClient signature; model is unused
+"tests/rag/test_indexer.py" = ["ARG002"]
+"tests/rag/test_retrieval.py" = ["ARG002"]
+# _Client.chat(model, messages, max_tokens, temperature) mirrors BigoClient.chat's real signature
+"tests/rag/test_planner.py" = ["ARG002"]
+"tests/rag/test_chat.py" = ["ARG002"]
+"tests/rag/test_passage.py" = ["ARG002"]
+# FakeBackgroundTasks.add_task(func, *args, **kwargs) mirrors BackgroundTasks' real signature; kwargs is unused
+"tests/rag/test_publish_hook.py" = ["ARG002"]
+# _CannedChat.chat/chat_stream mirror BigoClient's real signature; most args are unused
+# One-off scripts, deprecated ETL folder, and notebooks: f-string logging is fine
+"scripts/**/*.py" = ["G004"]
+"etl/**/*.py" = ["G004"]
+"misc/**/*.py" = ["G004"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "common", "tests", "alembic"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+# ==============================================================================
+# Type Checker Configuration
+# ==============================================================================
+# ty (Astral) is the single type checker — invoked by `make typecheck`
+# (`uv run ty check app common alembic tests`, the version in uv.lock; upgrade
+# with `uv lock --upgrade-package ty`). Suppress only with
+# `# ty: ignore[rule-code]`; the legacy PEP-484 `# type: ignore` form has
+# been removed project-wide and pyright config dropped (no IDE-only checker).
+
+# ==============================================================================
+# Pytest Configuration
+# ==============================================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--cov=app",
+    "--cov=common",
+    "--cov-report=term-missing",
+    "--cov-report=json:coverage.json",
+    "--strict-markers",
+    "-v",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+    "critical: fast-feedback gate (run via `make test-critical`)",
+    "slow: slow tests (deselect with `-m 'not slow'`)",
+    "integration: integration tests requiring DB or network",
+]
+
+# ==============================================================================
+# Coverage Configuration
+# ==============================================================================
+[tool.coverage.run]
+source = ["app", "common"]
+omit = [
+    "*/tests/*",
+    "*/alembic/*",
+    "*/__pycache__/*",
+    "*/app/notebooks/*",
+    "*/app/data/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+
+[tool.fastapi]
+entrypoint = "app.main:app"

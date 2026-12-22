@@ -5,9 +5,9 @@ Revises:
 Create Date: 2023-03-07 16:56:50.020821
 
 """
+
 from alembic import op
 import sqlalchemy as sa
-
 
 # revision identifiers, used by Alembic.
 revision = "845b0b6e654f"
@@ -63,7 +63,6 @@ def upgrade() -> None:
         sa.Column("url", sa.VARCHAR(length=1024), nullable=True),
         sa.Column("contact_email", sa.VARCHAR(length=1024), nullable=True),
         sa.Column("area", sa.VARCHAR(length=1024), nullable=True),
-        sa.Column("lang", sa.VARCHAR(length=1024), nullable=True),
         sa.Column("revision_date", sa.VARCHAR(length=1024), nullable=True),
         sa.Column("description", sa.VARCHAR(length=10000), nullable=True),
         sa.Column("application_url", sa.VARCHAR(length=1024), nullable=True),

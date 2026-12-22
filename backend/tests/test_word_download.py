@@ -1,18 +1,19 @@
-import pytest
 import json
-from fastapi.responses import StreamingResponse
-from fastapi.exceptions import HTTPException
 
+import pytest
+from fastapi.exceptions import HTTPException
+from fastapi.responses import StreamingResponse
+
+from app import schemas
 from app.controllers import word_download
 from app.middleware.middleware import get_db
-from app import schemas
 
 db = next(get_db())
 
 
 def dummy_org_data() -> list[schemas.AlgoritmeVersionDB]:
     filename = "tests/files/db_output_1.json"
-    with open(filename, "r") as file:
+    with open(filename) as file:
         content = json.load(file)
 
     return [schemas.AlgoritmeVersionDB(**c) for c in content]

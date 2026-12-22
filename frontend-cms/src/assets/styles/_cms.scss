@@ -1,0 +1,216 @@
+// Additions the design proposal does not cover: states the real app needs,
+// and the bridge that makes the remaining Vuetify and PrimeVue components
+// follow the --ar-* tokens. Kept apart from _tokens.scss/_components.scss so
+// those stay a straight copy of the design. See docs/CMS_DESIGN_SYSTEM.md.
+
+/* --- Extra component states --------------------------------------------- */
+.ar-toast--error {
+  background: var(--ar-red-700);
+  color: var(--ar-grey-000);
+}
+:root[data-theme='dark'] .ar-toast--error {
+  background: var(--ar-red-600);
+  color: var(--ar-grey-000);
+}
+.ar-toast__close {
+  margin-left: var(--ar-space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  font-size: var(--ar-size-13);
+}
+.ar-toast ul {
+  margin: var(--ar-space-1) 0 0;
+  padding-left: var(--ar-space-4);
+}
+
+.ar-notice--warning {
+  border-left-color: var(--ar-status-draft-dot);
+}
+.ar-notice--warning svg {
+  color: var(--ar-status-draft-dot);
+}
+
+.ar-button:disabled,
+.ar-button[aria-disabled='true'],
+.ar-iconbutton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ar-button--primary:disabled:hover,
+.ar-button--primary[aria-disabled='true']:hover {
+  background: var(--ar-action-primary-bg);
+}
+.ar-button.is-loading {
+  cursor: progress;
+}
+
+.ar-dirty {
+  display: block;
+  font-size: var(--ar-size-13);
+  color: var(--ar-status-draft-text);
+}
+
+.ar-field__error {
+  font-size: var(--ar-size-12);
+  color: var(--ar-action-danger-text);
+  margin-top: var(--ar-space-1);
+}
+
+.ar-callkey {
+  font-family: var(--ar-font-mono);
+  font-size: var(--ar-size-12);
+  color: var(--ar-text-muted);
+}
+
+/* Menu that opens from a tree row's "meer acties" button. */
+.ar-rowmenu {
+  position: relative;
+}
+.ar-rowmenu .ar-menu {
+  left: auto;
+  right: 0;
+  min-width: 12rem;
+}
+.ar-menu__item--danger {
+  color: var(--ar-action-danger-text);
+}
+
+/* A row inside .ar-tree that belongs to a group (AR fields). */
+.ar-tree__row--child {
+  padding-left: var(--ar-space-8);
+}
+
+/* --- Vuetify bridge -------------------------------------------------------
+   Vuetify still renders dialogs, data tables and selects. Its colours come
+   from plugins/vuetify.ts; typography, radii and borders come from here. */
+.v-application,
+.v-overlay-container {
+  font-family: var(--ar-font-ui);
+}
+.v-application {
+  background: var(--ar-surface-page);
+  color: var(--ar-text-default);
+}
+.v-btn {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: var(--ar-weight-medium);
+}
+.v-card {
+  border-radius: var(--ar-radius-lg) !important;
+  border: var(--ar-border-hairline) solid var(--ar-border-subtle);
+}
+.v-card-title {
+  font-size: var(--ar-size-18);
+  font-weight: var(--ar-weight-semibold);
+}
+.v-card-actions {
+  gap: var(--ar-space-2);
+  padding: var(--ar-space-3) var(--ar-space-4);
+}
+.v-table {
+  font-size: var(--ar-size-14);
+  border: var(--ar-border-hairline) solid var(--ar-border-subtle);
+  border-radius: var(--ar-radius-lg);
+  box-shadow: var(--ar-shadow-raised);
+}
+.v-table .v-data-table__th,
+.v-table th {
+  color: var(--ar-text-muted) !important;
+  font-weight: var(--ar-weight-semibold) !important;
+  font-size: var(--ar-size-13);
+}
+.v-field {
+  border-radius: var(--ar-radius-md);
+}
+
+/* --- PrimeVue Tree bridge -------------------------------------------------
+   The tree node content is an .ar-tree__row; PrimeVue only supplies the
+   indentation, toggler and drag-and-drop. */
+.ar-tree .p-tree {
+  padding: 0;
+  background: transparent;
+  color: var(--ar-text-default);
+  font-family: var(--ar-font-ui);
+}
+.ar-tree .p-tree-root-children,
+.ar-tree .p-tree-node-children {
+  gap: 0;
+}
+.ar-tree .p-tree-node-children {
+  margin-left: 1.625rem;
+  padding-left: 0;
+  border-left: var(--ar-border-hairline) solid var(--ar-border-subtle);
+}
+/* Left padding leaves room for the grip, which sits before PrimeVue's
+   toggler as in the design (grip · chevron · title). */
+.ar-tree .p-tree-node-content {
+  position: relative;
+  gap: var(--ar-space-2);
+  padding: 0 0 0 calc(var(--ar-space-3) + 1.25rem + var(--ar-space-2));
+  border-radius: 0;
+  border-bottom: var(--ar-border-hairline) solid var(--ar-border-subtle);
+  color: var(--ar-text-default);
+  transition: background var(--ar-duration-fast) var(--ar-ease);
+}
+/* The design draws a separator only under rows that have children (its
+   `.ar-tree__row:last-child` rule), so leaves have none. */
+.ar-tree .p-tree-node-leaf > .p-tree-node-content {
+  border-bottom: 0;
+}
+.ar-tree .ar-tree__grip {
+  position: absolute;
+  left: var(--ar-space-3);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ar-tree .tree-chevron {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform var(--ar-duration-base) var(--ar-ease);
+}
+.ar-tree .tree-chevron.is-open {
+  transform: rotate(90deg);
+}
+.ar-tree .p-tree-node-content:hover {
+  background: var(--ar-surface-hover) !important;
+}
+.ar-tree .p-tree-node-content.p-tree-node-selected {
+  background: var(--ar-surface-selected);
+  color: var(--ar-text-default);
+}
+.ar-tree .p-tree-node-toggle-button {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ar-text-subtle);
+  border-radius: var(--ar-radius-sm);
+}
+.ar-tree .p-tree-node-toggle-button:hover {
+  background: none;
+  color: var(--ar-text-default);
+}
+.ar-tree .p-tree-node-label {
+  flex: 1;
+  min-width: 0;
+}
+.ar-tree .p-tree-node:focus-visible > .p-tree-node-content {
+  outline: 3px solid var(--ar-focus-ring);
+  outline-offset: -3px;
+}
+.ar-tree .p-tree-node-drop-point {
+  background: var(--ar-action-primary-bg);
+}
+
+.ar-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--ar-space-2);
+  border: var(--ar-border-hairline) solid var(--ar-border-strong);
+  border-radius: var(--ar-radius-pill);
+  font-size: var(--ar-size-12);
+  font-weight: var(--ar-weight-medium);
+  color: var(--ar-text-muted);
+  white-space: nowrap;
+}

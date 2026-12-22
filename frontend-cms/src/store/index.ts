@@ -1,0 +1,3 @@
+// Utilities
+
+export default createPinia()

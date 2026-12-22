@@ -4,7 +4,7 @@ from typing import TypedDict
 
 from app.schemas.action import StateChangeAction
 
-from ..schemas import Role, Permission
+from ..schemas import Permission, Role
 from . import ICTU_LAST, SELF_PUBLISH_TWO
 
 

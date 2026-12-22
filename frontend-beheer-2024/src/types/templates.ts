@@ -1,15 +1,9 @@
+import type { components } from '.'
 import { FastApiResponse } from '.'
-import { AlgorithmForm } from './algorithm'
+import type { AlgorithmForm } from './algorithm'
 
-export interface AlgorithmDescription {
-  name: string
-  id: string
-}
-
-export interface Supplier {
-  name: string
-  algorithm_descriptions: AlgorithmDescription[]
-}
+export type AlgorithmDescription = components['schemas']['TemplateSummary']
+export type Supplier = components['schemas']['StandardSupplier']
 
 export interface TemplateListResponse extends FastApiResponse {
   data: Supplier[]

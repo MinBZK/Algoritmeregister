@@ -4,13 +4,14 @@ import {
   GetUsersResponse,
   GetUserResponse,
   DeleteUserResponse,
+  User,
   UserNew,
   UserUpdate,
 } from '@/types/user'
 import { AxiosRequestConfig } from 'axios'
 import { backendRequest } from '.'
 
-export interface getUserQuery {
+export interface GetUserQuery {
   role?: string
   org?: string
   limit?: number
@@ -27,7 +28,7 @@ export async function getMe(): Promise<GetUserResponse> {
 }
 
 export async function getUsers(
-  query?: getUserQuery
+  query?: GetUserQuery
 ): Promise<GetUsersResponse> {
   const request: AxiosRequestConfig = {
     method: 'GET',
@@ -35,6 +36,21 @@ export async function getUsers(
     params: query,
   }
   return backendRequest(request)
+}
+
+export const USERS_PAGE_SIZE = 50
+
+export async function getAllUsers(
+  query?: Omit<GetUserQuery, 'limit' | 'skip'>
+): Promise<User[]> {
+  const users: User[] = []
+  for (let skip = 0; ; skip += USERS_PAGE_SIZE) {
+    const { data } = await getUsers({ ...query, limit: USERS_PAGE_SIZE, skip })
+    users.push(...data.users)
+    if (data.users.length < USERS_PAGE_SIZE || users.length >= data.count) {
+      return users
+    }
+  }
 }
 
 export async function createUser(user: UserNew): Promise<CreateUserResponse> {

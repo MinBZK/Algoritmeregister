@@ -1,0 +1,177 @@
+@use 'colors.scss';
+//  '_rijksoverheid.scss';
+//  '_koop_index.scss';
+@use '_koop_main.scss';
+@use '_koop_print.scss';
+@use '_algoritmekader_content.scss';
+@use '_source_passage.scss';
+@use '_ida_widget.scss';
+
+@use '_skiplinks.scss';
+//  '_rijksoverheid-header.scss';
+@use '_fonts.scss';
+@use '_skeleton.scss';
+
+.question-mark {
+  background-image: url(../images/icons/icon-explanation.svg);
+  background-size: 1em !important;
+  background-position: center 50%;
+  background-repeat: no-repeat;
+  padding-right: 2em;
+  padding-left: 2em;
+  cursor: pointer;
+}
+
+.accordion-arrow-right {
+  background-image: url(../images/icons/icon-cta-right.svg);
+  background-size: 1em !important;
+  background-repeat: no-repeat;
+  padding-right: 0em;
+  padding-left: 2em;
+  cursor: pointer;
+}
+
+.accordion-arrow-up {
+  background-image: url(../images/icons/icon-arrow-up-blue.svg);
+  background-size: 1.2em !important;
+  background-repeat: no-repeat;
+  padding-right: 0em;
+  padding-left: 2em;
+  cursor: pointer;
+}
+
+.noselect {
+  user-select: none;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -o-user-select: none;
+}
+
+.no-padding {
+  padding: 0;
+}
+
+.no-margin {
+  margin: 0;
+}
+
+.is-external-link-icon {
+  text-decoration: underline !important;
+  padding-right: 1.25em !important;
+  margin-right: 0.25em !important;
+  background-repeat: no-repeat;
+  background-position: right 3px;
+  background-size: 13px 12px;
+  background-image: url(@/assets/images/icons/icon-link-external.svg) !important;
+}
+
+.is-external-mail-icon {
+  @extend .is-external-link-icon;
+  background-image: url(@/assets/images/icons/icon-mail.svg) !important;
+}
+
+a.is-mail {
+  position: relative;
+}
+
+a.is-mail:after {
+  content: '';
+  display: inline-block;
+  margin: 0 0.25em;
+  background-repeat: no-repeat;
+  background-image: url(@/assets/images/icons/icon-mail.svg);
+  background-position: right center;
+  background-size: 0.75em;
+  width: 1em;
+  height: 0.8em;
+  top: 1px;
+  position: relative;
+}
+
+@media (min-width: 65em) {
+  html {
+    padding-bottom: 0 !important;
+  }
+
+  .page-shell {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100vh;
+  }
+}
+
+a:hover {
+  color: colors.$link-hover;
+}
+
+.no-focus-border {
+  box-shadow: 0 0 0 0 #000 !important;
+  outline: 0;
+}
+
+a:focus {
+  box-shadow: 0 0 0 0 #000 !important;
+  border: 2px dashed colors.$primary-darker;
+  outline: 0;
+}
+
+a {
+  border: 2px solid transparent;
+}
+
+a.focus-border:focus {
+  border-left: 2px dashed colors.$primary-darker;
+  border-right: 2px dashed colors.$primary-darker;
+  border-bottom: 2px dashed colors.$primary-darker;
+}
+
+.word-break {
+  -ms-word-break: break-all;
+  -ms-word-wrap: break-all;
+  -webkit-word-break: break-word;
+  -webkit-word-wrap: break-word;
+  word-break: break-word;
+  word-wrap: break-word;
+  -webkit-hyphens: auto;
+  -moz-hyphens: auto;
+  hyphens: auto;
+}
+
+@media (min-width: 65em) {
+  .row--footer {
+    height: 15em;
+  }
+}
+
+.margin-bottom-0 {
+  margin-bottom: 0em;
+}
+
+.margin-bottom-1 {
+  margin-bottom: 1em;
+}
+
+.margin-bottom-6 {
+  margin-bottom: 6em;
+}
+
+.margin-top-05 {
+  margin-top: 0.5em;
+}
+
+.filter-block-margin {
+  margin: 0.5em 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

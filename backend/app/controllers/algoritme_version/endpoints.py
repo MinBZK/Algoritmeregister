@@ -1,27 +1,29 @@
 from fastapi import HTTPException, status
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+
 from app import models, schemas
+from app.controllers.precomputed_values import calc_highlighted_algorithms
+from app.core.settings import Settings
+from app.crud import (
+    ActionHistoryRepository,
+    AlgoritmeRepository,
+    AlgoritmeVersionRepository,
+    OrganisationRepository,
+    PreComputedValuesRepository,
+    SelfServiceLoggingRepository,
+)
+from app.middleware.authorisation.config._base import Flow
 from app.middleware.authorisation.schemas import State
-from app.services.keycloak import KeycloakUser
-from app.services import translation
-from app.util import upc
-from app.config.settings import Settings
 from app.schemas import Language, OperationEnum, PreComputedValues
+from app.services.keycloak import KeycloakUser
+from app.services.rag.indexer import remove_source
+from app.utils import upc
+from app.utils.logger import get_logger
+
 from .util import (
     find_version_changes,
 )
-from app.services.algoritme_version import db_list_to_python_list
-from app.repositories import (
-    AlgoritmeVersionRepository,
-    OrganisationRepository,
-    AlgoritmeRepository,
-    ActionHistoryRepository,
-    PreComputedValuesRepository,
-)
-from app.util.logger import get_logger
-from app.services.translation import LanguageCode
-from app.controllers.precomputed_values import calc_highlighted_algorithms
 
 logger = get_logger(__name__)
 # Version agnostic database handling
@@ -34,9 +36,7 @@ def get_algorithm_summary(
 ) -> list[schemas.AlgorithmSummary]:
     # Gets latest versions.
     algoritme_version_repository = AlgoritmeVersionRepository(db)
-    latest_versions = algoritme_version_repository.get_latest_by_org_by_lang(
-        as_org, Language.NLD
-    )
+    latest_versions = algoritme_version_repository.get_latest_by_org_by_lang(as_org, Language.NLD)
     published_versions = algoritme_version_repository.get_published_by_org_by_lang(
         as_org, Language.NLD
     )
@@ -59,9 +59,9 @@ def get_algorithm_summary(
         ids.append(algo.id)
 
     # This is a list of all history associated with the algoritme_version entries.
-    algos_history = (
-        db.query(models.ActionHistory)
-        .filter(
+    stmt = (
+        select(models.ActionHistory)
+        .where(
             models.ActionHistory.algoritme_version_id.in_(ids),
             or_(
                 models.ActionHistory.operation == OperationEnum.created,
@@ -71,15 +71,15 @@ def get_algorithm_summary(
             ),
         )
         .order_by(models.ActionHistory.create_dt.desc())
-        .all()
     )
+    algos_history = db.execute(stmt).scalars().all()
 
     # This dict describes who edited the algoritme_version last.
     # structure:
     #   algoritme_version_id : user_id
     # published_ids = {
-    #   '12345678': 'example@ictu.nl',
-    #   '11111111': 'example2@ictu.nl',
+    #   '12345678': 'example@example.org',
+    #   '11111111': 'example2@example.org',
     # }
     last_edited = {}
     for history_point in algos_history:
@@ -102,6 +102,7 @@ def get_algorithm_summary(
                 current_version_released=latest_algo.state == State.STATE_2,
                 current_version_published=latest_algo.state == State.PUBLISHED,
                 last_update_by=last_edited.get(latest_algo.id) or "Onbekend",
+                alg_version_id=latest_algo.id,
             )
         )
     summary_list.sort(key=lambda x: x.last_update_dt, reverse=True)
@@ -113,9 +114,7 @@ def get_one_newest(
     db: Session,
 ) -> schemas.AlgoritmeVersionDB:
     algoritme_version_repository = AlgoritmeVersionRepository(db)
-    newest_algo = algoritme_version_repository.get_latest_by_lars_by_lang(
-        lars, Language.NLD
-    )
+    newest_algo = algoritme_version_repository.get_latest_by_lars_by_lang(lars, Language.NLD)
     if not newest_algo:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -127,17 +126,16 @@ def get_one_newest(
 def get_one_published(
     lars: str,
     db: Session,
-) -> schemas.AlgoritmeVersionDB:
+    api_version: str,
+) -> schemas.versions.AlgorithmBase:
     algoritme_version_repository = AlgoritmeVersionRepository(db)
-    newest_algo = algoritme_version_repository.get_published_by_lars_by_lang(
-        lars, Language.NLD
-    )
+    newest_algo = algoritme_version_repository.get_published_by_lars_by_lang(lars, Language.NLD)
     if not newest_algo:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Er is geen gepubliceerd algoritme met LARS-code: {lars}.",
         )
-    return newest_algo
+    return schemas.versions.algoritme_version_db_to_algorithm_output(newest_algo, api_version)
 
 
 def post_one(
@@ -178,115 +176,18 @@ def post_one(
         user_id=user.username,
     )
     action_history_repo.add(action)
-    return schemas.NewAlgorithmResponse(lars_code=new_lars)
 
+    # Check user flow from organisation table
+    if org.flow is Flow.SELF_PUBLISH_TWO:
+        # if self-publish two flow then log to self_service table
+        self_service_logging_repo = SelfServiceLoggingRepository(db)
+        self_service_logging = schemas.SelfServiceLoggingIn(
+            algoritme_version_id=algoritme_version_db.id,
+            user_id=user.username,
+        )
+        self_service_logging_repo.add(self_service_logging)
 
-def apply_translation(
-    algo: models.AlgoritmeVersion,
-    db: Session,
-    username: str,
-    language: LanguageCode = LanguageCode.ENGLISH,
-) -> schemas.AlgoritmeVersionIn:
-    algo = db_list_to_python_list(algo)
-    preprocessor = translation.Preprocessor(
-        algo,
-        attrs_to_delete=[
-            "id",
-            "create_dt",
-            "algoritme",
-            "lars",
-            "owner",
-            "published",
-            "released",
-            "preview_active",
-            "state",
-        ],
-        target_lang=language.value,
-    )
-    # 1. Add the non-translatable fields as-is
-    translated_dict = preprocessor.get_non_translatable_fields()
-
-    # 2. Add translations for fields that have a list as value
-    list_fields = preprocessor.get_list_fields()
-    list_translator = translation.ListValuesTranslator(
-        field_dict=list_fields,
-        organisation_name=algo.organization,
-        algorithm_name=algo.name,
-    )
-    translation_response = list_translator.translate(
-        preprocessor.translation_spec["default_translations"]
-    )
-    translated_dict.update(translation_response.fields)
-
-    # 3. Add translations for fields that need automatic translation
-    auto_translate_fields = preprocessor.get_auto_translate_fields()
-    auto_translator = translation.AutoTranslator(
-        field_dict=auto_translate_fields,
-        target_lang=language,
-        organisation_name=algo.organization,
-        algorithm_name=algo.name,
-    )
-    translation_response = auto_translator.translate()
-    translated_dict.update(translation_response.fields)
-
-    # 4. Translate the fields that have a default translation
-    default_translator = translation.DefaultValuesTranslator(
-        field_dict=preprocessor.get_default_translate_fields(),
-        target_lang=language,
-        organisation_name=algo.organization,
-        algorithm_name=algo.name,
-    )
-    translation_response = default_translator.translate(
-        preprocessor.translation_spec["default_translations"]
-    )
-    translated_dict.update(translation_response.fields)
-
-    # 5. Truncate the fields that are too long
-    preprocessor.truncate_fields(translated_dict)
-
-    # 6. Save the translations
-    algoritme_version = save_translation(algo, db, translated_dict, username, language)
-    return algoritme_version
-
-
-def save_translation(
-    algo: models.AlgoritmeVersion,
-    db: Session,
-    translated_dict,
-    username: str,
-    language=LanguageCode.ENGLISH,
-):
-    """
-    Saves the translation to the database.
-    """
-    lang_code_map = {
-        LanguageCode.ENGLISH: Language.ENG,
-        LanguageCode.FRISIAN: Language.FRY,
-    }
-    algoritme_version = schemas.AlgoritmeVersionIn(
-        **translated_dict, state=State.PUBLISHED
-    )
-    algoritme_version.language = lang_code_map[language]
-    algoritme_version.create_dt = algo.create_dt  # Date should be the same
-
-    algoritme_version_repository = AlgoritmeVersionRepository(db)
-    algoritme_version_db = algoritme_version_repository.add(algoritme_version)
-
-    action_history_repository = ActionHistoryRepository(db)
-    action = schemas.ActionHistoryIn(
-        algoritme_version_id=algoritme_version_db.id,
-        operation=OperationEnum.created,
-        user_id=username,
-    )
-    action_history_repository.add(action)
-    action = schemas.ActionHistoryIn(
-        algoritme_version_id=algoritme_version_db.id,
-        operation=OperationEnum.published,
-        user_id=username,
-    )
-    action_history_repository.add(action)
-
-    return algoritme_version
+    return schemas.NewAlgorithmResponse(lars_code=new_lars, alg_version_id=algoritme_version_db.id)
 
 
 def update_new_version(
@@ -303,9 +204,7 @@ def update_new_version(
     if not algoritme:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "ALGORITHM_NOT_FOUND")
 
-    latest_version = algoritme_version_repo.get_latest_by_lars_by_lang(
-        lars, Language.NLD
-    )
+    latest_version = algoritme_version_repo.get_latest_by_lars_by_lang(lars, Language.NLD)
     if not latest_version:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "ALGORITHM_NOT_FOUND")
     change_found = find_version_changes(
@@ -316,16 +215,14 @@ def update_new_version(
 
     # Expire the previous version
     if latest_version.state != State.PUBLISHED:
-        logger.warning("The state change to expired is not logged")
         algoritme_version_repo.update_state_by_id(latest_version.id, State.EXPIRED)
-        # TODO: Add expired as option to operations.
-        # action_history_repo.add(
-        #     ActionHistoryIn(
-        #         algoritme_version_id=latest_version.id,
-        #         operation=OperationEnum.expired,
-        #         user_id=user.username,
-        #     )
-        # )
+        action_history_repo.add(
+            schemas.ActionHistoryIn(
+                algoritme_version_id=latest_version.id,
+                operation=OperationEnum.expired,
+                user_id=user.username,
+            )
+        )
 
     # Build new version
     new_version = schemas.AlgoritmeVersionIn(
@@ -341,6 +238,23 @@ def update_new_version(
             operation=OperationEnum.new_version,
             user_id=user.username,
         )
+    )
+    # Add self service logging if applicable
+    organisation_repo = OrganisationRepository(session=db)
+    org = organisation_repo.get_by_org_id(new_version.org_id)
+    if not org:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="ORG_NOT_FOUND")
+    # Check user flow from organisation table
+    if org.flow is Flow.SELF_PUBLISH_TWO:
+        # if self-publish two flow then log to self_service table
+        self_service_logging_repo = SelfServiceLoggingRepository(db)
+        self_service_logging = schemas.SelfServiceLoggingIn(
+            algoritme_version_id=new_version.id,
+            user_id=user.username,
+        )
+        self_service_logging_repo.add(self_service_logging)
+    return schemas.AlgorithmActionResponse(
+        message="UPDATED_VERSION_CREATED", lars_code=lars, alg_version_id=new_version.id
     )
 
 
@@ -375,20 +289,34 @@ def remove_one(lars: str, db: Session) -> None:
             detail=f"Er is geen algoritme gevonden met LARS-code: ({lars})",
         )
     db.commit()
+    remove_source("publication", lars)
 
 
 def set_archive_status(
     version_id: int,
+    lars: str,
     db: Session,
     archived: bool,
     user_id: str,
 ) -> None:
     algo_version_repo = AlgoritmeVersionRepository(db)
     algo_version = algo_version_repo.get_by_id(version_id)
-    if not algo_version:
+    if not algo_version or algo_version.lars != lars:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Er is geen algoritmeversie gevonden met ID: ({version_id})",
+        )
+    # Archiving is for old, unpublished versions only. Archiving (or
+    # "unarchiving") a PUBLISHED version would take it off the register without
+    # the retract action and its four-eyes check.
+    allowed = algo_version.state not in (State.PUBLISHED, State.ARCHIVED)
+    if not archived:
+        allowed = algo_version.state == State.ARCHIVED
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"INVALID_STATE_FOR_{'ARCHIVE' if archived else 'UNARCHIVE'}: "
+            f"{algo_version.state}",
         )
     new_state = State.ARCHIVED if archived else State.STATE_1
     algo_version_repo.update_state_by_id(version_id, new_state)
@@ -403,12 +331,17 @@ def set_archive_status(
     )
 
 
-def set_highlighted_algorithms(
-    db: Session, key=PreComputedValues.highlighted_algorithms
-) -> None:
-    pre_comp_value_repo = PreComputedValuesRepository(db)
-    for lang in Language:
-        highlighted_algs = calc_highlighted_algorithms(db, lang)
-        data_to_store = {"language": lang, "key": key, "value": highlighted_algs}
-        precomputed_value = schemas.PrecomputedValueIn(**data_to_store)
-        pre_comp_value_repo.add(precomputed_value)
+def set_highlighted_algorithms(db: Session, key=PreComputedValues.highlighted_algorithms) -> None:
+    """Refresh the cached `highlighted_algorithms` precomputed values.
+    Runs as a FastAPI background task after publish/depublish — failures
+    here must not surface as raw ASGI tracebacks, since the user already
+    received their 200. Stale cache is recoverable on the next publish."""
+    try:
+        pre_comp_value_repo = PreComputedValuesRepository(db)
+        for lang in Language:
+            highlighted_algs = calc_highlighted_algorithms(db, lang)
+            data_to_store = {"language": lang, "key": key, "value": highlighted_algs}
+            precomputed_value = schemas.PrecomputedValueIn(**data_to_store)
+            pre_comp_value_repo.add(precomputed_value)
+    except Exception:
+        logger.exception("Failed to refresh highlighted_algorithms precomputed cache")

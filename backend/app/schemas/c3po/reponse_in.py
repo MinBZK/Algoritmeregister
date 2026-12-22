@@ -1,18 +1,17 @@
-from typing import Any, Optional, Union
+import datetime
+from enum import StrEnum
 
 from pydantic import BaseModel
-from enum import Enum
-import datetime
 
 
-class TaskStatus(str, Enum):
+class TaskStatus(StrEnum):
     NEW = "new"
     PENDING = "pending"
     FINISHED = "finished"
     ERROR = "error"
 
 
-class SeverityLevel(str, Enum):
+class SeverityLevel(StrEnum):
     INFO = "info"
     WARNING = "waarschuwing"
     ERROR = "fout"
@@ -32,7 +31,7 @@ class Task(BaseModel):
     id: int
     processing_request_id: int
     feedback_message: str | None = None
-    result: Optional[Union[str, list[Any], dict[str, Any]]]
+    result: str | list[object] | dict[str, object] | None
     status: TaskStatus
     passed: bool | None = None
     created_at: datetime.datetime

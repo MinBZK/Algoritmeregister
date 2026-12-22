@@ -1,5 +1,6 @@
 from app.schemas.action import EmailType, StateChangeAction
-from ..schemas import Role, Permission, State
+
+from ..schemas import Permission, Role, State
 
 """
 The original publication flow: One person at the organisation 'releases' the content

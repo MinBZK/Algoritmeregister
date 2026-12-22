@@ -1,7 +1,9 @@
 import datetime
+
 from pydantic import BaseModel, ConfigDict
-from app.schemas.misc import Language, PreComputedValues
+
 from app.schemas.algoritme_version import HighlightedAlgorithmResponse
+from app.schemas.misc import Language, PreComputedValues
 
 
 class PrecomputedValue(BaseModel):

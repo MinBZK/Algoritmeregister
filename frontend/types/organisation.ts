@@ -1,4 +1,5 @@
 import type { Algoritme } from './algoritme'
+import type { components } from '.'
 import type {
   OrganisationFilterData,
   OrganisationSelectedFilter,
@@ -12,26 +13,23 @@ export interface OrganisationPage {
   algoritme_versions: Algoritme[]
 }
 
-export interface Organisation {
-  code: string
-  count: string
-  name: string
-  show_page: boolean
-  type: string
-  org_id: string
-}
+export type Organisation = components['schemas']['OrganisationOverview']
 
-export interface OrganisationMappingResult {
-  name: string
-  code: string
-  org_id: string
-  show_page: boolean
-  count: number
-}
+export type OrganisationMappingResult =
+  components['schemas']['OrganisationMappingResult']
 
-export interface OrganisationSearchSuggestionResponse {
-  organisations: OrganisationMappingResult[]
-}
+export type OrganisationSearchSuggestionResponse =
+  components['schemas']['OrganisationSearchSuggestionResponse']
+
+export const SuggestionState = {
+  algorithms: 'algorithms',
+  organisations: 'organisations',
+  orgChoices: 'org-choices',
+  empty: 'empty',
+} as const
+
+export type SuggestionStateValue =
+  (typeof SuggestionState)[keyof typeof SuggestionState]
 
 export interface OrganisationQueryResult {
   results: Organisation[]
@@ -40,18 +38,15 @@ export interface OrganisationQueryResult {
   selected_filters: OrganisationSelectedFilter[]
 }
 
-export interface OrganisationCodeResponse {
-  code: string
-  org_id: string
-}
+// Aliased from generated OpenAPI spec — drift here will now be caught at typecheck.
+export type OrganisationCodeResponse =
+  components['schemas']['OrganisationCodeResponse']
 
-export interface OrganisationRelationHierarchy {
-  org_id: string
-  name: string | null
-}
+export type OrganisationRelationHierarchy =
+  components['schemas']['OrganisationRelationHierarchy']
 
-export interface OrganisationRelationResponse {
-  org_id: string
-  hierarchy_path: string
-  hierarchy: OrganisationRelationHierarchy[]
-}
+export type OrganisationRelationResponse =
+  components['schemas']['OrganisationRelationResponse']
+
+export type OrganisationChildRelationResponse =
+  components['schemas']['OrganisationChildRelationResponse']

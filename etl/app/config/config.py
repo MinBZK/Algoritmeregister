@@ -1,5 +1,31 @@
 # columns will be renamed, but these are needed from the json
-df_organisation_columns = ["code","org_id", "type", "show_page"]
+df_organisation_columns = [
+    "code",
+    "org_id",
+    "show_page",
+    "type",
+    "parent_id",
+    "child_id",
+    "roo_type",
+    "part_of",
+    "relation_with_ministry",
+    "official_name",
+    "alternative_name",
+    "abbreviation",
+    "label",
+    "official_name_with_type",
+    "official_name_without_type",
+    "official_name_for_sorting",
+    "preferred_name_without_type",
+    "preferred_name_including_type",
+    "preferred_name_for_sorting",
+    "tooi_alternative_name",
+    "tooi_uri",
+    "tooi_uri_regional_collaboration_body",
+    "organisation_code",
+    "kvk_number",
+    "last_updated_dt_tooi",
+]
 
 df_organisation_details_columns = ["name", "language", "contact_info", "about"]
 
@@ -31,7 +57,6 @@ df_algoritme_version_columns = [
     "url",
     "contact_email",
     "area",
-    "lang",
     "revision_date",
     "description",
     "application_url",

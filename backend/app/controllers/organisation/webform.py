@@ -1,22 +1,23 @@
-from fastapi import BackgroundTasks, HTTPException, status
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from app import schemas, models
+
+from app import models, schemas
+from app.crud.organisation import OrganisationRepository
+from app.crud.organisation_details import OrganisationDetailsRepository
+from app.crud.self_service_logging import SelfServiceLoggingRepository
+from app.middleware import kc_settings
+from app.middleware.authorisation.config._base import Flow
 from app.middleware.authorisation.schemas import Role
-from app.repositories.organisation import OrganisationRepository
-from app.repositories.organisation_details import OrganisationDetailsRepository
-from app.schemas.misc import Language
+from app.models.organisation import Organisation
+from app.schemas.misc import Language, SortOrder
 from app.schemas.organization import (
     GetOrganisationsResponse,
     OrganisationConfig,
     OrganisationConfigIn,
 )
 from app.services.keycloak import KeycloakUser
-from app.services import translation
 from app.services.keycloak.repository import KeycloakRepository
 from app.services.keycloak.schemas import KeycloakUserUpdate
-from app.services.translation import LanguageCode
-from app.middleware import kc_settings
-from app.models.organisation import Organisation
 
 
 def get_orgs(
@@ -25,18 +26,26 @@ def get_orgs(
     limit: int | None = None,
     skip: int | None = None,
     q: str | None = None,
+    sort_by: str | None = None,
+    order: SortOrder = SortOrder.asc,
 ) -> GetOrganisationsResponse:
+    # Two indexed queries (page + count) beat fetching the whole table and
+    # paginating in Python — the COUNT(*) is microseconds on Postgres while
+    # the prior approach validated every row through Pydantic.
     org_details_repo = OrganisationDetailsRepository(db)
-    # Gets orgs based on requested parameters. The limit is manual, to avoid doing 2 calls to DB.
     if Role.AllGroups in user.roles or Role.Administrator in user.roles:
-        orgs = org_details_repo.get_org_configs_by_lang(Language.NLD, skip=skip, q=q)
+        orgs = org_details_repo.get_org_configs_by_lang(
+            Language.NLD, limit=limit, skip=skip, q=q, sort_by=sort_by, order=order
+        )
+        count = org_details_repo.count_org_configs_by_lang(Language.NLD, q=q)
     else:
         orgs = org_details_repo.get_org_configs_by_org_id_list_by_lang(
-            user.groups, Language.NLD, skip=skip, q=q
+            user.groups, Language.NLD, limit=limit, skip=skip, q=q, sort_by=sort_by, order=order
         )
-    return GetOrganisationsResponse(
-        organisations=orgs[0:limit], count=len(orgs) + (skip or 0)
-    )
+        count = org_details_repo.count_org_configs_by_org_id_list_by_lang(
+            user.groups, Language.NLD, q=q
+        )
+    return GetOrganisationsResponse(organisations=orgs, count=count)
 
 
 def is_unique_code(db: Session, organisation: OrganisationConfigIn) -> bool:
@@ -66,15 +75,13 @@ def is_unique_name(db: Session, config: OrganisationConfigIn) -> bool:
     return True
 
 
-def create_org(
-    background_tasks: BackgroundTasks, db: Session, config: OrganisationConfigIn
-) -> OrganisationConfig:
+def create_org(db: Session, config: OrganisationConfigIn) -> OrganisationConfig:
     is_unique_name(db, config)
     is_unique_code(db, config)
     is_unique_org_id(db, config)
 
     org_model = models.Organisation(
-        type=config.type,
+        roo_type=config.roo_type,
         code=config.code,
         flow=config.flow,
         org_id=config.org_id,
@@ -89,23 +96,14 @@ def create_org(
     db.commit()
 
     org_detail_repo = OrganisationDetailsRepository(db)
-    org_config = org_detail_repo.get_org_configs_by_org_id_by_lang(
-        config.org_id, Language.NLD
-    )
+    org_config = org_detail_repo.get_org_configs_by_org_id_by_lang(config.org_id, Language.NLD)
     if not org_config:
         raise HTTPException(status.HTTP_409_CONFLICT, "RECORD_NOT_FOUND")
 
-    background_tasks.add_task(
-        translate_org_name, db, org_config.name, org_config.id, LanguageCode.ENGLISH
-    )
-    background_tasks.add_task(
-        translate_org_name, db, org_config.name, org_config.id, LanguageCode.FRISIAN
-    )
     return org_config
 
 
 def update_org(
-    background_tasks: BackgroundTasks,
     db: Session,
     org_id: str,
     config: OrganisationConfigIn,
@@ -115,7 +113,7 @@ def update_org(
             models.Organisation.id,
             models.Organisation.code,
             models.Organisation.org_id,
-            models.Organisation.type,
+            models.Organisation.roo_type,
             models.OrganisationDetails.name,
         )
         .join(
@@ -129,9 +127,7 @@ def update_org(
     )
     current_org = current_org_query.first()
     if not current_org:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="ORG_NOT_FOUND"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="ORG_NOT_FOUND")
 
     if current_org.name != config.name:
         # On name change, test for uniqueness.
@@ -144,7 +140,7 @@ def update_org(
     db.query(models.Organisation).filter(models.Organisation.org_id == org_id).update(
         {
             models.Organisation.org_id: config.org_id,
-            models.Organisation.type: config.type,
+            models.Organisation.roo_type: config.roo_type,
             models.Organisation.flow: config.flow,
         },
         synchronize_session=False,
@@ -160,23 +156,17 @@ def update_org(
         for user in users:
             new_groups = [config.org_id] + [g for g in user.groups if g != org_id]
             updated_user = {**user.model_dump(), "groups": new_groups}
-            kc_repo.update_user(user.id, KeycloakUserUpdate(**updated_user))
+            kc_repo.update_user(user.id, KeycloakUserUpdate.model_validate(updated_user))
 
     db.commit()
 
-    background_tasks.add_task(
-        translate_org_name, db, config.name, current_org.id, LanguageCode.ENGLISH
-    )
-    background_tasks.add_task(
-        translate_org_name, db, config.name, current_org.id, LanguageCode.FRISIAN
-    )
-
     org_details_repo = OrganisationDetailsRepository(db)
-    org_config = org_details_repo.get_org_configs_by_org_id_by_lang(
-        config.org_id, Language.NLD
-    )
+    org_config = org_details_repo.get_org_configs_by_org_id_by_lang(config.org_id, Language.NLD)
     if not org_config:
         raise HTTPException(status.HTTP_409_CONFLICT, "RECORD_NOT_FOUND")
+    if org_config.flow == Flow.SELF_PUBLISH_TWO:
+        self_service_logging_repo = SelfServiceLoggingRepository(db)
+        self_service_logging_repo.add_latest_algo_version_entry_by_org(org_id)
     return org_config
 
 
@@ -191,9 +181,7 @@ def remove_org(
     org_repo.delete_by_org_id(org_id)
 
 
-def update_org_show_page(
-    db: Session, org_id: str, show_page: bool
-) -> OrganisationConfig:
+def update_org_show_page(db: Session, org_id: str, show_page: bool) -> OrganisationConfig:
     org_repo = OrganisationRepository(db)
     org = org_repo.get_by_org_id(org_id)
     if not org:
@@ -208,53 +196,6 @@ def update_org_show_page(
     if not org_config:
         raise HTTPException(status.HTTP_409_CONFLICT, "RECORD_NOT_FOUND")
     return org_config
-
-
-def translate_org_name(
-    db: Session,
-    org_name: str,
-    org_id: int,
-    target_lang: LanguageCode = LanguageCode.ENGLISH,
-) -> None:
-    org_details_repo = OrganisationDetailsRepository(db)
-
-    # Load preprocessor class, because it has the default translations
-    preprocessor = translation.Preprocessor(
-        models.AlgoritmeVersion(), target_lang=target_lang.value
-    )
-    # key is organization, because the file is also written for algoritme_version, where the column has that name.
-    field_dict = {"organization": org_name}
-    default_translator = translation.DefaultValuesTranslator(
-        field_dict=field_dict,
-        target_lang=target_lang,
-        organisation_name=org_name,
-    )
-    translation_response = default_translator.translate(
-        preprocessor.translation_spec["default_translations"]
-    )
-    if not translation_response.fields:
-        raise HTTPException(status.HTTP_424_FAILED_DEPENDENCY, "Translation failed")
-
-    lang_code_map = {
-        LanguageCode.ENGLISH: Language.ENG,
-        LanguageCode.FRISIAN: Language.FRY,
-    }
-    org_detail = org_details_repo.get_by_org_id_by_lang(
-        org_id, lang_code_map[target_lang]
-    )
-    if not org_detail:
-        org_details_in = schemas.OrganisationDetailsIn(
-            about=None,
-            contact_info=None,
-            name=str(translation_response.fields["organization"]),
-            organisation_id=org_id,
-            language=lang_code_map[target_lang],
-        )
-        org_details_repo.add(org_details_in)
-    else:
-        org_details_in = schemas.OrganisationDetailsIn(**dict(org_detail))
-        org_details_in.name = str(translation_response.fields["organization"])
-        org_details_repo.update_by_id(org_detail.id, org_details_in)
 
 
 def get_alternative_values_from_columns(db: Session, org_code: str) -> list[str]:

@@ -1,29 +1,31 @@
 import datetime
+
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
+    VARCHAR,
+    Boolean,
+    DateTime,
+    Enum,
+    ForeignKey,
     Index,
     Integer,
-    VARCHAR,
-    DateTime,
-    ForeignKey,
-    Boolean,
-    Enum,
+)
+from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy.ext.associationproxy import association_proxy
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+
+from app.db.database import Base
+from app.middleware.authorisation.schemas import State
+from app.schemas import (
+    ImpacttoetsenGrouping,
+    Language,
+    LawfulBasisGrouping,
+    SourceDataGrouping,
 )
 
-from sqlalchemy.ext.associationproxy import association_proxy
-from app.database.database import Base
-from sqlalchemy.orm import relationship, Mapped, mapped_column
-from sqlalchemy.sql import func
-from sqlalchemy.dialects.postgresql import TSVECTOR
-from pgvector.sqlalchemy import Vector
-from app.middleware.authorisation.schemas import State
 from . import Algoritme
-from app.schemas import (
-    Language,
-    ImpacttoetsenGrouping,
-    SourceDataGrouping,
-    LawfulBasisGrouping,
-)
 
 
 class AlgoritmeVersion(Base):
@@ -66,7 +68,6 @@ class AlgoritmeVersion(Base):
     url: Mapped[str | None] = mapped_column(VARCHAR(1024))
     contact_email: Mapped[str | None] = mapped_column(VARCHAR(1024))
     area: Mapped[str | None] = mapped_column(VARCHAR(1024))
-    lang: Mapped[str | None] = mapped_column(VARCHAR(1024))
     revision_date: Mapped[str | None] = mapped_column(VARCHAR(1024))
 
     # Toepassing
@@ -98,12 +99,8 @@ class AlgoritmeVersion(Base):
 
     # Additions by 1.0
     publication_category: Mapped[str | None] = mapped_column(VARCHAR(1000))
-    lawful_basis_grouping: Mapped[list[LawfulBasisGrouping] | None] = mapped_column(
-        JSON
-    )
-    impacttoetsen_grouping: Mapped[list[ImpacttoetsenGrouping] | None] = mapped_column(
-        JSON
-    )
+    lawful_basis_grouping: Mapped[list[LawfulBasisGrouping] | None] = mapped_column(JSON)
+    impacttoetsen_grouping: Mapped[list[ImpacttoetsenGrouping] | None] = mapped_column(JSON)
     source_data_grouping: Mapped[list[SourceDataGrouping] | None] = mapped_column(JSON)
 
     published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
@@ -116,11 +113,11 @@ class AlgoritmeVersion(Base):
     vector: Mapped[str | None] = mapped_column(TSVECTOR)
 
     # Added with new publicationproces
-    state: Mapped[State] = mapped_column(
-        VARCHAR, nullable=False, server_default=State.STATE_1
-    )
+    state: Mapped[State] = mapped_column(VARCHAR, nullable=False, server_default=State.STATE_1)
 
-    algoritme: Mapped[Algoritme] = relationship("Algoritme", back_populates="versions")
+    algoritme: Mapped[Algoritme] = relationship(
+        "Algoritme", back_populates="versions", lazy="raise_on_sql"
+    )
 
     lars = association_proxy("algoritme", "lars")
     owner = association_proxy("algoritme", "owner")

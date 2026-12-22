@@ -1,6 +1,3 @@
-import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
-
 export enum SnackbarTheme {
   error = 'error',
   success = 'success',
@@ -39,9 +36,12 @@ export const useSnackbarStore = defineStore('snackbar', () => {
       if (queue.value.length === 0) {
         return
       }
-      timeout.value = setTimeout(() => {
-        showNext()
-      }, activeItem.value?.duration ?? 4000)
+      const duration = activeItem.value?.duration ?? 4000
+      if (duration > 0) {
+        timeout.value = setTimeout(() => {
+          showNext()
+        }, duration)
+      }
     },
     { deep: true }
   )

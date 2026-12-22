@@ -9,6 +9,8 @@ from .templates import *  # noqa
 from .organisation_details import *  # noqa
 from .site_data import *  # noqa
 from .user import *  # noqa
-from .html_figures import *  # noqa
 from .broken_links import *  # noqa
 from .precomputed_values import *  # noqa
+from .self_service_logging import *  # noqa
+from .ak_content import *  # noqa
+from .ar_content import *  # noqa

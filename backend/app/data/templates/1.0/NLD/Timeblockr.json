@@ -1,0 +1,36 @@
+{
+  "supplier_name": "Timeblockr",
+  "templates": [
+    {
+      "id": "timeblockr-beschikbare-afspraaktijden",
+      "name": "Berekenen van beschikbare afspraaktijden",
+      "organization": null,
+      "description_short": "Dit algoritme laat zien op welke dagen en tijden iemand een afspraak kan maken. Het kijkt welke medewerkers, ruimtes en middelen nodig zijn voor de afspraak en wanneer die allemaal vrij zijn. Zo ziet iemand alleen tijden die echt nog beschikbaar zijn. Daarna kiest de persoon zelf een tijd. Het algoritme is onderdeel van het afsprakensysteem T:MEBLOCKR.",
+      "type": null,
+      "category": null,
+      "publication_category": "Overige algoritmes",
+      "website": "https://www.timeblockr.com",
+      "status": "In gebruik",
+      "begin_date": null,
+      "end_date": null,
+      "goal": "<div><p>Het doel is dat inwoners en bedrijven snel en makkelijk een afspraak kunnen maken. Het algoritme zoekt de tijden waarop alles klopt: de juiste medewerker is er, de ruimte is vrij en er is genoeg tijd voor de afspraak. Alleen die tijden worden getoond. Zo hoeft niemand lang te zoeken of te bellen om een tijd te vinden die past.</p><p>Inwoners en bedrijven komen met het algoritme in aanraking als zij online een afspraak maken. Dat geldt ook als een medewerker de afspraak voor hen maakt, bijvoorbeeld aan de telefoon of aan de balie. Het algoritme neemt geen besluit over een persoon. Het laat alleen zien wanneer een afspraak mogelijk is.</p></div>",
+      "proportionality": "<div><p>Voordelen: inwoners en bedrijven zien meteen welke tijden vrij zijn. Ze kunnen op elk moment van de dag een afspraak maken. Het algoritme houdt rekening met afspraken die al gepland staan, ook in Outlook of Google Agenda als de organisatie die koppeling gebruikt. Dat voorkomt dubbele afspraken. De organisatie kan medewerkers en ruimtes zo beter inzetten.</p><p>Nadelen: het algoritme werkt met de regels die de organisatie instelt. Kloppen die regels niet, dan kunnen er te veel of te weinig tijden te zien zijn. Daarom kan de organisatie de instellingen altijd controleren en aanpassen.</p><p>Het gebruik is redelijk, omdat het algoritme één beperkt doel heeft: laten zien wanneer een afspraak kan. Het gebruikt alleen de gegevens die daarvoor nodig zijn. Uit externe agenda's leest het alleen of een moment vrij of bezet is.</p></div>",
+      "provider": "TIMEBLOCKR B.V., leverancier van het afsprakensysteem T:MEBLOCKR.",
+      "lawful_basis": "<p>Het algoritme helpt bij het maken van afspraken. Het wordt gebruikt bij de dienstverlening van de organisatie die met T:MEBLOCKR werkt, zoals een gemeente. Welke wet hierbij hoort, hangt af van de dienst en de organisatie. Vaak gaat het om een wettelijke taak van die organisatie.</p>",
+      "lawful_basis_grouping": null,
+      "impacttoetsen": null,
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>afspraak maken; online afspraak; afsprakenplanner; beschikbaarheid; agenda; dienstverlening; klantgeleiding; T:MEBLOCKR</p>",
+      "source_data": "<div><p>Het algoritme gebruikt deze gegevens om vrije tijden te berekenen:</p><p>- de dienst of het product waarvoor iemand een afspraak wil, en hoe lang die duurt;</p><p>- het aantal personen of onderdelen van de afspraak;</p><p>- de locatie;</p><p>- de periode waarin iemand een afspraak zoekt;</p><p>- de agenda's van medewerkers, ruimtes en middelen.</p><p>Voor het berekenen van de tijden zijn geen gegevens over de persoon zelf nodig.</p><p>Als de organisatie een koppeling met Outlook of Google Agenda gebruikt, haalt het algoritme daar alleen op of een moment vrij of bezet is. De inhoud van afspraken wordt niet gelezen.</p></div>",
+      "source_data_link": null,
+      "methods_and_models": "<div><p>Het algoritme werkt in een paar stappen:</p><p>1. Iemand kiest een dienst en een locatie.</p><p>2. Het algoritme bepaalt wat er nodig is om de afspraak uit te voeren. Bijvoorbeeld een medewerker met de juiste kennis, een balie of een ruimte.</p><p>3. Het kijkt wanneer al deze medewerkers en middelen tegelijk vrij zijn. Daarbij telt het mee welke afspraken al in T:MEBLOCKR staan. Gebruikt de organisatie een koppeling met Outlook of Google Agenda, dan telt ook mee wat daar bezet is.</p><p>4. Alleen de tijden waarop alles past, worden getoond.</p><p>Het algoritme kan ook afspraken plannen die uit meer delen bestaan. Bijvoorbeeld een afspraak voor meerdere personen, of voor meerdere diensten tegelijk. Het rekent dan zelf uit hoeveel tijd er in totaal nodig is en zoekt een moment waarop de hele afspraak past. De organisatie bepaalt welke combinaties mogen.</p><p>Het algoritme werkt met vaste regels die de organisatie zelf instelt. Het leert niet zelf bij en verandert niet vanzelf. Met dezelfde instellingen en dezelfde agenda's geeft het altijd dezelfde uitkomst. Zo is altijd na te gaan waarom een tijd wel of niet wordt getoond.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<div><p>Het algoritme kiest geen tijd voor iemand. Het laat alleen zien welke tijden vrij zijn. De inwoner kiest zelf een tijd, of een medewerker doet dat samen met de inwoner.</p><p>Medewerkers van de organisatie bepalen de regels waarmee het algoritme werkt. Bijvoorbeeld hoe lang een afspraak duurt, hoeveel tijd er tussen twee afspraken zit, op welke locaties een dienst kan en welke medewerkers die dienst doen. Werkt het niet zoals bedoeld, dan passen zij de instellingen aan. Een medewerker kan een afspraak ook altijd zelf verzetten of annuleren.</p></div>",
+      "risks": "<div><p>Privacy: het algoritme gebruikt alleen de gegevens die nodig zijn om vrije tijden te vinden. Bij een koppeling met Outlook of Google Agenda kijkt het alleen of een moment vrij of bezet is. Het leest niet met wie een afspraak is, waar die is of waar die over gaat.</p><p>Juiste tijden: het algoritme kijkt steeds naar de actuele agenda's. Wordt een afspraak verzet of afgezegd, dan wordt dat snel bijgewerkt. Zo is de kans klein dat een tijd wordt getoond die al bezet is.</p><p>Juiste instellingen: de organisatie stelt zelf in welke regels gelden. Zij kan die op elk moment controleren en aanpassen.</p><p>Snelheid: het systeem is zo gebouwd dat het ook snel blijft als veel mensen tegelijk een afspraak maken.</p></div>"
+    }
+  ]
+}

@@ -1,32 +1,33 @@
 from typing import Annotated
-from fastapi import Depends, APIRouter, Query
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from app.middleware.authorisation.authoriser import AuthType, Authoriser
+from app.controllers import user as user_controller
+from app.middleware.authorisation.authoriser import Authoriser, AuthType
 from app.middleware.authorisation.schemas import Role
 from app.middleware.keycloak_authenticator import get_current_user
 from app.middleware.middleware import get_db
+from app.schemas import GetUsersResponse
 from app.schemas.user import User
 from app.services.keycloak.schemas import (
     KeycloakUser,
     KeycloakUserNew,
     KeycloakUserUpdate,
 )
-from app.schemas import GetUsersResponse
-from app.controllers import user as user_controller
 
-router = APIRouter()
+router = APIRouter(tags=["User"])
 
 
 @router.get(
     "/user",
     dependencies=[Depends(Authoriser(AuthType.RoleOnly, role=Role.ICTU))],
 )
-async def get_all_users(
+def get_all_users(
     db: Annotated[Session, Depends(get_db)],
-    limit: int = Query(ge=1, le=50, default=10),
-    skip: int = Query(ge=0, default=0),
-    q: str | None = Query(max_length=50, default=None),
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+    skip: Annotated[int, Query(ge=0)] = 0,
+    q: Annotated[str | None, Query(max_length=50)] = None,
     role: str | None = None,
     org: str | None = None,
 ) -> GetUsersResponse:
@@ -35,22 +36,24 @@ async def get_all_users(
 
 @router.post(
     "/user",
+    status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(Authoriser(AuthType.RoleOnly, role=Role.ICTU))],
 )
-async def create_user(
+def create_user(
     db: Annotated[Session, Depends(get_db)],
+    user: Annotated[KeycloakUser, Depends(get_current_user)],
     body: KeycloakUserNew,
 ) -> User:
-    return user_controller.create_user(db, body)
+    return user_controller.create_user(db, body, granted_by=user)
 
 
 @router.get(
     "/user/me",
     dependencies=[Depends(Authoriser(AuthType.BaseOnly))],
 )
-async def get_me(
-    db: Session = Depends(get_db),
-    user: KeycloakUser = Depends(get_current_user),
+def get_me(
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[KeycloakUser, Depends(get_current_user)],
 ) -> User:
     return user_controller.get_user(db, user.id)
 
@@ -59,7 +62,7 @@ async def get_me(
     "/user/{user_id}",
     dependencies=[Depends(Authoriser(AuthType.RoleOnly, role=Role.ICTU))],
 )
-async def get_user(
+def get_user(
     db: Annotated[Session, Depends(get_db)],
     user_id: str,
 ) -> User:
@@ -70,7 +73,7 @@ async def get_user(
     "/user/{user_id}",
     dependencies=[Depends(Authoriser(AuthType.RoleOnly, role=Role.Administrator))],
 )
-async def update_user(
+def update_user(
     db: Annotated[Session, Depends(get_db)],
     user_id: str,
     body: KeycloakUserUpdate,
@@ -80,9 +83,10 @@ async def update_user(
 
 @router.delete(
     "/user/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
     dependencies=[Depends(Authoriser(AuthType.RoleOnly, role=Role.Administrator))],
 )
-async def delete_user(
+def delete_user(
     user_id: str,
 ) -> None:
     return user_controller.delete_user(user_id)

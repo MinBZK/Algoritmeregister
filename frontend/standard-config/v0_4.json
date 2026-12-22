@@ -186,15 +186,6 @@
                 "instructions": "Het e-mailadres voor contact over deze registratie. Dit kan een geldig mailadres zijn waar burgers, media of andere betrokkenen vragen kunnen stellen over het algoritme zelf of over de gevolgen op basis van uitkomsten van het algoritme. Het alternatief is een extern webformulier die op dezelfde manier gebruikt kan worden. Begin een URL met https://.",
                 "show_always": true
             },
-            "lang": {
-                "title": "Taal",
-                "maxLength": 3,
-                "type": "string",
-                "example": "nld",
-                "help_text": "De taal waarin deze registratie is ingevoerd.",
-                "instructions": "De code van de taal van de registratie. Dit veld is aanwezig, omdat het Algoritmeregister meertalig aangeboden kan worden. Op dit moment wordt alleen Nederlands (nld) aangeboden. ",
-                "show_always": false
-            },
             "standard_version": {
                 "title": "Schema",
                 "type": "enum",

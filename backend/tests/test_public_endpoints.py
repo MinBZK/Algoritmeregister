@@ -1,4 +1,6 @@
+import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 
@@ -6,6 +8,7 @@ class TestPublicEndpoints:
     def setup_class(self):
         self.client = TestClient(app)
 
+    @pytest.mark.integration
     def test_get_all_algorithms(self):
         body = {"filters": [], "page": 1, "limit": 10, "search": ""}
         endpoint = "api/algoritme/NLD"
@@ -28,6 +31,7 @@ class TestPublicEndpoints:
         assert response.status_code == 200
         assert response.json()["results"] == []
 
+    @pytest.mark.integration
     def test_get_one_algorithm(self):
         response = self.client.get("api/algoritme/NLD/00000001")
         assert response.status_code == 404
@@ -63,9 +67,7 @@ class TestPublicEndpoints:
         response = self.client.get("api/completeness?columns=name")
         assert response.status_code == 200
 
-        response = self.client.get(
-            "api/completeness/?columns=name&columns=organization"
-        )
+        response = self.client.get("api/completeness/?columns=name&columns=organization")
         assert response.status_code == 200
 
     def test_get_search_suggestion(self):

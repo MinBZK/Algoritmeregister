@@ -37,6 +37,14 @@ const footer: FooterColumn = {
       path: '/privacyverklaring',
     },
     {
+      key: 'soevereiniteit',
+      path: '/soevereiniteit',
+    },
+    {
+      key: 'api',
+      path: '/api',
+    },
+    {
       key: 'cookies',
       path: '/cookies',
     },

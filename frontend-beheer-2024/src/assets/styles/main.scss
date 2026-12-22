@@ -1,5 +1,5 @@
-@import 'colors';
-@import 'variables';
+@use 'colors' as *;
+@use 'variables' as *;
 
 body {
   color: $primary-dark;
@@ -124,4 +124,33 @@ html {
 
 .btn-title:first-letter {
   text-transform: capitalize;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.5rem 1rem;
+  background: #154273;
+  color: white !important;
+  text-decoration: none;
+  font-weight: bold;
+  border: 2px solid white;
+
+  &:focus {
+    top: 1rem;
+  }
 }

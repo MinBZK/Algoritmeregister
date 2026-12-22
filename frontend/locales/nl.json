@@ -11,7 +11,8 @@
   "organisations": "Organisaties",
   "organisation": "Organisatie",
   "language-picker": {
-    "language": "Taal"
+    "language": "Taal",
+    "unavailableOnAk": "Het Algoritmekader is alleen beschikbaar in het Nederlands"
   },
   "filter": {
     "choose": "Kies een {what}",
@@ -23,12 +24,24 @@
     "publicationcategory": "publicatiecategorie",
     "organisationtype": "organisatie-type",
     "impact_assessment": "impacttoets",
+    "status": "status",
+    "category": "thema",
+    "provider": "leverancier",
+    "ministry": "ministerie",
+    "relatie_ministerie": "relatie met ministerie",
+    "open_source": "open source-status",
     "removeAll": "Verwijder selectie",
     "selectedFilter": {
       "organisation": "Organisatie",
+      "ministry": "Ministerie",
+      "relatie_ministerie": "Relatie met ministerie",
       "publicationcategory": "Publicatiecategorie",
       "organisationtype": "Organisatie-type",
       "impact_assessment": "Impacttoets",
+      "status": "Status",
+      "category": "Thema",
+      "provider": "Leverancier",
+      "open_source": "Open source",
       "searchtext": "Zoekterm"
     },
     "sorting": "Sorteer {filter} op {what}",
@@ -36,10 +49,27 @@
     "numerical": "aantal",
     "sortAlfabeticalBased": "Alfabetisch",
     "sortRegistrationBased": "Meeste registraties",
-    "rotateSorting": "Klik voor andere sortering"
+    "rotateSorting": "Schakel sortering naar {what}",
+    "sortingChanged": "Sortering gewijzigd naar: {what}",
+    "aria/add": "Voeg {what} toe als filter",
+    "expandChildren": "Suborganisaties van {what} tonen",
+    "collapseFilter": "{what} filter inklappen",
+    "expandFilter": "{what} filter uitklappen",
+    "goToOrg": "Ga naar organisatiepagina van {what}",
+    "aria/applied": "{what} toegevoegd als filter"
   },
   "searchSuggestion": {
-    "title": "Ga direct naar een algoritmebeschrijving"
+    "title": "Ga direct naar een algoritmebeschrijving",
+    "aria/count": "Geen suggesties gevonden | 1 suggestie gevonden, gebruik pijl omlaag om te navigeren | {n} suggesties gevonden, gebruik pijl omlaag om te navigeren",
+    "aria/closed": "Suggestielijst gesloten",
+    "aria/countOrganisations": "Geen organisaties gevonden | 1 organisatie gevonden, gebruik pijl omlaag om te navigeren | {n} organisaties gevonden, gebruik pijl omlaag om te navigeren",
+    "aria/countAlgorithms": "Geen algoritmebeschrijvingen gevonden | 1 algoritmebeschrijving gevonden, gebruik pijl omlaag om te navigeren | {n} algoritmebeschrijvingen gevonden, gebruik pijl omlaag om te navigeren",
+    "aria/orgChoices": "{org} gevonden. 3 opties beschikbaar, gebruik pijl omlaag om te navigeren",
+    "aria/labelOrganisations": "Kies een organisatie",
+    "aria/labelAlgorithms": "Algoritmebeschrijvingen",
+    "aria/labelOrgChoices": "Opties voor {org}",
+    "aria/orgSelectHint": "Selecteer een organisatie om verder te verfijnen",
+    "aria/inputHint": "Voer minimaal 3 tekens in voor suggesties. Druk op Enter om direct te zoeken."
   },
   "orgSuggestionSearch": {
     "title": "Kies uit de volgende opties:",
@@ -47,17 +77,9 @@
     "OrgGenericSearch": "Algoritmebeschrijvingen waar de term '{searchQuery}' in voorkomt",
     "RedirectToOrgPage": "Organisatiepagina van {organisation}"
   },
-  "english?": "false",
   "home-highlight-algorithm-text": "Of bekijk direct een van de volgende algoritmes",
   "you-are-here": "U bent hier",
   "ontbreekt": "Veld niet ingevuld.",
-  "locales": {
-    "en": "Engels",
-    "nl": "Nederlands",
-    "fy": "Fries (bèta)"
-  },
-  "currentLanguage": "Nederlands",
-  "selectLanguage": "Deze website in andere talen",
   "foundResults": "Er zijn geen algoritmes gevonden | 1 resultaat gevonden | {n} resultaten gevonden",
   "foundResultsOrganisations": "Er zijn geen organisaties gevonden | 1 resultaat gevonden | {n} resultaten gevonden",
   "forSearch": " voor {searchQuery}",
@@ -72,6 +94,8 @@
       "contact": "Contact",
       "privacyverklaring": "Privacy",
       "kwetsbaarheid-melden": "Kwetsbaarheid melden",
+      "soevereiniteit": "Soevereiniteit",
+      "api": "API",
       "toegankelijkheid": "Toegankelijkheid",
       "archief": "Archief",
       "cookies": "Cookies",
@@ -108,8 +132,12 @@
   "yes": "Ja",
   "no": "Nee",
   "hello": "Hallo, {name}!",
-  "language": "Taal",
   "homepageTitle": "Het Algoritmeregister van de Nederlandse overheid",
+  "homepageMapTooltip": "Klik op de kaart voor meer informatie",
+  "homepageMapDashboardLink": "Ga naar dashboard: {map}",
+  "homepageMapDefaultTitle": "Kaart",
+  "previousMap": "Vorige kaart",
+  "nextMap": "Volgende kaart",
   "searchExplanation": "Vind een van de {n} algoritmes",
   "searchExplanationOrganisations": "Vind een van de {n} organisaties",
   "algorithms": "algoritmes",
@@ -118,17 +146,21 @@
   "search": "Zoeken",
   "downloadAllAlgorithms": "Download alle algoritmes",
   "downloadThisAlgorithm": "Download dit algoritme",
-  "RecentAlgorithms": "Gepubliceerde algoritmes", 
+  "RecentAlgorithms": "Gepubliceerde algoritmes",
   "AlgorithmsWithHistory": "Algoritmes met publicatiehistorie",
-  "switchToLanguage": "Toon in het {language}",
+  "SelectedRecentAlgorithms": "Selectie gepubliceerde algoritmes",
+  "SelectedAlgorithmsWithHistory": "Selectie algoritmes met publicatiehistorie",
+  "downloadSelectedAlgorithms": "Download deze algoritmes | Download dit algoritme | Download deze {n} algoritmes",
   "showFilters": "Toon filters",
   "hideFilters": "Verberg filters",
+  "filtersHeading": "Filters",
   "removeSelection": "Verwijder selectie",
   "reportVulnerability": "Kwetsbaarheid melden",
   "similarAlgorithms": "Soortgelijke algoritmebeschrijvingen",
   "similarAlgorithm": "Soortgelijke algoritmebeschrijving",
   "genericResultCard": {
     "readMore": "Lees meer",
+    "readMoreAbout": "Lees meer over {name}",
     "lastChange": "Laatst gewijzigd op",
     "publicationStandard": "Publicatiestandaard"
   },
@@ -145,6 +177,8 @@
     "toegankelijkheid": "Toegankelijkheid",
     "archief": "Archief",
     "kwetsbaarheid-melden": "Kwetsbaarheid melden",
+    "soevereiniteit": "Soevereiniteit",
+    "api": "API",
     "db": "Dashboard",
     "release-notes": "Releasenotes",
     "organisatie": "Organisaties",
@@ -155,7 +189,9 @@
     "cookies": "Cookies",
     "sitemap": "Sitemap",
     "organisatie-niet-aangesloten": "Organisatie niet aangesloten",
-    "organisatie-niet-gepubliceerd": "Organisatie niet gepubliceerd"
+    "organisatie-niet-gepubliceerd": "Organisatie niet gepubliceerd",
+    "sjablonen": "Sjablonen",
+    "algoritmekader": "Algoritmekader"
   },
   "sitemap": {
     "home": "Home",
@@ -169,6 +205,8 @@
     "toegankelijkheid": "Toegankelijkheid",
     "archief": "Archief",
     "kwetsbaarheid-melden": "Kwetsbaarheid melden",
+    "soevereiniteit": "Soevereiniteit",
+    "api": "API",
     "db": "Dashboard",
     "release-notes": "Releasenotes",
     "organisatie": "Organisaties",
@@ -179,13 +217,18 @@
     "cookies": "Cookies",
     "sitemap": "Sitemap",
     "organisatie-niet-aangesloten": "Organisatie niet aangesloten",
-    "organisatie-niet-gepubliceerd": "Organisatie niet gepubliceerd"
+    "organisatie-niet-gepubliceerd": "Organisatie niet gepubliceerd",
+    "sjablonen": "Sjablonen",
+    "algoritmekader-woordenlijst": "Woordenlijst Algoritmekader"
   },
   "pagination": {
     "page": "Pagina",
     "goTo": "Ga naar pagina {n}",
+    "currentPage": ", huidige pagina",
+    "summary": "Pagina {current} van {total}",
     "goToNextPage": "Ga naar volgende pagina",
-    "goToPreviousPage": "Ga naar vorige pagina"
+    "goToPreviousPage": "Ga naar vorige pagina",
+    "landmarkLabel": "Paginering navigatie"
   },
   "homePageText": {
     "paragraph1": "Op deze website publiceren overheidsorganisaties de algoritmes die zij gebruiken in hun werk.",
@@ -208,9 +251,31 @@
     "partiallyComplete": "Gedeeltelijk ingevuld",
     "value": "Waarde",
     "numberOfMatches": "Aantal",
+    "numberOfAlgorithmDescriptions": "Aantal algoritmebeschrijvingen",
+    "periodInMonths": "Periode in maanden",
+    "period": "Periode",
+    "periodFrom": "Van",
+    "periodTo": "Tot en met",
+    "joinedOrganisationsAxis": "Aangesloten organisaties",
+    "publishedAlgorithmsAxis": "Gepubliceerde algoritmebeschrijvingen",
+    "publishingOrganisationsAxis": "Publicerende organisaties",
     "loadingText": "Aan het laden",
     "totalPublishedAlgorithmDescriptions": "Totaal aantal gepubliceerde algoritmebeschrijvingen",
     "totalJoinedOrganisations": "Totaal aantal aangesloten organisaties",
+    "totalOrganisations": "Aantal organisaties",
+    "trendLines": "Trendlijnen",
+    "organisationsTrendDescription": "Hier wordt per maand weergegeven hoeveel organisaties zijn aangesloten, hoeveel algoritmebeschrijvingen zijn gepubliceerd en hoeveel organisaties hebben gepubliceerd op het Algoritmeregister.",
+    "countAxis": "Aantal",
+    "statusTrendTitle": "Aantal per status",
+    "statusTrendDescription": "Hier wordt per maand weergegeven hoeveel gepubliceerde algoritmebeschrijvingen elke status hebben: in ontwikkeling, in gebruik en buiten gebruik.",
+    "statusInDevelopment": "In ontwikkeling",
+    "statusInUse": "In gebruik",
+    "statusOutOfUse": "Buiten gebruik",
+    "pubcatTrendTitle": "Aantal per publicatiecategorie",
+    "pubcatTrendDescription": "Hier wordt per maand weergegeven hoeveel gepubliceerde algoritmebeschrijvingen elke publicatiecategorie hebben: hoog-risico AI-systeem, impactvolle algoritmes en overige algoritmes.",
+    "pubcatHighRisk": "Hoog risico AI-systemen (A)",
+    "pubcatImpactful": "Impactvol (B)",
+    "pubcatOther": "Overig (C)",
     "publishedAlgorithmDescriptions": "{n} algoritmebeschrijvingen gepubliceerd.",
     "singlePublishedAlgorithmDescription": "{n} algoritmebeschrijving gepubliceerd.",
     "joinedOrganisations": "Aantal aangesloten organisaties",
@@ -226,11 +291,19 @@
     "waterAuthorities": "Waterschappen",
     "environmentalServices": "Omgevingsdiensten",
     "safetyRegions": "Veiligheidsregio's",
+    "ggdRegions": "GGD-regio's",
     "clickOnMunicipality": "Klik op een gemeente.",
     "clickOnProvince": "Klik op een provincie.",
     "clickOnWaterAuthority": "Klik op een waterschap.",
     "clickOnEnvironmentalService": "Klik op een omgevingsdienst.",
     "clickOnSafetyRegion": "Klik op een veiligheidsregio.",
+    "clickOnGGDRegion": "Klik op een GGD-regio.",
+    "taxCollaborations": "Gemeentelijke samenwerkingsverbanden Belastingen",
+    "clickOnTaxCollaboration": "Klik op een gemeentelijk samenwerkingsverband belastingen.",
+    "jeugdzorgRegios": "Jeugdzorgregio's",
+    "clickOnJeugdzorgRegio": "Klik op een jeugdzorgregio.",
+    "jeugdzorgRegiosMapDescription": "Hier wordt getoond welke Jeugdzorgregio's in Nederland zijn aangesloten en op het Algoritmeregister gepubliceerd hebben.",
+    "jeugdzorgRegioMapLabel": "Kaart van jeugdzorgregio's in Nederland",
     "title": "Dashboard",
     "expandOverview": "Alles uitklappen",
     "collapseOverview": "Alles inklappen",
@@ -242,11 +315,21 @@
     "waterAuthoritiesMapDescription": "Hier wordt getoond welke waterschappen in Nederland zijn aangesloten en op het Algoritmeregister gepubliceerd hebben.",
     "environmentalServicesMapDescription": "Hier wordt getoond welke omgevingsdiensten in Nederland zijn aangesloten en op het Algoritmeregister gepubliceerd hebben.",
     "safetyRegionsMapDescription": "Hier wordt getoond welke veiligheidsregio's in Nederland zijn aangesloten en op het Algoritmeregister gepubliceerd hebben.",
+    "zboOrganisations": "Zelfstandige bestuursorganen (ZBO's)",
+    "zboOrganisationsDescription": "Hier wordt getoond hoeveel algoritmebeschrijvingen per zelfstandig bestuursorgaan (ZBO) zijn gepubliceerd in het Algoritmeregister.",
+    "showTreemap": "Toon treemap",
+    "treemapShown": "Het treemap wordt getoond.",
+    "zboTreemapLabel": "Treemap van ZBO's en hun gepubliceerde algoritmebeschrijvingen",
+    "zboTreemapCellLabel": "{name}: {count} algoritmebeschrijvingen gepubliceerd",
+    "ggdRegionMapDescription": "Hier wordt getoond welke GGD-regio's in Nederland zijn aangesloten en op het Algoritmeregister gepubliceerd hebben.",
+    "taxCollaborationsMapDescription": "Hier wordt getoond welke gemeentelijke samenwerkingsverbanden in Nederland zijn aangesloten en op het Algoritmeregister gepubliceerd hebben.",
     "publishedAlgorithmDescription": "Hier wordt weergegeven hoeveel algoritmebeschrijvingen zijn gepubliceerd het Algoritmeregister in de afgelopen 12 maanden.",
     "joinedOrganisationsDescription": "Hier wordt per maand weergegeven hoeveel organisaties zijn aangesloten op het Algoritmeregister.",
     "brokenLinksDescription": "Hier wordt per dag getoond hoeveel verwijzingen in gepubliceerde algoritmebeschrijvingen voorkomen welke niet (meer) werken of waarvan de reactietijd te langzaam is (meer dan 5 seconden). Deze controle is in ontwikkeling. Het is mogelijk dat wel-werkende verwijzingen onterecht gerapporteerd worden.",
     "publicationCategoriesDescription": "Hier wordt getoond hoeveel algoritmebeschrijvingen in de publicatiecategorieën ‘Hoog-risico AI-systeem’, ‘Impactvolle algoritmes’ en ‘Overige algoritmes’ zijn gepubliceerd in het Algoritmeregister.",
     "nationalOrganisationsDescription": "Hier wordt getoond hoeveel algoritmebeschrijvingen per ministerie en organisatietype zijn gepubliceerd in het Algoritmeregister.",
+    "publicationCategoriesPerMinistry": "Publicatiecategorieën per ministerie",
+    "publicationCategoriesPerMinistryDescription": "Hier wordt getoond hoeveel algoritmebeschrijvingen per ministerie en publicatiecategorie zijn gepubliceerd in het Algoritmeregister.",
     "natOrgLegendaDescription": "<b>Legenda</b> <br> <b>Overig</b>: Organisatieonderdelen (in het geval van Justitie en Veiligheid ook organisatietype Politie).",
     "top20OrganisationsDescription": "Hier worden de twintig organisaties getoond die het meeste algoritmebeschrijvingen in het Algoritmeregister hebben gepubliceerd.",
     "algorithm": "Algoritme",
@@ -265,6 +348,13 @@
     "seeOrgPage": "Bekijk de organisatiepagina",
     "moreInfoOrgPage": "Meer informatie",
     "algorithmDescriptions": "algoritmebeschrijvingen",
+    "goToOrgPage": "Link naar de organisatiepagina van {name}",
+    "viewAlgorithmsForOrg": "Bekijk {count} algoritmebeschrijving onder {name} | Bekijk {count} algoritmebeschrijvingen onder {name}",
+    "viewAlgorithmsForCategory": "Bekijk {count} algoritmebeschrijving binnen de categorie {category} | Bekijk {count} algoritmebeschrijvingen binnen de categorie {category}",
+    "viewMinistryAlgorithmsForOrg": "Bekijk {count} kerndepartement algoritmebeschrijving onder {name} | Bekijk {count} kerndepartement algoritmebeschrijvingen onder {name}",
+    "viewAgentschapAlgorithmsForOrg": "Bekijk {count} agentschap algoritmebeschrijving onder {name} | Bekijk {count} agentschap algoritmebeschrijvingen onder {name}",
+    "viewOverigAlgorithmsForOrg": "Bekijk {count} overige algoritmebeschrijving onder {name} | Bekijk {count} overige algoritmebeschrijvingen onder {name}",
+    "viewMinistryCategoryAlgorithms": "Bekijk {count} algoritmebeschrijving binnen {category} onder {name} | Bekijk {count} algoritmebeschrijvingen binnen {category} onder {name}",
     "noPublications": "Geen publicaties.",
     "ministeryTotal": "Ministerie totaal",
     "KD": "Kerndepartement",
@@ -272,9 +362,33 @@
     "UTO": "UTO",
     "BOO": "BOO",
     "other": "Overig",
-    "legenda": "Legenda"
+    "legenda": "Legenda",
+    "organisationsUnit": "organisaties",
+    "trendLinesUnit": "trendlijnen",
+    "algorithmsUnit": "algoritmebeschrijvingen",
+    "municipalityMapLabel": "Kaart van gemeenten in Nederland",
+    "provinceMapLabel": "Kaart van provincies in Nederland",
+    "waterAuthorityMapLabel": "Kaart van waterschappen in Nederland",
+    "environmentalServiceMapLabel": "Kaart van omgevingsdiensten in Nederland",
+    "safetyRegionMapLabel": "Kaart van veiligheidsregio's in Nederland",
+    "ggdRegionMapLabel": "Kaart van GGD-regio's in Nederland",
+    "taxCollaborationMapLabel": "Kaart van gemeentelijke samenwerkingsverbanden Belastingen in Nederland",
+    "tabLabel": "{title}, {count}",
+    "datatableShown": "De datatabel wordt getoond.",
+    "mapShown": "De kaart wordt getoond.",
+    "graphShown": "De grafiek wordt getoond."
+  },
+  "templates": {
+    "collapseOverview": "Alles inklappen",
+    "expandOverview": "Alles uitklappen",
+    "totalTemplatesInfo": "Hieronder volgt een overzicht van de {n} beschikbare sjablonen.",
+    "templateCountSingular": "1 sjabloon",
+    "templateCountPlural": "{n} sjablonen",
+    "accordionLabel": "Leverancier: {name}, {count}"
   },
   "getAlgorithmPropertyExplanation": "Uitleg over het algoritme-eigenschap '{field}'",
+  "getAkTermExplanation": "Uitleg over het begrip '{term}'",
+  "opensInNewTab": "(opent in nieuw tabblad)",
   "algorithmProperties": {
     "default": {
       "headers": {
@@ -425,10 +539,6 @@
         "label": "Geografisch gebied",
         "description": "Het geografische gebied waarin het algoritme wordt ingezet."
       },
-      "lang": {
-        "label": "Taal",
-        "description": "De taal waarin deze registratie is ingevoerd."
-      },
       "revision_date": {
         "label": "Herzieningsdatum",
         "description": "De datum waarvoor deze registratie moet worden herzien."
@@ -527,10 +637,6 @@
       "contact_email": {
         "label": "Contactgegevens",
         "description": "Dit is de plek waar inwoners of bedrijven vragen kunnen stellen over deze registratie. Gebruik algemene contactgegevens, zoals een contactformulier of afdelingsmail – geen persoonlijk e-mailadres."
-      },
-      "lang": {
-        "label": "Taal",
-        "description": "De taal waarin deze registratie is ingevoerd."
       },
       "standard_version": {
         "label": "Publicatiestandaard",
@@ -664,10 +770,6 @@
         "label": "Contactgegevens",
         "description": "Dit is de plek waar inwoners of bedrijven vragen kunnen stellen over deze registratie. Gebruik algemene contactgegevens, zoals een contactformulier of afdelingsmail – geen persoonlijk e-mailadres."
       },
-      "lang": {
-        "label": "Taal",
-        "description": "De taal waarin deze registratie is ingevoerd."
-      },
       "standard_version": {
         "label": "Publicatiestandaard",
         "description": "De versie van de publicatiestandaard waar dit algoritme in is geregistreed."
@@ -706,6 +808,46 @@
       }
     }
   },
+  "akPreview": {
+    "title": "Voorbeeld",
+    "text": "Dit is een voorbeeld van de tekst in het CMS. Deze versie is nog niet gepubliceerd en alleen zichtbaar via deze link, die na korte tijd verloopt.",
+    "unpublishedNavigation": "Een pagina die nog nooit gepubliceerd is, staat nog niet in het menu."
+  },
+  "akSearch": {
+    "label": "Zoek in het Algoritmekader",
+    "placeholder": "Bijvoorbeeld: bias, IAMA of hoog-risico",
+    "pageTitle": "Zoeken in het Algoritmekader",
+    "forQuery": "voor",
+    "foundResults": "Geen pagina's gevonden | 1 pagina gevonden | {n} pagina's gevonden",
+    "extraMatches": "1 extra overeenkomst op deze pagina | {n} extra overeenkomsten op deze pagina",
+    "readMoreAbout": "Lees meer over {name}",
+    "suggestions": {
+      "title": "Ga direct naar een pagina",
+      "label": "Pagina's in het Algoritmekader",
+      "count": "Geen pagina's gevonden | 1 pagina gevonden, gebruik pijl omlaag om te navigeren | {n} pagina's gevonden, gebruik pijl omlaag om te navigeren"
+    },
+    "pageType": {
+      "SECTION": "Pagina",
+      "PAGE": "Pagina",
+      "VEREISTE": "Vereiste",
+      "MAATREGEL": "Maatregel",
+      "HULPMIDDEL": "Hulpmiddel",
+      "glossary": "Begrip uit de woordenlijst"
+    },
+    "marks": {
+      "found": "Je zoekterm ‘{term}’ is geel gemarkeerd op deze pagina.",
+      "count": "Je zoekterm ‘{term}’ is geel gemarkeerd op deze pagina. | Je zoekterm ‘{term}’ is 1 keer geel gemarkeerd op deze pagina. | Je zoekterm ‘{term}’ is {n} keer geel gemarkeerd op deze pagina.",
+      "missing": "Je zoekterm ‘{term}’ staat niet letterlijk op deze pagina. De pagina is gevonden omdat de inhoud erop lijkt.",
+      "closeMarking": "Markering sluiten",
+      "closeNotice": "Melding sluiten"
+    },
+    "noResults": {
+      "p1": "Probeer het opnieuw. Je kunt bijvoorbeeld zoeken op:",
+      "l1": "Een onderwerp, zoals bias, transparantie of privacy",
+      "l2": "De naam van een vereiste, maatregel of hulpmiddel, zoals IAMA",
+      "l3": "Een begrip uit de woordenlijst"
+    }
+  },
   "error": {
     "pageNotFound": "Pagina niet gevonden",
     "goToHome": "Ga naar de homepagina"
@@ -732,5 +874,15 @@
     "10": "oktober",
     "11": "november",
     "12": "december"
+  },
+  "sourcePassage": {
+    "found": "De assistent verwijst naar de geel gemarkeerde passage op deze pagina.",
+    "foundRange": "Die loopt van ‘{start}’ tot en met ‘{end}’.",
+    "foundSingle": "Het gaat om ‘{start}’.",
+    "missing": "De passage waarnaar de assistent verwijst, staat niet meer letterlijk op deze pagina. Mogelijk is de tekst aangepast.",
+    "closeMarking": "Markering sluiten",
+    "closeNotice": "Melding sluiten",
+    "keyboardHint": "Knop ‘Markering sluiten’ staat bovenaan de pagina. Druk op Tab om ernaartoe te gaan. Of druk op Escape om de markering te sluiten.",
+    "closed": "Markering gesloten."
   }
 }

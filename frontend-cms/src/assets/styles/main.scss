@@ -1,0 +1,5 @@
+// Order matters: tokens first, then the design's components, then the
+// CMS-only additions that build on both. See docs/CMS_DESIGN_SYSTEM.md.
+@use 'tokens';
+@use 'components';
+@use 'cms';

@@ -6,6 +6,9 @@ export interface DocumentCount {
   joined: boolean
   code: string
   org_id: string
+  // True when the organisation has a real TOOI/ROO identity. Only set for grouped
+  // maps; ROO-unknown groups are greyed out / non-interactive.
+  known_in_roo?: boolean
 }
 
 export interface DataObject {
@@ -15,6 +18,7 @@ export interface DataObject {
   joined: boolean
   code: string
   orgId: string
+  name?: string
 }
 
 export interface GeoJson {
@@ -74,4 +78,94 @@ export const OrganisationTypes = {
   WaterAuthority: 'waterAuthority',
   EnvironmentalService: 'environmentalService',
   SafetyRegion: 'safetyRegion',
+  GGDRegion: 'ggdRegion',
+  TaxCollaboration: 'taxCollaboration',
+  JeugdzorgRegio: 'jeugdzorgregio',
 } as const
+
+/**
+ * "Grouped" maps render one path per municipality grouped into a larger entity
+ * (a collaboration / region). They share special behaviour: hovering a
+ * municipality highlights the whole group, non-members are greyed and
+ * non-hoverable, and the tooltip shows the group name. Keyed on `code`.
+ */
+export const GROUPED_MAP_TYPES: readonly string[] = [
+  OrganisationTypes.TaxCollaboration,
+  OrganisationTypes.JeugdzorgRegio,
+]
+
+export const isGroupedMapType = (organisationType: string): boolean =>
+  GROUPED_MAP_TYPES.includes(organisationType)
+
+/**
+ * Count for a map's tab badge. For grouped maps the rows are member
+ * municipalities, so count distinct groups (by `code`); for every other map type
+ * each row already is one organisation.
+ */
+export const countMapOrganisations = (
+  organisationType: string,
+  data: DocumentCount[]
+): number =>
+  isGroupedMapType(organisationType)
+    ? new Set(data.map((r) => r.code)).size
+    : data.length
+
+/**
+ * Where a map tooltip's "more info" link points. An organisation gets its own
+ * page once it has something to show there (published algorithms, or an
+ * explicitly enabled info page); the two fallbacks explain *why* there is no
+ * page instead of linking to an empty one.
+ *
+ * `localePath` is injected rather than imported so this stays pure and testable
+ * outside a Nuxt runtime.
+ */
+export const resolveOrgPageUrl = (
+  localePath: (path: string) => string,
+  orgId: string,
+  isJoined: boolean,
+  algoCount: number,
+  isOrgInfoPage: boolean
+): string => {
+  if ((isJoined && algoCount >= 1) || isOrgInfoPage) {
+    return localePath('organisatie') + '/' + orgId
+  }
+  if (isJoined) return localePath('/map/organisatie-niet-gepubliceerd')
+  return localePath('/map/organisatie-niet-aangesloten')
+}
+
+/**
+ * Tooltip position relative to the cursor. Mobile shows a wider, centred
+ * tooltip so it stays on screen; the environmental-service map is drawn at a
+ * different scale, so it needs its own horizontal offset on both breakpoints.
+ */
+export const tooltipOffsets = (
+  isMobile: boolean,
+  organisationType: string
+): { left: number; top: number } => {
+  const isEnvironmentalService =
+    organisationType === OrganisationTypes.EnvironmentalService
+  if (isMobile) {
+    return { left: isEnvironmentalService ? -15 : -120, top: -40 }
+  }
+  return { left: isEnvironmentalService ? 150 : 60, top: -12 }
+}
+
+/**
+ * Name shown in the tooltip. Grouped maps carry the group name on the tooltip
+ * row itself; the other maps take it from whichever GeoJSON property that
+ * particular map file uses for the organisation name.
+ */
+export const resolveOrgName = (
+  properties: {
+    tooltips: DataObject[]
+    statnaam?: string
+    waterschap?: string
+    od_naam?: string
+  },
+  isGrouped: boolean
+): string => {
+  if (isGrouped) return properties.tooltips[0]?.name ?? ''
+  return (
+    properties.statnaam || properties.waterschap || properties.od_naam || ''
+  )
+}

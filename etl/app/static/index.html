@@ -40,7 +40,7 @@
       function getData() {
         document.getElementById('response').style.visibility = 'visible'
         document.getElementById('response').innerText = 'Aan het laden...'
-        response = fetch('/load')
+        fetch('/load')
           .then((response) => response.json())
           .then((data) => {
             document.getElementById('response').innerText = data.message
@@ -59,17 +59,17 @@
           environmentText.style.color = 'green'
 
           break
-        case 'https://algreg-etl.ictu-devops-tst.test3.s15m.nl/':
+        case 'http://localhost:8001/':
           environmentText.innerText = 'Test'
           environmentText.style.color = 'orange'
           break
-        case 'https://algreg-etl.ictu-devops-acc.test3.s15m.nl/':
+        case 'http://localhost:8001/':
           environmentText.innerText = 'Acceptatie'
           environmentText.style.color = 'orange'
           const button = document.getElementById('button')
           button.style.visibility = 'hidden'
           break
-        case 'https://algreg-etl.ictu-devops-prd.prod4.s15m.nl/':
+        case 'http://localhost:8001/':
           environmentText.innerText = 'Productie'
           environmentText.style.color = 'red'
           break

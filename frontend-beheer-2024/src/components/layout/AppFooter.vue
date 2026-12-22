@@ -4,11 +4,7 @@
       <v-container class="small-container">
         <v-row justify="end">
           <ul class="list list--linked">
-            <li
-              v-for="page in footer"
-              :key="page.key"
-              class="list__item"
-            >
+            <li v-for="page in footer" :key="page.key" class="list__item">
               <ExternalLink :href="page.path">
                 {{ page.label }}
               </ExternalLink>

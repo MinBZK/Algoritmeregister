@@ -1,12 +1,15 @@
-from fastapi.testclient import TestClient
+import pytest
 import requests
-from app.middleware.middleware import get_db
+from fastapi.testclient import TestClient
+from sqlalchemy import delete
+
 from app import models
 from app.main import app
+from app.middleware.middleware import get_db
 
 
 def login(username: str, password: str) -> str:
-    LOGIN_URL = "<LOGIN_URL>"
+    LOGIN_URL = "http://localhost:8080/"
     REALM = "algreg_dev"
     CLIENT = "authentication-client"
 
@@ -35,7 +38,7 @@ class TestEndpoints:
         self.db = next(get_db())
         self.token = "Bearer " + login(username="sandbox", password="sandbox")
 
-        org = models.Organisation(**{"name": "sandbox", "code": "sandbox", "org_id": "sandbox"})
+        org = models.Organisation(code="sandbox", org_id="sandbox")
         self.db.add(org)
         self.db.commit()
         body = {
@@ -51,7 +54,7 @@ class TestEndpoints:
         self.lars_code = response.json()["lars_code"]
 
     def teardown_class(self):
-        self.db.query(models.Organisation).delete()
+        self.db.execute(delete(models.Organisation))
         self.db.commit()
         self.db.close()
 
@@ -77,7 +80,7 @@ class TestEndpoints:
                 json=json_with_version,
                 headers={"Authorization": self.token},
             )
-            assert response.status_code == 200
+            assert response.status_code == 201
 
             response = self.client.post(
                 f"aanleverapi/{v}/organizations/sandbox/algorithms",
@@ -86,7 +89,7 @@ class TestEndpoints:
             )
             lars_code = response.json()["lars_code"]
             assert len(lars_code) == 8
-            assert response.status_code == 200
+            assert response.status_code == 201
 
             # Test remove
             response = self.client.delete(
@@ -129,9 +132,10 @@ class TestEndpoints:
             )
             assert response.status_code == 200
 
+    @pytest.mark.integration
     def test_publish_flow(self, mocker):
-        mock_smtp = mocker.MagicMock(name="app.mailing.mailing.smtplib.SMTP")
-        mocker.patch("app.mailing.mailing.smtplib.SMTP", new=mock_smtp)
+        mock_smtp = mocker.MagicMock(name="app.infrastructure.mail.mailing.smtplib.SMTP")
+        mocker.patch("app.infrastructure.mail.mailing.smtplib.SMTP", new=mock_smtp)
         for v in self.VERSIONS:
             response = self.client.put(
                 f"aanleverapi/{v}/organizations/sandbox/algorithms/{self.lars_code}/release",

@@ -1,12 +1,16 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
-from app.config.settings import Keycloak, Settings
+
+from app import models
+from app.core.settings import Keycloak, Settings
+from app.crud.ak_page import AkPageRepository
 from app.middleware.authorisation.schemas import State
 from app.middleware.middleware import get_db
 from app.schemas.misc import Language
-from app import models
-from app.util.logger import get_logger
+from app.utils.logger import get_logger
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -14,56 +18,49 @@ env_settings = Settings()
 
 
 @router.get("/sitemap-urls")
-async def get_sitemap_urls(db: Session = Depends(get_db)):
-    algorithms_nl = (
-        db.query(models.Algoritme)
+def get_sitemap_urls(db: Annotated[Session, Depends(get_db)]):
+    stmt = (
+        select(models.Algoritme)
         .join(
             models.AlgoritmeVersion,
             models.Algoritme.id == models.AlgoritmeVersion.algoritme_id,
         )
-        .filter(models.AlgoritmeVersion.language == Language.NLD)
-        .filter(models.AlgoritmeVersion.state == State.PUBLISHED)
+        .where(
+            models.AlgoritmeVersion.language == Language.NLD,
+            models.AlgoritmeVersion.state == State.PUBLISHED,
+        )
         .order_by(models.Algoritme.lars)
-        .all()
     )
-
+    algorithms = db.execute(stmt).scalars().all()
     result_dict = []
-    for algorithm in algorithms_nl:
+    for algorithm in algorithms:
         algo_dict = {
             "loc": "/nl/algoritme/" + algorithm.lars,
             "lastmod": algorithm.create_dt,
             "changefreq": "daily",
         }
         result_dict.append(algo_dict)
-
-    algorithms_en = (
-        db.query(models.Algoritme)
-        .join(
-            models.AlgoritmeVersion,
-            models.Algoritme.id == models.AlgoritmeVersion.algoritme_id,
+    for entry in AkPageRepository(db).get_sitemap_entries():
+        result_dict.append(
+            {
+                "loc": "/nl/algoritmekader" + ("" if entry.path == "/index" else entry.path),
+                "lastmod": entry.lastmod,
+                "changefreq": "daily",
+            }
         )
-        .filter(models.AlgoritmeVersion.language == Language.ENG)
-        .filter(models.AlgoritmeVersion.state == State.PUBLISHED)
-        .order_by(models.Algoritme.lars)
-        .all()
-    )
-    for algorithm in algorithms_en:
-        algo_dict = {
-            "loc": "/en/algoritme/" + algorithm.lars,
-            "lastmod": algorithm.create_dt,
-            "changefreq": "daily",
-        }
-        result_dict.append(algo_dict)
 
     return result_dict
 
 
+# async on purpose: a full threadpool must not fail the liveness probe.
 @router.get("/health")
-def healthcheck(db: Session = Depends(get_db)) -> str:
-    """
-    Check whether the database still responds
-    """
-    db.execute(text("SELECT 1"))  # random query
+async def healthcheck() -> str:
+    return "OK"
+
+
+@router.get("/ready")
+def readycheck(db: Annotated[Session, Depends(get_db)]) -> str:
+    db.execute(text("SELECT 1"))
     return "OK"
 
 
@@ -72,8 +69,8 @@ def get_config():
     """I cannot get variables in the frontend relating to differentiate between test, acc and prod"""
     settings = Keycloak()
     response = {
-        "keycloak_uri": settings.KEYCLOAK_URI,
-        "keycloak_realm": settings.KEYCLOAK_REALM,
-        "keycloak_client": settings.KEYCLOAK_CLIENT,
+        "keycloak_uri": settings.keycloak_uri,
+        "keycloak_realm": settings.keycloak_realm,
+        "keycloak_client": settings.keycloak_client,
     }
     return response

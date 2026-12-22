@@ -1,32 +1,31 @@
 import datetime
 import io
-from fastapi.responses import StreamingResponse
+
 from fastapi import HTTPException, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from app.schemas.misc import Language
-from .pdf_wrapper import TextStyle, PDF
 from app import schemas
+from app.controllers.file_download import content_disposition
+from app.core.layouts.types import LayoutJson
+from app.crud import AlgoritmeVersionRepository
 from app.schemas.config.types import SchemaProperty
-from app.config.layouts.types import LayoutJson
-from app.repositories import AlgoritmeVersionRepository
-from app.util.config_load import get_ttl_hash, collect_structure_data
-from app.util.stringify import stringify
+from app.schemas.misc import Language
+from app.utils.config_load import collect_structure_data, get_ttl_hash
+from app.utils.stringify import stringify
+
+from .pdf_wrapper import PDF, TextStyle
 
 
 def get_org_data(db: Session, org_name: str) -> list[schemas.AlgoritmeVersionDownload]:
     algoritme_version_repository = AlgoritmeVersionRepository(db)
-    algorithms = algoritme_version_repository.get_latest_by_org_by_lang(
-        org_name, Language.NLD
-    )
+    algorithms = algoritme_version_repository.get_latest_by_org_by_lang(org_name, Language.NLD)
     return [schemas.AlgoritmeVersionDownload(**row.model_dump()) for row in algorithms]
 
 
 def get_algo_data(db: Session, lars: str) -> schemas.AlgoritmeVersionDownload | None:
     algoritme_version_repository = AlgoritmeVersionRepository(db)
-    algorithm = algoritme_version_repository.get_latest_by_lars_by_lang(
-        lars, Language.NLD
-    )
+    algorithm = algoritme_version_repository.get_latest_by_lars_by_lang(lars, Language.NLD)
     if algorithm:
         return schemas.AlgoritmeVersionDownload(**algorithm.model_dump())
 
@@ -50,7 +49,7 @@ def build_description(
         field_list = tab_group.rows
         for field in field_list:
             key: str = f"{algorithm.lars}__{field}"
-            value: str = stringify(getattr(algorithm, field))
+            value: str | None = stringify(getattr(algorithm, field))
             if not value:
                 value = ""
             max_length: int = schema[field].max_length or 1000
@@ -60,7 +59,7 @@ def build_description(
     return pdf
 
 
-def get_all_algorithm_pdf(db: Session, org_name: str):
+def get_all_algorithm_pdf(db: Session, org_name: str) -> tuple[io.BytesIO | None, str | None]:
     data = get_org_data(db, org_name)
     if len(data) == 0:
         return None, None
@@ -101,7 +100,7 @@ Neem via mail contact op met: algoritmeregister@minbzk.nl."""
     return stream, filename
 
 
-def get_one_algorithm_pdf(db: Session, lars: str):
+def get_one_algorithm_pdf(db: Session, lars: str) -> tuple[io.BytesIO | None, str | None]:
     algorithm = get_algo_data(db, lars)
     if not algorithm:
         return None, None
@@ -139,13 +138,13 @@ Neem via mail contact op met: algoritmeregister@minbzk.nl."""
     stream = pdf.stream
     stream.seek(0)
 
-    filename = f"{algorithm.name.encode('utf-8')} {timestamp}.pdf"
+    filename = f"{algorithm.name or ''} {timestamp}.pdf"
     return stream, filename
 
 
 def generate_pdf_download(
     db: Session, *, org_name: str | None = None, lars: str | None = None
-):
+) -> StreamingResponse:
     if lars:
         stream, filename = get_one_algorithm_pdf(db, lars)
     elif org_name:
@@ -158,14 +157,10 @@ def generate_pdf_download(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="No algorithm descriptions found. Unable to make document",
         )
-    media_type = (
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    )
+    media_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     response = StreamingResponse(io.BytesIO(stream.read()), media_type=media_type)
 
-    response.headers[
-        "Content-Disposition"
-    ] = f'attachment; filename="{filename}"'  # noqa: E702
+    response.headers["Content-Disposition"] = content_disposition(filename or "")
     return response
 
 

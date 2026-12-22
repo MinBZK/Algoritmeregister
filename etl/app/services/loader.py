@@ -12,7 +12,11 @@ class Loader:
         self,
         df: pd.DataFrame | None,
         table_name: Literal[
-            "algoritme", "algoritme_version", "organisation", "organisation_details"
+            "algoritme",
+            "algoritme_version",
+            "organisation",
+            "organisation_details",
+            "action_history",
         ],
         dtypes: dict = {},
     ) -> None:
@@ -38,6 +42,7 @@ class Loader:
         df_organisation_details: pd.DataFrame,
         df_algoritme: pd.DataFrame,
         df_algoritme_version: pd.DataFrame,
+        df_action_history: pd.DataFrame | None = None,
     ) -> None:
         self.load(df_organisation, "organisation")
         self.load(df_organisation_details, "organisation_details")
@@ -50,3 +55,4 @@ class Loader:
         ]
         dtypes = {column_name: types.JSON for column_name in json_columns}
         self.load(df_algoritme_version, "algoritme_version", dtypes)
+        self.load(df_action_history, "action_history")

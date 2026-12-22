@@ -1,14 +1,9 @@
+import type { components } from '.'
 import { FastApiResponse } from '.'
 
-export interface NationalOrganisationsCount {
-    name: string
-    Total: number
-    KD: number
-    UTO: number
-    BOO: number
-    Overig: number
-  }
-  
-  export interface NationalOrganisationsCountResponse extends FastApiResponse {
-    data: NationalOrganisationsCount[]
-  }
+export type NationalOrganisationsCount =
+  components['schemas']['NationalOrganisationsCount']
+
+export interface NationalOrganisationsCountResponse extends FastApiResponse {
+  data: NationalOrganisationsCount[]
+}

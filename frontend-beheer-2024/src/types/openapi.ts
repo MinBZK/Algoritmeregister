@@ -29,9 +29,13 @@ export interface BaseOpenApiSchema {
   show_always: boolean
   help_text: string
   instructions: string
+  spellcheck?: boolean
+  field_type?: string
+  score_weight?: number
 }
 
 export interface ObjectSchema extends BaseOpenApiSchema {
+  field_type?: never
   type: 'object'
   required?: string[]
   properties: {
@@ -40,12 +44,14 @@ export interface ObjectSchema extends BaseOpenApiSchema {
 }
 
 export interface StringSchema extends BaseOpenApiSchema {
+  field_type: 'string'
   type: 'string'
   max_length_without_html: number
   allowed_html_tags?: string[]
 }
 
 export interface ArraySchema extends BaseOpenApiSchema {
+  field_type: 'array'
   type: 'array'
   maxItems?: number
   anyOf: Array<{
@@ -56,6 +62,7 @@ export interface ArraySchema extends BaseOpenApiSchema {
 }
 
 export interface ArrayOptionalSchema extends BaseOpenApiSchema {
+  field_type: 'array'
   type: 'array'
   recommended_items: string[]
   anyOf: Array<{
@@ -66,8 +73,8 @@ export interface ArrayOptionalSchema extends BaseOpenApiSchema {
 }
 
 export interface EnumReferenceSchema extends BaseOpenApiSchema {
-  type: 'enum'
-  $ref: string,
+  field_type: 'enum'
+  $ref: string
   anyOf: Array<{
     $ref: string
   }>
@@ -87,9 +94,9 @@ export interface EnumSchema {
 
 export interface MetaDataResponse extends FastApiResponse {
   data: {
-    [key: string]: any
+    [key: string]: unknown
     components: {
-      [key: string]: any
+      [key: string]: unknown
       schemas: {
         [key: string]: OpenApiSchema
       }

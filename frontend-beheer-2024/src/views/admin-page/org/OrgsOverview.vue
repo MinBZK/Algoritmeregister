@@ -29,17 +29,15 @@
     :items-per-page-options="[10, 25, 50, 100]"
     :items-length="totalOrgs"
     :search="options.search"
-    @update:items-per-page="(itemsPerPage: number) => getThisPage({...options, itemsPerPage})"
+    @update:items-per-page="
+      (itemsPerPage: number) => getThisPage({ ...options, itemsPerPage })
+    "
     @update:options="getThisPage"
     @click:row="selectOrganisation"
   >
     <template #item.show_page="item">
-      <v-icon v-if="item?.item?.show_page" color="success">
-        mdi-check
-      </v-icon>
-      <v-icon v-else color="error">
-        mdi-close
-      </v-icon>
+      <v-icon v-if="item?.item?.show_page" color="success"> mdi-check </v-icon>
+      <v-icon v-else color="error"> mdi-close </v-icon>
     </template>
   </v-data-table-server>
 </template>
@@ -47,10 +45,9 @@
 import AlgregButton from '@/components/AlgregButton.vue'
 import { getOrganisations } from '@/services/organisation'
 import { Organisation } from '@/types/organisation'
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { SortOrder } from '@/types/misc'
 
-const options = ref<DataTableOptions>({ itemsPerPage: 50, page: 1 })
+const options = ref<DataTableOptions>({ itemsPerPage: 10, page: 1 })
 const loading = ref<boolean>(false)
 const totalOrgs = ref<number>(0)
 
@@ -58,6 +55,7 @@ interface DataTableOptions {
   itemsPerPage: number
   page: number
   search?: string
+  sortBy?: { key: string; order: SortOrder }[]
 }
 
 const organisations = ref<Organisation[]>([])
@@ -65,10 +63,13 @@ const getThisPage = async (newOptions: DataTableOptions) => {
   loading.value = true
   // Store current settings
   options.value = newOptions
+  const sort = newOptions.sortBy?.[0]
   await getOrganisations({
     q: newOptions.search,
     limit: newOptions.itemsPerPage,
     skip: (newOptions.page - 1) * newOptions.itemsPerPage,
+    sort_by: sort?.key,
+    order: sort?.order,
   })
     .then((response) => {
       totalOrgs.value = response.data.count
@@ -77,9 +78,7 @@ const getThisPage = async (newOptions: DataTableOptions) => {
     .catch((response) => {
       console.error(response)
     })
-  setTimeout(() => {
-    loading.value = false
-  }, 1000)
+  loading.value = false
 }
 
 const router = useRouter()
@@ -87,11 +86,11 @@ const selectOrganisation = (_: PointerEvent, v: { item: Organisation }) => {
   router.push({ name: 'orgView', params: { orgCode: v.item.code } })
 }
 const headers = [
-  { title: 'Naam', key: 'name', sortable: false, width: '30%' },
+  { title: 'Naam', key: 'name', sortable: true, width: '30%' },
   { title: 'Code', key: 'code', sortable: false },
   { title: 'Org ID', key: 'org_id', sortable: false },
-  { title: 'Type', key: 'type', sortable: false },
-  { title: 'Gekozen Flow', key: 'flow', sortable: false, width: '10%' },
+  { title: 'Type', key: 'roo_type', sortable: true },
+  { title: 'Gekozen Flow', key: 'flow', sortable: true, width: '10%' },
   {
     title: 'Openbare organisatiepagina',
     key: 'show_page',

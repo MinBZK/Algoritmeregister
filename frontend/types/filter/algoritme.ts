@@ -1,10 +1,17 @@
-import type { FilterData, QueryBase } from '.'
+import type { FilterData, QueryBase } from '../filter'
 
 export interface AlgoritmeFilterQuery {
   organisation?: string
+  include_children?: string
+  ministry?: string
+  relatie_ministerie?: string
   publicationcategory?: string
   organisationtype?: string
   impact_assessment?: string
+  status?: string
+  category?: string
+  provider?: string
+  open_source?: string
 }
 
 export type AlgoritmeQuery = QueryBase & AlgoritmeFilterQuery
@@ -15,10 +22,7 @@ export interface AlgoritmeSelectedFilter {
 }
 
 export type AlgoritmeFilterData = {
-  [K in keyof AlgoritmeFilterQuery]: FilterData[]
+  [
+    K in Exclude<keyof AlgoritmeFilterQuery, 'include_children' | 'ministry'>
+  ]: FilterData[]
 }
-
-export const SortOption = {
-  sortByNumber: 'sort_number',
-  sortByName: 'sort_name',
-} as const

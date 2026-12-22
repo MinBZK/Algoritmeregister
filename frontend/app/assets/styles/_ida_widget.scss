@@ -1,0 +1,337 @@
+@use 'colors.scss' as colors;
+
+/* Host-regels voor de ingesloten IDA-assistent. Gedeeld door de
+   Algoritmekader-layout (zwevend venster) en de pagina met de hele
+   gespreksweergave. */
+
+/* Lettertype en kleuren van de site, met de --ida-variabelen van IDA (zie
+   docs/widget-instellingen.md in ida-app). Ze gelden voor de lichte modus; de
+   donkere houdt de kleuren van IDA. De vlakken (kop, knoppen, berichten van de
+   bezoeker) krijgen hun kleur via idaWidgetSettings in utils/ida-widget.ts;
+   hier staat wat die instellingen niet kennen. */
+html #webchat {
+  --ida-font-family: 'Rijksoverheid Sans', sans-serif;
+  --ida-foreground: #333;
+  --ida-primary: #{colors.$primary-darker};
+  --ida-primary-foreground: #{colors.$white};
+  --ida-ring: #{colors.$primary};
+  --ida-accent: #{colors.$tertiary};
+  --ida-accent-foreground: #{colors.$primary-darker};
+  --ida-sidebar-accent: #{colors.$tertiary};
+  --ida-sidebar-accent-foreground: #{colors.$primary-darker};
+  --ida-user-link-color: #{colors.$white};
+  // IDA's eigen grijstinten voor het antwoordballonnetje en de zijbalk
+  // ogen als een ander wit dan de rest van de site; hier allebei zuiver wit.
+  --ida-muted: #{colors.$white};
+  --ida-sidebar: #{colors.$white};
+  // IDA's eigen grijstint (oklch 0.72) viel op zuiver wit nauwelijks op.
+  --ida-border: #333;
+  // Tailwind kent deze twee alleen als @theme inline-omleiding en zet ze nooit
+  // als eigen waarde op dit element: de rand om het venster en drie focusregels
+  // van de bundel schilderen zonder dit niets.
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+}
+
+/* Berichten in de tekstgrootte van de site (18px); de rest van IDA rekent vanaf
+   1rem. --ida-font-size-base zou ook de kop, de knop en het venster vergroten. */
+#webchat .markdown-body,
+#webchat #chat-textarea {
+  font-size: 1.125rem;
+}
+
+/* De site en de assistent stapelen elk hun eigen lagen: de site gebruikt
+   z-index tot 9999 (.kpm .modal, .alert--fixed, de kaartwidgets), de bundel
+   40 voor het verduisteringsvlak, 50 voor de knop en 9999/10000 voor venster
+   en uitschuifpanelen. Zonder afspraak moet de assistent die getallen
+   overbieden, en wint bij gelijke waarde wie later in de DOM staat.
+
+   isolation: isolate maakt van de hele site een eigen stapelcontext: alle
+   z-indexen van de site gelden dan alleen nog onderling, en de site als geheel
+   ligt op laag 0. De assistent hangt zijn #webchat als broer van #__nuxt aan
+   <body>, dus elk van zijn lagen met een positieve z-index ligt daarboven --
+   met de onderlinge volgorde die de bundel zelf bedoelt, zonder
+   opgehoogde getallen. position: fixed binnen de site blijft gewoon werken:
+   isolation maakt, anders dan transform of filter, geen nieuw kader voor
+   vaste elementen.
+
+   Dit geldt alleen zolang de site niets buiten #__nuxt teleporteert. Scripts
+   die zelf iets aan <body> hangen (zoals een toestemmingsvenster) vallen er
+   buiten en stapelen met hun eigen getallen tegen de assistent. */
+#__nuxt {
+  isolation: isolate;
+}
+
+/* De site zet op ieder focusbaar element een zwarte box-shadow en een witte
+   outline, ongeacht wat daar al stond (koop_main.scss, met !important). Op
+   knoppen is dat precies de bedoeling -- die horen zich hier hetzelfde te
+   gedragen als elke andere knop op de site, en die regel blijft daar dan ook
+   ongemoeid. Alleen bij .widget-panel zelf (dat kort na openen focus krijgt)
+   en het invoerveld botste die zwarte box-shadow met wat er al stond: bij het
+   venster verborg hij de eigen rand+slagschaduw, bij het invoerveld overlapte
+   hij lelijk met IDA's eigen ring. Daar dus een eigen, niet-botsende stijl. */
+#webchat :focus:not(button) {
+  box-shadow: none !important;
+}
+
+/* .widget-panel gebruikt box-shadow niet voor een focusring maar als
+   rand+slagschaduw van het hele venster (ChatWidget.vue) -- die moet ook
+   blijven staan zolang het venster zelf (kort, na openen) focus heeft. */
+#webchat .widget-panel:focus {
+  box-shadow:
+    0 25px 50px -12px rgb(0 0 0 / 0.25),
+    0 0 0 1px var(--color-border) !important;
+}
+
+/* Het invoerveld (#chat-textarea) houdt zijn eigen, hoekige focusring van de
+   bundel (2px massief, outline-offset -2px, naar binnen) -- net als in de
+   losse ida-app. De buitenring van de site hieronder gaf er een tweede,
+   wijdere ring omheen; die hoort hier niet. Alle andere focusbare elementen
+   in de widget krijgen de site-ring wel. --ring staat in beide modi op 3:1
+   (zie html #webchat.dark hieronder), en de bundel schildert zijn ring met
+   var(--color-foreground), dat hier aan --foreground hangt. */
+#webchat :focus-visible:not(button):not(#chat-textarea) {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Drie zijbalkknoppen schilderen bij focus niets: outline-none doodt hun
+   outline en de preflight zet border-width op 0. Zonder !important, zodat de
+   eigen focusregels van de bundel blijven winnen waar die er zijn. */
+#webchat button:focus-visible {
+  // currentColor en niet --ring: op de blauwe kop is --ring dezelfde kleur als
+  // de achtergrond. De tekstkleur van de knop contrasteert daar per definitie
+  // wel mee, dus de ring haalt overal hetzelfde als de tekst.
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* IDA's --ring haalt in donkere modus geen 3:1 op het invoerveld en de
+   vensterkop. `html` ervoor om van IDA's eigen #webchat.dark te
+   winnen. */
+html #webchat.dark {
+  --ring: var(--foreground);
+}
+
+/* De placeholder van de bundel is afgestemd op zijn achtergrond, niet op het
+   lichtere invoervlak van het zwevende venster: daar 4,01:1. Eén
+   stap lichter op zijn eigen grijsschaal. */
+#webchat.dark ::placeholder {
+  color: oklch(80% 0 0);
+}
+
+/* De pagina met de hele gespreksweergave is het hele venster, zonder
+   voettekst; de ruimte die de site daarvoor vrijhoudt geeft anders 12em
+   lege scroll onder de chat. */
+html.ida-fullpage {
+  padding-bottom: 0 !important;
+}
+
+/* $link-hover haalt op een donkere ballon maar 3,2:1. */
+#webchat:not(.dark) .markdown-body a:not(.source-reference):hover {
+  color: colors.$link-hover;
+}
+
+#webchat.dark .markdown-body a:not(.source-reference):hover {
+  color: var(--foreground);
+}
+
+/* De stylesheet van de site verbergt alles met aria-hidden="true" via
+   display:none !important. De assistent zet dat attribuut op zijn decoratieve
+   iconen en op de avatar naast een bericht -- precies zoals het hoort -- en die
+   verdwenen daardoor hier. Alleen die elementen terugzetten, niet elk
+   aria-hidden element: de berichtenlijst gebruikt datzelfde attribuut voor
+   elementen die wel verborgen horen te blijven, en die weer zichtbaar maken
+   breekt het renderen van de berichten. */
+#webchat svg[aria-hidden='true'] {
+  display: inline-block !important;
+}
+
+#webchat .chat-message-avatar[aria-hidden='true'] {
+  display: flex !important;
+}
+
+/* Tijdens het streamen zet IDA aria-hidden op de tekst van het antwoord, zodat
+   schermlezers niet elk stukje opnieuw voorgelezen krijgen. Dat moet zo
+   blijven; alleen op het scherm hoort de tekst gewoon te verschijnen, anders
+   blijft de ballon leeg tot het antwoord compleet is. */
+#webchat [role='log'] div[aria-hidden='true']:has(> .markdown-body) {
+  display: block !important;
+}
+
+/* Nog een slachtoffer van dezelfde regel, en deze is niet decoratief maar
+   functioneel. De berichtenlijst eindigt op een lege vulregel. Zodra je een
+   vraag stelt schuift de assistent die vraag naar de bovenkant van het venster
+   en laat hij het antwoord daaronder binnenlopen -- in je leesruimte, in plaats
+   van onderaan net buiten beeld (scrollToLastUserMessage in de bundel). Dat kan
+   alleen als er onder je vraag genoeg te scrollen valt, en die ruimte is precies
+   wat deze <li> levert; zijn hoogte wordt per vraag uitgerekend.
+
+   De vulregel is voor een schermlezer betekenisloos en draagt dus terecht
+   aria-hidden="true" -- waarmee de site hem weghaalde. De hoogte wordt nog wel
+   berekend en op het element gezet, maar display:none telt niet mee in
+   scrollHeight, dus het venster kon niet ver genoeg scrollen en bleef staan waar
+   het stond.
+
+   Twee varianten: .widget-message-spacer in het zwevende venster, en een variant
+   op vensterhoogte in de volledige gespreksweergave. Op <li> gericht en niet op
+   de klassen, omdat de tweede alleen een Tailwind-klasse met een berekende
+   hoogte heeft; de vulregels zijn de enige <li>'s in de lijst met dit attribuut
+   (de berichten zelf dragen data-role). Andere aria-hidden elementen in de lijst
+   horen verborgen te blijven -- zie de opmerking hierboven. */
+#webchat [role='log'] li[aria-hidden='true'] {
+  display: block !important;
+}
+
+/* Dezelfde botsing, maar met zichtbaar gevolg voor de modaliteit: de assistent
+   verduistert de pagina achter zich met twee decoratieve vlakken, allebei
+   -- terecht -- aria-hidden="true". De regel van de site wiste ze allebei,
+   waardoor het venster de focus vasthoudt en zich als dialoogvenster aankondigt
+   terwijl de pagina erachter er volkomen normaal en bruikbaar uitziet. Juist
+   dat vlak is het enige dat een ziende bezoeker vertelt dat de rest even niet
+   meedoet. Het terugzetten herstelt meteen ook het klikken naast het venster om
+   het te sluiten, dat aan hetzelfde vlak hangt.
+
+   De klassen komen uit de bundel (ChatWidget.vue) en dienen hier als anker; de
+   kleur (bg-black/40 respectievelijk bg-black/50) staat daar en blijft daar.
+   Zonder de z-index-klasse: die heette eerst z-40 en verandert zo weer. */
+#webchat div[aria-hidden='true'].fixed.inset-0 {
+  display: block !important;
+}
+
+/* Het vlak achter de uitgeschoven zijbalk, binnen het venster zelf. */
+#webchat div[aria-hidden='true'].absolute.inset-0 {
+  display: block !important;
+}
+
+/* Een bronverwijzing midden in een zin: klein en hoog geplaatst, zodat hij de
+   zin niet onderbreekt maar wel als bron herkenbaar en aanklikbaar is. IDA
+   toont [1]; hier alleen het nummer. Het zichtbare nummer draagt aria-hidden
+   (een schermlezer hoort "1, bron: ..."), en de site verbergt dat. */
+#webchat .markdown-body a.source-reference > span[aria-hidden='true'] {
+  display: inline !important;
+}
+
+#webchat .markdown-body .source-bracket {
+  display: none;
+}
+
+/* html en .bot ervoor: IDA's eigen linkkleur in de antwoordballon is anders
+   specifieker, en in donker wit op dit lichte vlak. */
+html #webchat .bot .markdown-body a.source-reference {
+  display: inline-block;
+  min-width: 1.15em;
+  padding: 0 0.3em;
+  margin-left: 0.15em;
+  border-radius: 0.75em;
+  background: colors.$tertiary;
+  color: colors.$primary-darker;
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: super;
+}
+
+html #webchat .bot .markdown-body a.source-reference:hover,
+html #webchat .bot .markdown-body a.source-reference:focus-visible {
+  background: colors.$primary-darker;
+  color: colors.$white;
+}
+
+/* De berichtenlijst van IDA is een <ol>; de lijststijl van de site zet daar
+   nummers voor, alsof het antwoord een opsomming is. Alleen de nummers weg:
+   de lijst is ook de gecentreerde kolom van IDA, met zijn eigen marges. */
+#webchat [role='log'] ol,
+#webchat [role='log'] ol > li {
+  list-style: none !important;
+}
+
+/* Vuetify's kleurhulpklassen delen hun naam met Tailwind-klassen van IDA en
+   staan ongescoped met !important op het document; in donkere modus bleef het
+   berichtenvlak daardoor wit met witte tekst. IDA's eigen waarden
+   terug, met !important omdat alleen dat wint; de tekstkleur moet mee, anders
+   erft alles eronder Vuetify's on-background. */
+#webchat .bg-background {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+#webchat .bg-primary {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+#webchat .bg-secondary {
+  background-color: var(--secondary) !important;
+  color: var(--secondary-foreground) !important;
+}
+
+#webchat .text-background {
+  color: var(--background) !important;
+}
+
+#webchat .text-primary {
+  color: var(--primary) !important;
+}
+
+/* IDA's Tailwind-preflight zit in @layer base; de elementstijlen van de site
+   staan ongelaagd en winnen daarvan, ook binnen #webchat. Dit zet de
+   preflight-waarden terug -- ongelaagd laten staan, anders verliezen ze weer. */
+#webchat a,
+#webchat h1,
+#webchat h2,
+#webchat h3,
+#webchat h4,
+#webchat h5,
+#webchat h6,
+#webchat pre,
+#webchat input,
+#webchat select,
+#webchat textarea {
+  color: inherit;
+}
+
+#webchat table {
+  background: transparent;
+}
+
+#webchat [data-storage-info] p {
+  margin: 0;
+}
+
+/* IDA's eigen linkregels zijn Vue-scoped op een data-v-attribuut dat #webchat
+   niet draagt en komen dus nooit aan bod; zonder dit zouden links na de regel
+   hierboven kleurloos zijn. Zijn tokens, dus themavast. */
+#webchat .markdown-body a:not(.source-reference) {
+  color: var(--bot-link-color);
+}
+
+#webchat .user-message .markdown-body a:not(.source-reference) {
+  color: var(--user-link-color);
+}
+
+/* De bundel zet de ondertitel inline op opacity .9; op de blauwe kop haalt hij
+   daardoor 3,95:1. Vol wit haalt 4,51:1. */
+#webchat .widget-subtitle {
+  opacity: 1 !important;
+}
+
+/* De bubbel met tekst ziet eruit als de knoppen van de site (.button in
+   koop_main.scss); zonder tekst (venster open) blijft hij rond. */
+#webchat .chat-bubble.rounded-2xl {
+  min-height: 0;
+  padding: 0.9em 0.75em 0.8em;
+  border: 1px solid colors.$primary-darker;
+  border-radius: 0.25em;
+}
+
+#webchat .chat-bubble.rounded-2xl svg {
+  width: 1em;
+  height: 1em;
+}
+
+#webchat .chat-bubble .bubble-text {
+  line-height: 1;
+}

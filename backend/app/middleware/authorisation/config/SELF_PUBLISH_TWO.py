@@ -1,5 +1,6 @@
 from app.schemas.action import EmailType, StateChangeAction
-from ..schemas import Role, Permission, State
+
+from ..schemas import Permission, Role, State
 
 """
 Two roles exists at the organisation. One of the roles has publication rights.
@@ -16,7 +17,7 @@ ROLE_LABEL_MAPPING: dict[Role, str] = {
 # Define the actions to change state and their properties.
 STATE_CHANGE_ACTIONS: dict[str, StateChangeAction] = {
     "release_to_2": StateChangeAction(
-        label="Vrijgeven naar goedkeurder",
+        label="Vrijgeven",
         key="release_to_2",
         origin_state=State.STATE_1,
         target_state=State.STATE_2,
@@ -27,19 +28,21 @@ STATE_CHANGE_ACTIONS: dict[str, StateChangeAction] = {
         key="publish",
         origin_state=State.STATE_2,
         target_state=State.PUBLISHED,
+        send_email_type=EmailType.PUBLISH_SELF_PUBLISH_TWO,
     ),
     "reject_to_1": StateChangeAction(
-        label="Terugzetten naar redacteur",
+        label="Afkeuren",
         key="reject_to_1",
         origin_state=State.STATE_2,
         target_state=State.STATE_1,
+        send_email_type=EmailType.REJECT_SELF_PUBLISH_TWO,
     ),
     "retract": StateChangeAction(
         label="Depubliceren",
         key="retract",
         origin_state=State.PUBLISHED,
-        target_state=State.STATE_2,
-        send_email_type=EmailType.RETRACT,
+        target_state=State.STATE_1,
+        send_email_type=EmailType.RETRACT_SELF_PUBLISH_TWO,
     ),
 }
 

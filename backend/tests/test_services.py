@@ -1,10 +1,13 @@
+import pytest
+
+from app import models
 from app.services.algoritme_version.algoritme_version_service import (
     db_list_to_python_list,
     field_db_list_to_python_list,
 )
-from app import models
 
 
+@pytest.mark.critical
 def test_db_list_to_python_list():
     body: dict[str, str] = {"impacttoetsen": "{a,b}", "standard_version": "0.4"}
     model = models.AlgoritmeVersion(**body)
@@ -22,6 +25,7 @@ def test_db_list_to_python_list():
     assert response.type == '{"a a",b}'
 
 
+@pytest.mark.critical
 def test_field_db_list_to_python_list():
     field = "{a,b}"
     response = field_db_list_to_python_list(field)

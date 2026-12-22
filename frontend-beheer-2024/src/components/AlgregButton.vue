@@ -1,6 +1,7 @@
 <template>
   <button
     type="button"
+    v-bind="$attrs"
     :class="`${$props.class} algreg-button algreg-button-theme-${theme} `"
     :disabled="disabled"
     @click="handleClick"
@@ -23,7 +24,6 @@
 
 <script setup lang="ts">
 import WarningDialog from '@/components/AlgregWarningDialog.vue'
-import { ref } from 'vue'
 
 const showDialog = ref<boolean>(false)
 
@@ -35,7 +35,7 @@ const props = withDefaults(
     dialogText?: string
     label?: string
     warnWithDialog?: boolean
-    theme?: 'primary' | 'default' | 'delete'
+    theme?: 'primary' | 'default' | 'delete' | 'green' | 'purple'
     width?: string
   }>(),
   {
@@ -50,7 +50,7 @@ const props = withDefaults(
   }
 )
 
-const emit = defineEmits<{ (e: 'confirm'): void }>()
+const emit = defineEmits<(e: 'confirm') => void>()
 
 const handleClick = () => {
   if (props.warnWithDialog) {
@@ -108,6 +108,30 @@ const handleClick = () => {
   &[disabled] {
     background-color: rgb(194, 128, 128);
     color: white;
+  }
+}
+
+.algreg-button-theme-green {
+  background-color: $green;
+  color: black;
+  &:hover {
+    background-color: $green-hover;
+  }
+  &[disabled] {
+    background-color: white;
+    color: #d1d5db;
+  }
+}
+
+.algreg-button-theme-purple {
+  background-color: $purple;
+  color: black;
+  &:hover {
+    background-color: $purple-hover;
+  }
+  &[disabled] {
+    background-color: white;
+    color: #d1d5db;
   }
 }
 </style>

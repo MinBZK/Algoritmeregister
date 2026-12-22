@@ -2,10 +2,11 @@
   <div :class="{ 'unsaved-changes': unsavedChange }">
     <v-textarea
       v-if="type === 'name-textarea'"
-      id="name-textarea"
       rounded="0"
       :model-value="content"
       :hint="fieldProperties.help_text"
+      :aria-labelledby="labelId"
+      :aria-describedby="instructionsId"
       class="name-textarea"
       rows="1"
       auto-grow
@@ -13,23 +14,29 @@
       :counter="fieldProperties.maxLength"
       :rules="fieldProperties.rules"
       @update:focused="emit('update:focus')"
-      @update:model-value="(newValue: string) => emit('update:content', newValue)"
+      @update:model-value="
+        (newValue: string) => emit('update:content', newValue)
+      "
     />
-    <v-text-field
+    <input
       v-else-if="type === 'fixed'"
-      :model-value="content"
-      rounded="0"
-      variant="outlined"
-      class="fixed-text-field"
-      disabled
+      type="text"
+      readonly
+      :value="content ?? ''"
+      :aria-labelledby="labelId"
+      :aria-describedby="instructionsId"
+      class="fixed-display"
     />
     <editor-field
       v-else-if="type === 'rich-textarea' || type === 'textarea'"
-      :content="content as (string | undefined)"
+      :content="contentAsString"
       :allowed-html-tags="fieldProperties.allowedHtmlTags"
       :help-text="fieldProperties.help_text"
       :counter="fieldProperties.maxLength ?? 100"
       :rules="fieldProperties.rules"
+      :spellcheck="fieldProperties.spellcheck"
+      :label-id="labelId"
+      :instructions-id="instructionsId"
       @update:content="(newValue: string) => emit('update:content', newValue)"
       @update:focused="emit('update:focus')"
       @blur="emit('blur')"
@@ -38,44 +45,60 @@
       v-else-if="type === 'select'"
       ref="select"
       rounded="0"
-      :model-value="(content as string)"
+      :model-value="content as string"
       :items="fieldProperties.allowedItems!"
       :rules="fieldProperties.rules"
+      :aria-labelledby="labelId"
+      :aria-describedby="instructionsId"
       clearable
       variant="outlined"
-      @update:model-value="(newValue: any) => emit('update:content', newValue)"
+      @update:model-value="
+        (newValue: string | null) => emit('update:content', newValue)
+      "
     />
     <v-select
       v-else-if="type === 'multi-select'"
       ref="select"
       rounded="0"
-      :model-value="(content as string[])"
+      :model-value="content as string[]"
       :items="fieldProperties.allowedItems!"
       :rules="fieldProperties.rules"
+      :aria-labelledby="labelId"
+      :aria-describedby="instructionsId"
       multiple
       clearable
       variant="outlined"
-      @update:model-value="(newValue: readonly string[]) => emit('update:content', newValue)"
+      @update:model-value="
+        (newValue: readonly string[]) => emit('update:content', newValue)
+      "
     />
     <v-combobox
       v-else-if="type === 'optional-select'"
       ref="combobox"
       rounded="0"
-      :model-value="(content as string[])"
+      :model-value="content as string[]"
       :items="fieldProperties.recommendedItems!"
       :rules="fieldProperties.rules"
+      :aria-labelledby="labelId"
+      :aria-describedby="instructionsId"
       multiple
       chips
       clearable
       variant="outlined"
-      @update:model-value="(newValue) => emit('update:content', newValue as string[])"
+      @update:model-value="
+        (newValue) => emit('update:content', newValue as string[])
+      "
     />
     <list-with-links-field
       v-else-if="type === 'list-with-links'"
-      :content="(content as ListWithLinks[])"
+      :content="content as ListWithLinks[]"
+      :field-key="fieldKey"
+      :field-title="fieldProperties.title"
       :rules="fieldProperties.rules"
       :help-text="fieldProperties.help_text"
       :items="fieldProperties.recommendedItems"
+      :column-one-label="fieldProperties.columnOneLabel"
+      :column-two-label="fieldProperties.columnTwoLabel"
       @update:content="(newValue) => emit('update:content', newValue)"
       @blur="emit('blur')"
     />
@@ -83,22 +106,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { FormFieldProperties, ListWithLinks } from '@/types/form'
-import EditorField from '@/components/editor/EditorField.vue'
+import type { FormFieldValue } from '@/types/form'
+import EditorField from '@/components/features/algorithm/editor/EditorField.vue'
 import ListWithLinksField from './ListWithLinksField.vue'
 
-defineProps<{
+const props = defineProps<{
   content?: string | string[] | null | ListWithLinks[]
   type: string | undefined
   fieldProperties: FormFieldProperties
   fieldKey: string
   unsavedChange: boolean
   editorId: string
+  labelId?: string
+  instructionsId?: string
 }>()
 
+const contentAsString = computed(() =>
+  typeof props.content === 'string' ? props.content : undefined
+)
+
 const emit = defineEmits<{
-  (e: 'update:content', value: any): void
+  (e: 'update:content', value: FormFieldValue): void
   (e: 'update:focus'): void
   (e: 'showC3poMenu'): void
   (e: 'blur'): void
@@ -114,11 +143,17 @@ const select = ref()
   font-size: 3em !important;
 }
 
-// Styling for the fixed field
-.fixed-text-field {
-  .v-field__field {
-    background-color: #f1f1f1;
-  }
+.fixed-display {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font-family: inherit;
+  line-height: inherit;
 }
 
 // Make text bold on unsaved changes

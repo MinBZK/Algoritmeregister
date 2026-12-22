@@ -13,6 +13,7 @@ import {
   AlgorithmTotalCountResponse,
   ColumnResponse,
   ColumnCountResponse,
+  CompletenessResponse,
 } from '@/types/algorithm'
 import { Organisation } from '@/types/organisation'
 import { AxiosRequestConfig } from 'axios'
@@ -50,6 +51,7 @@ export async function createAlgorithm(
   delete data.created_by
   delete data.create_dt
   delete data.lars
+  delete data.alg_version_id
 
   const request: AxiosRequestConfig = {
     method: 'POST',
@@ -201,11 +203,13 @@ export async function unarchiveAlgorithmVersion(
 
 export async function getAvailableActions(
   orgId: string,
-  lars: string
+  lars: string,
+  algVersionId?: string
 ): Promise<GetAvailableActionsResponse> {
   const request: AxiosRequestConfig = {
     method: 'GET',
     url: `/organisations/${orgId}/algorithms/${lars}/available-actions`,
+    params: algVersionId ? { algorithm_version_id: algVersionId } : undefined,
   }
   return backendRequest(request)
 }
@@ -213,11 +217,13 @@ export async function getAvailableActions(
 export async function updateAlgorithmState(
   orgId: string,
   lars: string,
-  action: StateChangeAction
+  action: StateChangeAction,
+  versionId?: string
 ) {
   const request: AxiosRequestConfig = {
     method: 'PUT',
     url: `/organisations/${orgId}/algorithms/${lars}/state/${action.key}`,
+    params: versionId ? { algorithm_version_id: versionId } : undefined,
   }
   return backendRequest(request)
 }
@@ -248,7 +254,7 @@ export async function getCount(column: string): Promise<ColumnCountResponse> {
 
 export async function getCountWithFilledColumns(
   columns: string[] | string
-): Promise<any> {
+): Promise<CompletenessResponse> {
   const request: AxiosRequestConfig = {
     method: 'GET',
     url: '/completeness/',

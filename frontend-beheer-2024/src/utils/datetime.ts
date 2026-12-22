@@ -5,7 +5,7 @@ export const formatDateTime = (datetime: Date | string): string => {
   const month = date.getMonth() + 1
   const year = date.getFullYear()
   const hours = date.getHours()
-  const minutes = date.getMinutes()
+  const minutes = String(date.getMinutes()).padStart(2, '0')
   return `${day}-${month}-${year} ${hours}:${minutes}`
 }
 

@@ -81,7 +81,7 @@
                 "title": "Begindatum",
                 "max_length": 7,
                 "show_always": true,
-                "help_text": "Maand waarin het algoritme in gebruik is genomen.",
+                "help_text": "Maand waarin het algoritme in gebruik is genomen. Gebruik het formaat JJJJ-MM (jaar-maand), bijvoorbeeld: 2023-01.",
                 "instructions": "Maand en jaar waarin het algoritme in gebruik is genomen. Schrijf de datum op zoals in dit voorbeeld: 2023-01.",
                 "example": "2023-01",
                 "required": false
@@ -91,7 +91,7 @@
                 "title": "Einddatum",
                 "max_length": 7,
                 "show_always": false,
-                "help_text": "Maand waarin het algoritme buiten gebruik is genomen.",
+                "help_text": "Maand waarin het algoritme buiten gebruik is genomen. Gebruik het formaat JJJJ-MM (jaar-maand), bijvoorbeeld: 2023-01.",
                 "instructions": "Maand en jaar waarin het algoritme buiten gebruik is genomen. Als het algoritme nog in gebruik is, moet dit veld leegblijven. Schrijf de datum zoals in dit voorbeeld: 2023-01.",
                 "example": "2023-05",
                 "required": false
@@ -284,14 +284,21 @@
                         "example": "Impact Assessment Mensenrechten en Algoritmes (IAMA)",
                         "required": false,
                         "recommended_items": [
-                            "AI Impact Assesment (AIIA)",
+                            "AI Impact Assessment (AIIA)",
+                            "Business Impact Analyse (BIA)",
                             "Data Protection Impact Assessment (DPIA)",
                             "De Ethische Bijsluiter",
                             "De Ethische Data Assistant (DEDA)",
+                            "Ethische Impact Assessment (EIA)",
                             "Fundamentele Rechten en Algoritme Impact Assessment (FRAIA)",
                             "Impact Assessment Mensenrechten en Algoritmes (IAMA)",
+                            "Information Risk Analysis Method (IRAM)",
+                            "Inkoopeisen Cybersecurity Overheid Wizard (ICO Wizard)",
                             "Pre-scan DPIA",
+                            "Privacy checklist",
                             "Privacy Quickscan",
+                            "Quickscan ethiek",
+                            "Risicoclassificatie",
                             "Toetsingskader Algemene Rekenkamer",
                             "Utrecht Uthiek Assessment",
                             "Z-Inspection"
@@ -409,18 +416,6 @@
                 "instructions": "Een URL naar de codepagina van de ontwikkelaar. Op deze pagina is de code van het algoritme te vinden. Indien er geen codebase publiekelijk beschikbaar is, dient dit veld leeg te blijven. Begin een URL met https://",
                 "example": "https://github.com/haakssoftwarebedrijf.nl/vrisoftware",
                 "required": false
-            },
-            "lang": {
-                "type": "enum",
-                "title": "Taal",
-                "show_always": false,
-                "help_text": "De taal waarin deze registratie is ingevoerd.",
-                "instructions": "De code van de taal van de registratie. Dit veld is aanwezig, omdat het Algoritmeregister meertalig aangeboden kan worden. Op dit moment wordt alleen Nederlands (nld) aangeboden. De talen zijn in ISO 639-3 code.",
-                "example": "nld",
-                "permitted_values": [
-                    "nld"
-                ],
-                "required": true
             },
             "standard_version": {
                 "type": "enum",

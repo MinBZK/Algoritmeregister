@@ -1,18 +1,18 @@
-from app.database.database import SessionLocal
+from app.db.database import SessionLocal
 from sqlalchemy.orm import Session
 
 from app.middleware import kc_settings
 from app.models.organisation import Organisation
 from app.services.keycloak.repository import KeycloakRepository
-from app.util.logger import get_logger
-
+from app.utils.logger import get_logger
+from sqlalchemy import select
 
 # initialize new independent logger
 logger = get_logger(__name__)
 
 
 def migrate_groups(db: Session):
-    db_orgs = db.query(Organisation).all()
+    db_orgs = db.execute(select(Organisation)).scalars().all()
     db_org_codes = [o.code for o in db_orgs]
 
     kc_repo = KeycloakRepository(kc_settings)

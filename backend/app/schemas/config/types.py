@@ -4,6 +4,7 @@ from pydantic import BaseModel
 class SchemaProperty(BaseModel):
     title: str
     type: str
+    score_weight: int = 0
     max_length: int | None = None
     max_items: int | None = None
     show_always: bool | None = None
@@ -15,6 +16,7 @@ class SchemaProperty(BaseModel):
     recommended_items: list[str] | None = None
     allowed_html_tags: list[str] | None = None
     items: dict[str, "SchemaProperty"] | None = None
+    spellcheck: bool | None = None
 
 
 class SchemaJson(BaseModel):

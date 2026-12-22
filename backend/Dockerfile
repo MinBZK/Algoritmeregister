@@ -1,55 +1,61 @@
-FROM python:3.12.8-slim
+# Build context is the repository root: docker build -f backend/Dockerfile .
+#
+# Stage 1 reproduces what used to be a pre-built base image. It is kept as a
+# separate stage so Docker caches the (slow) torch install independently of the
+# application source.
+FROM python:3.13-slim AS base
 
-# ====== base setup ======
-ENV YOUR_ENV=production \
-  PYTHONFAULTHANDLER=1 \
-  PYTHONUNBUFFERED=1 \
-  PYTHONHASHSEED=random \
-  PIP_NO_CACHE_DIR=off \
-  PIP_DISABLE_PIP_VERSION_CHECK=on \
-  PIP_DEFAULT_TIMEOUT=100 \
-  POETRY_VERSION=1.8.2
+ENV PYTHONFAULTHANDLER=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONHASHSEED=random \
+    PIP_NO_CACHE_DIR=off \
+    PIP_DISABLE_PIP_VERSION_CHECK=on \
+    PIP_DEFAULT_TIMEOUT=100 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_PROJECT_ENVIRONMENT="/opt/venv" \
+    UV_HTTP_TIMEOUT=300
+ENV PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /backend
 
-# ====== system dependencies ======
-RUN apt-get update && \
-    apt-get install -y sudo gcc g++ python3-dev && \
-    apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
+       ca-certificates g++ gcc libpq-dev libpq5 python3-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install uv \
+    && python -m venv /opt/venv
 
-# ====== install poetry ======
-RUN pip install "poetry==$POETRY_VERSION"
+COPY backend/uv.lock backend/pyproject.toml /backend/
+RUN uv sync --frozen --no-dev --no-install-project \
+    && apt-get purge -y --auto-remove g++ gcc libpq-dev python3-dev \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
+    && find /opt/venv -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true \
+    && find /opt/venv -name "*.pyc" -delete 2>/dev/null || true \
+    && rm -rf /tmp/* /root/.cache/*
 
-# ====== copy and install Python dependencies ======
-COPY backend/poetry.lock backend/pyproject.toml /backend/
-RUN poetry config virtualenvs.create false && \
-    poetry install --without dev --no-interaction --no-ansi
+# --------------------------------------------------------------------------
+FROM base AS app
 
-# ====== backend application files ======
 RUN mkdir -p /mnt/credentials
-ADD backend/app /backend/app
-ADD backend/alembic /backend/alembic
-ADD backend/common /backend/common
-ADD backend/scripts /backend/scripts
-ADD backend/etl /backend/etl
+WORKDIR /backend
+
+COPY backend/app /backend/app
+COPY backend/alembic /backend/alembic
+COPY backend/common /backend/common
+COPY backend/scripts /backend/scripts
+COPY backend/etl /backend/etl
 COPY backend/alembic.ini /backend/alembic.ini
 COPY backend/start.sh /backend/start.sh
 
-# ====== environment adjustments ======
-ENV PYTHONPATH="${PYTHONPATH}:/usr/local/lib/python3.12/site-packages"
 
-# remove unused dist-packages to prevent false positives for trivy
-RUN rm -rf /usr/local/lib/python3.12/dist-packages
+ENV PYTHONPATH="/opt/venv/lib/python3.13/site-packages"
 
-# add testing tools
-RUN pip install pytest==7.3.1 coverage==7.2.7
-
-# non-root user setup
-RUN ln -f -s /usr/bin/python3.12 /usr/bin/python3 && \
-    groupadd -r nonroot && \
-    useradd -r -g nonroot nonroot && \
-    chown -R nonroot:nonroot /backend && \
-    chmod 755 /backend/start.sh
+RUN groupadd -r nonroot \
+    && useradd -r -g nonroot nonroot \
+    && chown -R nonroot:nonroot /backend \
+    && chmod 755 /backend/start.sh
 
 USER nonroot
 EXPOSE 8000

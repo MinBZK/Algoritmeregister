@@ -1,0 +1,161 @@
+// Brok 3.2b — AR's own styling for the render pipeline's output
+// (admonition/expander/table blocks), not MkDocs/Material's. Global, not
+// scoped: content arrives via v-html (frontend/app/pages/algoritmekader/
+// [...path].vue), which Vue's scoped-CSS attribute selectors never reach.
+// Scoped under .ak-body so these generic class names (admonition, expander)
+// can never affect anything outside the AK section.
+@use 'colors.scss' as colors;
+
+.ak-body {
+  overflow-wrap: break-word;
+}
+
+// -- Admonities ---------------------------------------------------------
+// Same soft call-out-box language as the existing .well family
+// (_koop_main.scss:3122-3155) -- rounded corner, tinted background, no
+// heavy border -- not Material's colour-bar-plus-icon treatment. The
+// six kinds actually used in the real content (verified against the
+// corpus, not assumed) map onto AR's existing tokens; .admonition-title's
+// own text ("Tip", "Let op", ...) is already the non-colour signal for
+// which kind it is.
+.ak-body .admonition {
+  border-radius: 0.5em;
+  padding: 1em;
+  margin: 0 0 1.5em;
+  background: colors.$tertiary; // note, info (.well's own default tint)
+}
+
+.ak-body .admonition-title {
+  font-weight: 700;
+  margin: 0 0 0.5em;
+}
+
+.ak-body .admonition > :last-child {
+  margin-bottom: 0;
+}
+
+.ak-body .admonition.example {
+  background: colors.$grey; // dominant, neutral "worked example" tone
+}
+
+.ak-body .admonition.tip,
+.ak-body .admonition.quote {
+  background: #e4f0ef; // matches .well--success -- no dedicated token
+}
+
+.ak-body .admonition.warning {
+  background: #f5e4e0; // matches .well--failed -- no dedicated token
+}
+
+// -- Expanders ------------------------------------------------------------
+// pymdownx.details already renders native <details class="expander">
+// <summary> -- click and keyboard (Enter/Space on the focused summary)
+// work with zero JS. Only styling is needed here.
+.ak-body details.expander {
+  border-radius: 0.5em;
+  padding: 0.75em 1em;
+  margin: 0 0 1.5em;
+  background: colors.$grey;
+}
+
+.ak-body details.expander > :last-child {
+  margin-bottom: 0;
+}
+
+.ak-body details.expander summary {
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none; // hide the browser-default marker...
+  position: relative;
+  padding-left: 1.25em;
+}
+
+.ak-body details.expander summary::-webkit-details-marker {
+  display: none; // ...Chromium/Safari need this one too
+}
+
+// Same rotating-chevron idiom as AkSidebarTree.vue/AkMobileNav.vue's
+// toggle buttons -- :before + rotate, no image asset.
+.ak-body details.expander summary::before {
+  content: '';
+  position: absolute;
+  left: 0.1em;
+  top: 0.35em;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.ak-body details[open].expander summary::before {
+  transform: rotate(45deg);
+}
+
+.ak-body details.expander summary + * {
+  margin-top: 0.75em;
+}
+
+// -- Tabellen ---------------------------------------------------------
+// _koop_main.scss's bare `table`/`th`/`td` rules already style every
+// <table> in body_html (border-collapse, cell padding, bold header,
+// row divider) -- no wrapper class needed. Only gap: no responsive
+// behaviour on narrow viewports, closed here without any backend change.
+.ak-body table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+// -- Woordenlijstbegrippen (useAkGlossaryTerms.ts) -------------------------
+.ak-body abbr.ak-term {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.ak-body .ak-term__toggle.question-mark {
+  display: inline-block;
+  position: relative;
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0 0.1em 0 0.25em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  background-size: 1.15em !important;
+  vertical-align: -0.2em;
+}
+
+.ak-body .ak-term__toggle.question-mark::after {
+  content: '';
+  position: absolute;
+  inset: -0.175em;
+  border-radius: 50%;
+}
+
+.ak-body .ak-term__definition {
+  display: block;
+  margin: 0.25em 0;
+  padding-left: 0.75em;
+  border-left: 3px solid colors.$primary;
+  font-style: italic;
+  font-weight: normal;
+}
+
+// -- Bronpassage uit de assistent (_source_passage.scss) -------------------
+// Anders verdwijnt een kop uit de inhoudsopgave onder de sticky balk.
+@media only screen and (min-width: 65em) {
+  main:has(.source-passage) .ak-body [id] {
+    scroll-margin-top: 10rem;
+  }
+}
+
+// -- Zoekterm uit slim zoeken (AkSearchTermMarks.vue) ----------------------
+::highlight(zoekterm) {
+  background-color: colors.$headerHoverColour;
+  color: inherit;
+}

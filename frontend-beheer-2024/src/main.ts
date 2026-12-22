@@ -1,10 +1,12 @@
 import App from './App.vue'
-import { createApp } from 'vue'
+
 import { registerPlugins } from '@/plugins'
+import '@/assets/styles/main.scss'
 
 import { useAuthStore } from '@/store/auth'
-import Keycloak from 'keycloak-js'
-import axios from 'axios'
+import { isBackendUrl } from '@/services'
+import Keycloak, { type KeycloakConfig, type KeycloakOnLoad } from 'keycloak-js'
+import axios, { type InternalAxiosRequestConfig } from 'axios'
 import Editor from 'primevue/editor'
 
 // ----------------------------------------------- Setup -----------------------------------------------
@@ -18,24 +20,33 @@ if (process.env.NODE_ENV === 'production') {
   keycloakConfigUrl = `${window.location.origin}/api/config`
 }
 
-export function getConfigs(): Promise<any> {
+/** What `GET /api/config` serves; used to construct the Keycloak client. */
+interface BackendKeycloakConfig {
+  keycloak_uri: string
+  keycloak_realm: string
+  keycloak_client: string
+}
+
+export function getConfigs(): Promise<BackendKeycloakConfig | null> {
   // fetch configurations via backend
   return new Promise((resolve) => {
     axios
-      .get(keycloakConfigUrl, { timeout: 2000 })
-      .then((response: any) => {
+      .get<BackendKeycloakConfig>(keycloakConfigUrl, { timeout: 2000 })
+      .then((response) => {
         resolve(response.data)
       })
-      .catch(function (err: any) {
+      .catch(function (err: unknown) {
         console.log('failed to get config ' + err)
+        resolve(null)
       })
   })
 }
 
 // ----------------------------------------------- Create App -----------------------------------------------
 
-getConfigs().then((response: any) => {
-  const initOptions: any = {
+getConfigs().then((response) => {
+  if (!response) return
+  const initOptions: KeycloakConfig & { onLoad: KeycloakOnLoad } = {
     url: `${response.keycloak_uri}`,
     realm: `${response.keycloak_realm}`,
     clientId: `${response.keycloak_client}`,
@@ -47,10 +58,13 @@ getConfigs().then((response: any) => {
     .init({ onLoad: initOptions.onLoad })
     .then(() => {
       // always add the authentication header to axios requests
-      axios.interceptors.request.use(function (config: any) {
-        const token = keycloak.idToken
+      axios.interceptors.request.use(function (
+        config: InternalAxiosRequestConfig
+      ) {
         config.baseURL = APIurl
-        config.headers!.Authorization = `Bearer ${token}`
+        if (isBackendUrl(config.url, APIurl)) {
+          config.headers.Authorization = `Bearer ${keycloak.idToken}`
+        }
         return config
       })
 

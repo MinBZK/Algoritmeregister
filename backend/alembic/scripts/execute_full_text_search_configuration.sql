@@ -21,18 +21,4 @@ ALTER TEXT SEARCH CONFIGURATION NLD
     ALTER MAPPING FOR asciiword
     WITH dutch_syn, dutch_stem;
 
--- English full text search configuration
-CREATE TEXT SEARCH DICTIONARY english_hunspell (
-    template = ispell,
-    dictfile = en_gb,
-    afffile = en_gb,
-    stopwords = english_stopwords_extended
-);
-
-CREATE TEXT SEARCH CONFIGURATION ENG (copy = pg_catalog.english);
-
-ALTER TEXT SEARCH CONFIGURATION ENG
-    ALTER MAPPING FOR asciiword, asciihword, hword_asciipart, word, hword, hword_part
-    WITH english_hunspell, english_stem;
-
 CREATE EXTENSION pg_trgm;

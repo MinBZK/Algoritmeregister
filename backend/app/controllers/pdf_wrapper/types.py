@@ -1,5 +1,6 @@
 from enum import Enum
-from typing import TypedDict, Literal, Tuple, Union
+from typing import Literal, TypedDict
+
 from reportlab.lib.colors import Color
 
 
@@ -26,10 +27,10 @@ class TextFieldEntry(TypedDict):
     max_length: int
 
 
-TextBlockConfig = list[Union[TextEntry, TextFieldEntry]]
+TextBlockConfig = list[TextEntry | TextFieldEntry]
 
 
 class StyleDict(TypedDict):
-    font: Tuple[str, int]
+    font: tuple[str, int]
     height: int
     color: Color

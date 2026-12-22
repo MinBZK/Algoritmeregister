@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://algoritmes.overheid.nl/sitemap_index.xml

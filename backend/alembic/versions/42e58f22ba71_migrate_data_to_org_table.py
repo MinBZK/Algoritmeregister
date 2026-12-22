@@ -5,6 +5,7 @@ Revises: 2929cd63a048
 Create Date: 2023-09-18 16:08:39.722690
 
 """
+
 from alembic import op
 import sqlalchemy as sa
 from app.models import Organisation
@@ -79,7 +80,7 @@ def upgrade() -> None:
 
     # insertion is done with list
     orgs = [unique_orgs[key] for key in unique_orgs.keys()]
-    conn.execute(Organisation.__table__.insert().values(orgs))  # type: ignore
+    conn.execute(Organisation.__table__.insert().values(orgs))  # ty:ignore[unresolved-attribute]
 
     # Get the new data, so that we have the id's.
     res = conn.execute(sa.text("select id, code from organisation"))
@@ -91,15 +92,13 @@ def upgrade() -> None:
     when_text = " ".join(
         [f"WHEN owner='{org[1]}' THEN {org[0]}" for org in organisations]
     )
-    update_statement = sa.text(
-        f"""
+    update_statement = sa.text(f"""
         UPDATE algoritme
         SET organisation_id =
             CASE
                 {when_text}
             END;
-        """
-    )
+        """)
     conn.execute(update_statement)
 
     # When done, remove owner column. Now uses organisation_id instead.
@@ -121,23 +120,19 @@ def downgrade() -> None:
     when_text = " ".join(
         [f"WHEN organisation_id='{r[0]}' THEN '{r[1]}'" for r in results]
     )
-    set_owner_statement = sa.text(
-        f"""
+    set_owner_statement = sa.text(f"""
         UPDATE algoritme
         SET owner =
             CASE
                 {when_text}
             END;
-        """
-    )
+        """)
     conn.execute(set_owner_statement)
 
-    reset_organisation_id_statement = sa.text(
-        """
+    reset_organisation_id_statement = sa.text("""
         UPDATE algoritme
         SET organisation_id = NULL
-        """
-    )
+        """)
     conn.execute(reset_organisation_id_statement)
 
     conn.execute(sa.text("DELETE FROM organisation"))

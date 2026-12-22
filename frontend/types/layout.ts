@@ -1,9 +1,9 @@
-export interface tabsGrouping {
+export interface TabsGrouping {
   key: string
   rows: string[]
 }
 
-export interface genericCardGrouping {
+export interface GenericCardGrouping {
   mainElement: string
   subElements: string[]
 }

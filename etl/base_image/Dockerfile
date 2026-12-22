@@ -13,13 +13,12 @@ WORKDIR /etl
 
 COPY ./requirements.txt /backend/requirements.txt
 
-RUN apt-get update
-RUN apt-get -y install sudo
-RUN sudo apt-get -y install gcc g++ python3-dev 
-RUN pip install -r /backend/requirements.txt 
-RUN pip install "poetry==$POETRY_VERSION"
-
 # Cleans up cache -> Reduces size for download.
-RUN sudo apt-get clean
+RUN apt-get update \
+    && apt-get -y install --no-install-recommends sudo \
+    && sudo apt-get -y install --no-install-recommends g++ gcc python3-dev \
+    && pip install -r /backend/requirements.txt \
+    && pip install "poetry==$POETRY_VERSION" \
+    && sudo apt-get clean
 
 

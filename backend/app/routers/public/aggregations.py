@@ -1,14 +1,15 @@
-from fastapi import APIRouter, Query
-from fastapi import Depends
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
-from app.middleware.authorisation.schemas import State
-from app.middleware.middleware import get_db
-from sqlalchemy.orm import Session
 from sqlalchemy import text
-from app.config.resource import Columns
-from app import models
-from app.config.settings import Settings
-from app.util.logger import get_logger
+from sqlalchemy.orm import Session
+
+from app.core.resource import Columns
+from app.core.settings import Settings
+from app.crud.algoritme_version import AlgoritmeVersionRepository
+from app.middleware.middleware import get_db
+from app.utils.logger import get_logger
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -21,7 +22,7 @@ class Column(BaseModel):
 
 
 @router.get("/columns/", response_model=list[Column])
-async def get_columns(db: Session = Depends(get_db)):
+def get_columns(db: Annotated[Session, Depends(get_db)]):
     skip_columns = [
         "algoritme_id",
         "id",
@@ -31,18 +32,14 @@ async def get_columns(db: Session = Depends(get_db)):
         "preview_active",
         "language",
     ]
-    skip_columns_statement = [
-        f"AND column_name != '{column}' " for column in skip_columns
-    ]
-    stmt = text(
-        f"""SELECT column_name, is_nullable
+    skip_columns_statement = [f"AND column_name != '{column}' " for column in skip_columns]
+    stmt = text(f"""SELECT column_name, is_nullable
         FROM information_schema.columns
         WHERE table_schema = 'public'
         AND table_name = 'algoritme_version'
         {" ".join(skip_columns_statement)}
         ORDER BY ordinal_position
-        """
-    )
+        """)  # noqa: S608 -- skip_columns is a literal list above
     results = db.execute(stmt).all()
 
     output = [{"column_name": r[0], "is_nullable": r[1]} for r in results]
@@ -50,9 +47,11 @@ async def get_columns(db: Session = Depends(get_db)):
 
 
 @router.get("/db-count/{column}")
-def get_count_per_type(column: Columns, db: Session = Depends(get_db)):
-    stmt = text(
-        f"""
+def get_count_per_type(column: Columns, db: Annotated[Session, Depends(get_db)]):
+    if column is Columns.all:
+        # "GROUP BY *" is not SQL; this used to surface as a 500.
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "COLUMN_NOT_COUNTABLE")
+    stmt = text(f"""
             SELECT count(1), {column.value} as descriptor
             FROM algoritme_version
             WHERE state = 'PUBLISHED'
@@ -60,8 +59,7 @@ def get_count_per_type(column: Columns, db: Session = Depends(get_db)):
             GROUP BY {column.value}
             ORDER BY count(1) desc
             LIMIT 20
-        """
-    )
+        """)  # noqa: S608
     results = db.execute(stmt).all()
 
     output = [{"count": r[0], "descriptor": r[1]} for r in results]
@@ -70,37 +68,9 @@ def get_count_per_type(column: Columns, db: Session = Depends(get_db)):
 
 
 @router.get("/completeness/")
-async def get_count_with_filled_columns(
-    columns: list[Columns] = Query(default=None), db: Session = Depends(get_db)
-):
-    ignore_columns = ["end_dt", "published", "released", "language", "state"]
-    columns_model_list = [
-        col
-        for col in models.AlgoritmeVersion.__table__.columns
-        if col.key not in ignore_columns
-    ]
-
-    if "*" not in columns:
-        columns_model_list = [col for col in columns_model_list if col.key in columns]
-
-    table = (
-        db.query(*columns_model_list)
-        .filter(models.AlgoritmeVersion.state == State.PUBLISHED)
-        .all()
-    )
-
-    def is_filled(cell) -> bool:
-        # Handle scalar values directly
-        if isinstance(cell, (str, int, float, type(None))):
-            return cell != "" and cell is not None
-        # Handle array-like objects
-        elif hasattr(cell, "all") or hasattr(cell, "__iter__"):
-            return all(c != "" and c is not None for c in cell)
-        return False
-
-    compliant_rows = []
-    for row in table:
-        compliant_row = all([is_filled(cell) for cell in row])
-        if compliant_row:
-            compliant_rows.append(row)
-    return len(compliant_rows)
+def get_count_with_filled_columns(
+    db: Annotated[Session, Depends(get_db)],
+    columns: Annotated[list[Columns] | None, Query()] = None,
+) -> int:
+    column_keys = [c.value for c in columns] if columns else None
+    return AlgoritmeVersionRepository(db).count_published_with_filled_columns(column_keys)

@@ -1,13 +1,14 @@
-from fastapi import BackgroundTasks, Depends, APIRouter, Path
-from sqlalchemy.orm import Session
-from app import schemas, controllers
+from typing import Annotated
 
-from app.middleware.authorisation.authoriser import AuthType, Authoriser
+from fastapi import APIRouter, Depends, Path
+from sqlalchemy.orm import Session
+
+from app import controllers, schemas
+from app.middleware.authorisation.authoriser import Authoriser, AuthType
 from app.middleware.authorisation.schemas import Role
 from app.middleware.middleware import get_db
 
-
-router = APIRouter()
+router = APIRouter(tags=["Organisatiedetails"])
 
 
 @router.get(
@@ -15,9 +16,9 @@ router = APIRouter()
     response_model=schemas.OrganisationDetailsDB,
     dependencies=[Depends(Authoriser(AuthType.OrgRole, role=Role.OrgDetail))],
 )
-async def get_org_detail(
-    db: Session = Depends(get_db),
-    as_org: str = Path(alias="organisation_id"),
+def get_org_detail(
+    db: Annotated[Session, Depends(get_db)],
+    as_org: Annotated[str, Path(alias="organisation_id")],
 ):
     return controllers.get_org_detail(db, as_org)
 
@@ -27,10 +28,9 @@ async def get_org_detail(
     response_model=schemas.OrganisationDetailsDB,
     dependencies=[Depends(Authoriser(AuthType.OrgRole, role=Role.OrgDetail))],
 )
-async def put_org_detail(
-    background_tasks: BackgroundTasks,
+def put_org_detail(
     body: schemas.OrganisationDetailsUpdatable,
-    as_org: str = Path(alias="organisation_id"),
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
+    as_org: Annotated[str, Path(alias="organisation_id")],
 ):
-    return controllers.update_org_details(background_tasks, db, as_org, body)
+    return controllers.update_org_details(db, as_org, body)

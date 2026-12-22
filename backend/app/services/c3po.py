@@ -1,22 +1,29 @@
-# flake8: noqa: E221
+from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
+
 import httpx
 from fastapi import HTTPException
 from starlette import status
 
-from app.config.settings import Settings
+from app.core.settings import Settings
+from app.infrastructure import mail as mailing
+from app.infrastructure.linkcheck import check_links, find_links, site_base_url
 from app.schemas import c3po as c3po_schemas
-from app.util.html import strip_html
-from app.util.logger import get_logger
-from app import mailing
+from app.utils.html import strip_html
+from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
 env_settings = Settings()
 
+_BROKEN_LINKS = "BROKEN_LINKS"
 _LANGUAGE_CHECK_RULE_CODES = [
-    "BROKEN_LINKS",
     "B1_LANGUAGE_LEVEL",
     "LIMITED_SENTENCE_LENGTH",
 ]
+_FORM_MAX_LINKS = 25
+_FORM_LINK_BUDGET = 15
+
+_NOT_AVAILABLE = "Niet beschikbaar"
 
 
 def handle_c3po_exception(
@@ -39,7 +46,7 @@ def handle_c3po_exception(
         return
 
     if not rule_codes:
-        rule_codes_text = "Niet beschikbaar"
+        rule_codes_text = _NOT_AVAILABLE
     elif isinstance(rule_codes, list):
         rule_codes_text = ", ".join(rule_codes)
     elif isinstance(rule_codes, str):
@@ -47,8 +54,8 @@ def handle_c3po_exception(
     else:
         raise TypeError("Invalid type for rule_codes")
 
-    organisation_name_text = organisation_name or "Niet beschikbaar"
-    algorithm_name_text = algorithm_name or "Niet beschikbaar"
+    organisation_name_text = organisation_name or _NOT_AVAILABLE
+    algorithm_name_text = algorithm_name or _NOT_AVAILABLE
 
     prefix = "Dit is een automatisch gegenereerd bericht."
     feedback_message = (
@@ -88,7 +95,7 @@ def handle_c3po_exception(
         </html>
     """
     mailing.send_notification_mail(
-        receivers=["devops@ictu.nl"],
+        receivers=[env_settings.default_receiver_email],
         sender=env_settings.application_mail_address,
         subject="Fout in connectie met C3PO API",
         plain_message=plain_text_message,
@@ -97,17 +104,53 @@ def handle_c3po_exception(
 
 
 def fetch_c3po_results(body: c3po_schemas.C3poRequest) -> c3po_schemas.C3poResults:
-    text_raw = strip_html(body.text)
+    links = find_links(body.text, site_base_url())[:_FORM_MAX_LINKS]
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        broken = pool.submit(check_links, links, budget=_FORM_LINK_BUDGET)
+        language_rules = _fetch_language_rules(body.text)
+        link_rule = broken_links_rule(links, broken.result())
+    return c3po_schemas.C3poResults(rules=[*language_rules, link_rule])
+
+
+def _fetch_language_rules(text: str) -> list[c3po_schemas.RuleResults]:
     data = c3po_schemas.ProcessingRequestOut(
-        payload=text_raw,
-        org_code="ictu-devops",
+        payload=strip_html(text),
+        org_code="algoritmeregister",
         project_code="algreg",
-        # This parameter does nothing for now, will be implemented in the future
+        # C3PO ignores this and runs every rule that is active for the project
         rule_codes=_LANGUAGE_CHECK_RULE_CODES,
     )
-    response = post_c3po_request(data)
-    response = c3po_schemas.C3poResults(rules=response.json())
-    return response
+    try:
+        response = post_c3po_request(data)
+    except (HTTPException, httpx.HTTPError) as error:
+        logger.warning("Language checks unavailable: %s", error)
+        return []
+    rules = c3po_schemas.C3poResults(rules=response.json()).rules
+    return [rule for rule in rules if rule.rule_code != _BROKEN_LINKS]
+
+
+def broken_links_rule(
+    links: list[str], broken: Mapping[str, int | None]
+) -> c3po_schemas.RuleResults:
+    failed = [url for url in links if url in broken]
+    if not failed:
+        message = f"{len(links)} link(s) gevonden. Er zijn geen foutmeldingen."
+    elif len(failed) == 1:
+        message = f"Er is 1 link gevonden met een foutmelding: {failed[0]}"
+    else:
+        message = (
+            f"Er zijn in totaal {len(links)} links gevonden. {len(failed)} daarvan geven "
+            f"een foutmelding: {', '.join(failed)}."
+        )
+    result: list[object] = [[url, broken[url]] for url in failed]
+    return c3po_schemas.RuleResults(
+        rule_code=_BROKEN_LINKS,
+        title="Gebroken links",
+        feedback_message=message,
+        passed=not failed,
+        result=result,
+        severity_level="error",
+    )
 
 
 def post_c3po_request(data: c3po_schemas.ProcessingRequestOut) -> httpx.Response:

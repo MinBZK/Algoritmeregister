@@ -1,23 +1,26 @@
+import datetime
 import json
 import os
 import re
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, List, Optional, cast
+from typing import Any, cast
 
 import delayed_assert
 import pytest
 import yaml
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from app import models, repositories, schemas
+from app import crud as repositories
+from app import models, schemas
 from app.main import app
+from app.middleware.authorisation.config._base import Flow
 from app.middleware.authorisation.schemas import State
 from app.middleware.middleware import get_db
-from app.schemas.misc import Language
-from app.middleware.authorisation.config._base import Flow
+from app.schemas.misc import Language, OperationEnum
 
 TESTDATA_DIR = Path("tests/smart_search/data")
 QUERIES_YAML = Path("tests/smart_search/queries.yaml")
@@ -27,15 +30,15 @@ QUERY_LIMIT = 100
 class Query(BaseModel):
     woord: str
     id: int
-    expected: List[int]
+    expected: list[int]
     lang: Language
 
 
 class Queries(BaseModel):
-    spelfouten: Optional[List[Query]]
-    synoniemen: Optional[List[Query]]
-    combinaties: Optional[List[Query]]
-    suggesties: Optional[List[Query]]
+    spelfouten: list[Query] | None
+    synoniemen: list[Query] | None
+    combinaties: list[Query] | None
+    suggesties: list[Query] | None
 
 
 class NoDataError(Exception):
@@ -60,7 +63,7 @@ class GenTestData:
     @classmethod
     def queries_yaml_to_dict(cls, filename: Path) -> Queries:
         with open(filename, "rb") as filehandler:
-            return Queries.parse_obj(yaml.safe_load(filehandler))
+            return Queries.model_validate(yaml.safe_load(filehandler))
 
     @classmethod
     def _dict_to_json(cls, payload: dict, filename: str, directory: Path) -> bool:
@@ -77,7 +80,7 @@ class GenTestData:
     @classmethod
     def _check_file_exist(cls, filename: str, directory: Path) -> bool:
         with cd(directory):
-            return True if filename in os.listdir() else False
+            return filename in os.listdir()
 
     @classmethod
     def find_file_by_id(cls, id: int, data_dir: Path) -> str | None:
@@ -132,20 +135,16 @@ class GenTestData:
 class ConfigMockDB:
     @classmethod
     def _clear_db_tables(cls, table_model: Any, session: Session) -> None:
-        session.query(table_model).delete()
+        session.execute(delete(table_model))
         session.commit()
 
     @classmethod
-    def json_to_schema(
-        cls, filename: Path
-    ) -> list[schemas.AlgoritmeVersionContent] | None:
+    def json_to_schema(cls, filename: Path) -> list[schemas.AlgoritmeVersionContent] | None:
         try:
             with open(filename, "rb") as filehandler:
                 json_obj = json.load(filehandler)
                 if json_obj:
-                    return [
-                        schemas.AlgoritmeVersionContent(**item) for item in json_obj
-                    ]
+                    return [schemas.AlgoritmeVersionContent(**item) for item in json_obj]
         except Exception as exc:
             print(f"Failed to load json to schema: {exc}")
 
@@ -156,6 +155,7 @@ class ConfigMockDB:
         algoritme_version_repo = repositories.AlgoritmeVersionRepository(session)
         algoritme_repo = repositories.AlgoritmeRepository(session)
         organisation_repo = repositories.OrganisationRepository(session)
+        actionhistory_repo = repositories.ActionHistoryRepository(session)
 
         if (algo_data_set := cls.json_to_schema(filepath)) is None:
             print(f"Json file: {filepath} is empty")
@@ -168,11 +168,11 @@ class ConfigMockDB:
             schemas.OrganisationIn(
                 code="x",
                 org_id="x",
-                type=schemas.OrgType.overig,
                 show_page=False,
                 flow=Flow.ICTU_LAST,
             )
         )
+
         for unique_id, algo_data in enumerate(algo_data_set):
             algoritme = schemas.AlgoritmeIn(lars=str(unique_id), organisation_id=org.id)
             algoritme_db = algoritme_repo.add(algoritme)
@@ -187,7 +187,16 @@ class ConfigMockDB:
                 language=Language.NLD,
                 state=State.PUBLISHED,
             )
-            algoritme_version_repo.add(algoritme_version)
+            alg_version = algoritme_version_repo.add(algoritme_version)
+
+            actionhistory_repo.add(
+                schemas.ActionHistoryIn(
+                    algoritme_version_id=alg_version.id,
+                    operation=OperationEnum.published,
+                    user_id="smart_search",
+                    create_dt=datetime.datetime.now(),
+                )
+            )
 
 
 class TestSmartSearch:
@@ -199,14 +208,12 @@ class TestSmartSearch:
 
     @classmethod
     def teardown_class(cls) -> None:
-        cls.session.query(models.Organisation).delete()
+        cls.session.execute(delete(models.Organisation))
         cls.session.commit()
         cls.session.close()
 
     @classmethod
-    def run_test_smart_search_endpoint(
-        cls, query: Query
-    ) -> schemas.AlgoritmeQueryResponse | None:
+    def run_test_smart_search_endpoint(cls, query: Query) -> schemas.AlgoritmeQueryResponse | None:
         json_file = GenTestData.find_file_by_id(id=query.id, data_dir=TESTDATA_DIR)
         if not json_file:
             raise RuntimeError(f"Failed to find json_file with id: {query.id}")
@@ -218,9 +225,7 @@ class TestSmartSearch:
         return GenTestData.calling_smart_search_endpoint(cls.client, query)
 
     @classmethod
-    def run_test_suggestion_endpoint(
-        cls, query: Query
-    ) -> schemas.SearchSuggestionResponse | None:
+    def run_test_suggestion_endpoint(cls, query: Query) -> schemas.SearchSuggestionResponse | None:
         json_file = GenTestData.find_file_by_id(id=query.id, data_dir=TESTDATA_DIR)
         if not json_file:
             raise RuntimeError(f"Failed to find json_file with id: {query.id}")
@@ -237,7 +242,7 @@ class TestSmartSearch:
     ) -> None:
         delayed_assert.expect(
             response.total_count == len(query.expected),
-            f"Assertion fails for query: {query.woord}, { response.total_count } != {len(query.expected)},\
+            f"Assertion fails for query: {query.woord}, {response.total_count} != {len(query.expected)},\
             because amount expected does not match results amount",
         )
         delayed_assert.expect(
@@ -261,9 +266,7 @@ class TestSmartSearch:
         for query in self.queries.synoniemen:
             response = self.run_test_smart_search_endpoint(query)
             if not response:
-                raise NoDataError(
-                    f"No data retrieved for query {query.woord}; Check database"
-                )
+                raise NoDataError(f"No data retrieved for query {query.woord}; Check database")
             self.assert_response_smart_search(query, response)
         delayed_assert.assert_expectations()
 
@@ -274,9 +277,7 @@ class TestSmartSearch:
         for query in self.queries.combinaties:
             response = self.run_test_smart_search_endpoint(query)
             if not response:
-                raise NoDataError(
-                    f"No data retrieved for query {query.woord}; Check database"
-                )
+                raise NoDataError(f"No data retrieved for query {query.woord}; Check database")
             self.assert_response_smart_search(query, response)
         delayed_assert.assert_expectations()
 
@@ -287,9 +288,7 @@ class TestSmartSearch:
         for query in self.queries.spelfouten:
             response = self.run_test_smart_search_endpoint(query)
             if not response:
-                raise NoDataError(
-                    f"No data retrieved for query {query.woord}; Check database"
-                )
+                raise NoDataError(f"No data retrieved for query {query.woord}; Check database")
             self.assert_response_smart_search(query, response)
         delayed_assert.assert_expectations()
 
@@ -300,8 +299,6 @@ class TestSmartSearch:
         for query in self.queries.suggesties:
             response = self.run_test_suggestion_endpoint(query)
             if not response:
-                raise NoDataError(
-                    f"No data retrieved for query {query.woord}; Check database"
-                )
+                raise NoDataError(f"No data retrieved for query {query.woord}; Check database")
             self.assert_response_suggestion(query, response)
         delayed_assert.assert_expectations()

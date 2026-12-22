@@ -1,0 +1,36 @@
+{
+  "supplier_name": "Gem",
+  "templates": [
+    {
+      "id": "virtuele-assistent-gem",
+      "name": "Virtuele assistent Gem",
+      "organization": null,
+      "description_short": "De virtuele assistent Gem is een digitale hulp op de website van de gemeente Utrecht voor het beantwoorden van inwoners- en ondernemersvragen. Via de chatwidget op de website kunt u in gesprek met Gem.",
+      "type": null,
+      "category": ["Organisatie en bedrijfsvoering"],
+      "publication_category": "Impactvolle algoritmes",
+      "website": "https://virtuelegemeenteassistent.nl/",
+      "status": "In gebruik",
+      "begin_date": null,
+      "end_date": null,
+      "goal": "<p>Zo goed mogelijk de vraag van de inwoner begrijpen en diegene aan het juiste antwoord helpen. Dat kan een inhoudelijk of procedureel antwoord zijn, maar ook een doorverwijzing of een overdracht naar een (livechat-)medewerker. De virtuele assistent wordt alleen ingezet om antwoord te geven op basis van landelijk vastgestelde antwoorden op inwoners- en ondernemersvragen of doorverwijzing naar een medewerker.</p>",
+      "proportionality": "<p>De antwoorden die Gem kan geven staan in een landelijke bibliotheek. Medewerkers van de gemeente kunnen antwoorden wijzigen zodat de antwoorden aansluiten op lokale situaties. Gem heeft geen rol in besluiten, het adviseert inwoners. De inzet van Gem is nodig om de vraag van de inwoner of ondernemer te herkennen en op basis daarvan de waarschijnlijkheid van het passende antwoord in te schatten. Of om de inschatting te kunnen maken dat het beter is om met een (livechat)medewerker te spreken. Dankzij het algoritme is de virtuele assistent in staat om 24/7 betrouwbare overheidsinformatie te geven aan inwoners en ondernemers.</p>",
+      "provider": "",
+      "lawful_basis": "<p>Het leveren van betrouwbare overheidsinformatie over producten en diensten van de gemeente Utrecht.</p>",
+      "lawful_basis_grouping": null,
+      "impacttoetsen": null,
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>Virtuele assistent, Gem, chatbot, gemeente assistent</p>",
+      "source_data": "<p>Landelijke bibliotheek van veelgestelde bestaande vragen en antwoorden m.b.t. publieksdienstverlening, plus de geanonimiseerde chatgesprekken tussen inwoners en Gem in Utrecht. De virtuele assistent wordt constant getraind om de vraag van de inwoner te herkennen. Die zogenoemde 'intents' worden continu bijgewerkt, ook op basis van niet-verwachtte invoer van inwoners. Daarmee kan het algoritme steeds beter inschatten wat de inwoner bedoelt en welk vastgesteld antwoord daarbij hoort.</p>",
+      "source_data_link": null,
+      "methods_and_models": "<p>De gemeente biedt digitale hulp aan inwoners en ondernemers met een vraag. Deze digitale hulp heet ‘virtuele assistent Gem’. Via de chat-knop op onze websites kunt u in gesprek met Gem. De virtuele assistent maakt gebruik van kunstmatige intelligentie, ook wel bekend als artificiële intelligentie (AI). AI helpt Gem om de inwoner beter te begrijpen en de juiste informatie te geven. Specifiek maakt Gem gebruikt van supervised machine learning, waarbij op basis van de vraag berekend wordt, welk antwoord uit de antwoordenbibliotheek het beste antwoord geeft op de vraag. Zodra een vraag onvoldoende goed beantwoord kan worden, wordt het gesprek voortgezet door een medewerker. Aan het eind van het gesprek kan de gebruiker aangeven of het antwoord heeft geholpen. De volgende keer dat een persoon een soortgelijke vraag stelt, is de kans groter dat het antwoord dat het meest geholpen heeft, wordt gekozen. Gem kan op basis van deze bibliotheek dus inhoudelijk antwoorden op vragen, maar ook doorverwijzen naar een informatiepagina of het gesprek laten voortzetten door een medewerker. De antwoorden die Gem kan geven worden landelijk vastgelegd. Dit kost minder beheer en straalt meer eenheid uit tussen gemeenten.</p>",
+      "publiccode": "https://gitlab.com/virtuele-gemeente-assistent/gem",
+      "human_intervention": "<p>De antwoorden die Gem geeft staan in een landelijke bibliotheek. Medewerkers van de gemeente kunnen antwoorden wijzigen, zodat de antwoorden aansluiten op situaties van de betreffende gemeente. </p>",
+      "risks": "<div><p>De Utrechtse data scientists, Informatie- en Procesadviseurs (IPA) en Decentrale Information Security Officers (DISO) binnen de gemeente Utrecht hebben, naast de direct betrokken medewerkers, een controlerende en monitorende rol bij de toepassing van het algoritme. Daarmee willen we voorkomen dat de volgende risico’s optreden:</p><p>- datalek door het openbaar beschikbaar stellen van persoonsgegevens van Utrechtse bewoners.</p><p>- algoritme neemt geheel zelfstandig een besluit, zonder tussenkomst van een medewerker en zonder de duiding van de betreffende context van de situatie.</p><p>- ‘function creep’ m.b.t. data bij de toepassing van het algoritme, waardoor het algoritme een vertekend beeld geeft over wat er aan de hand is. Dit kan ontstaan doordat dezelfde soort data wordt gebruikt bij de toepassing van het algoritme, en dat gebruikt het algoritme als bevestiging voor datgene wat er als informatie uitkomt.</p></div>"
+    }
+  ]
+}

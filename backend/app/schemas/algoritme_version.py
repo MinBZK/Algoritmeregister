@@ -1,16 +1,18 @@
-from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
 from app.middleware.authorisation.schemas import State
+
 from .misc import (
-    Language,
+    ImpactAssessments,
     ImpacttoetsenGrouping,
+    Language,
+    LawfulBasisGrouping,
+    OperationEnum,
     OrgType,
     SortOption,
     SourceDataGrouping,
-    LawfulBasisGrouping,
-    ImpactAssessments,
-    OperationEnum,
 )
 
 
@@ -25,6 +27,7 @@ class AlgorithmSummary(BaseModel):
     current_version_released: bool
     current_version_published: bool
     last_update_by: str | None = None
+    alg_version_id: int | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -39,10 +42,13 @@ class HighlightedAlgorithmResponse(BaseModel):
 
 class NewAlgorithmResponse(BaseModel):
     lars_code: str
+    alg_version_id: int
 
 
 class AlgorithmActionResponse(BaseModel):
     message: str | None = None
+    lars_code: str | None = None
+    alg_version_id: int | None = None
 
 
 class AlgoritmeVersionContent(BaseModel):
@@ -72,7 +78,6 @@ class AlgoritmeVersionContent(BaseModel):
     url: str | None = None
     contact_email: str | None = None
     area: str | None = None
-    lang: str | None = None
     revision_date: str | None = None
     description: str | None = None
     application_url: str | None = None
@@ -116,6 +121,12 @@ class AlgoritmeVersionIn(AlgoritmeVersionContent):
     create_dt: datetime | None = None
     state: State
 
+    @model_validator(mode="after")
+    def check_date_order(self) -> "AlgoritmeVersionIn":
+        if self.begin_date and self.end_date and self.begin_date > self.end_date:
+            raise ValueError("begin_date mag niet na end_date liggen")
+        return self
+
 
 class AlgoritmeVersionDB(AlgoritmeVersionContent):
     algoritme_id: int
@@ -138,11 +149,12 @@ class AlgoritmeVersionExport(AlgoritmeVersionContent):
     lars: str
     create_dt: datetime
     state: State
+    first_publication_dt: datetime | None = None
 
 
 class AlgoritmeVersionTemplate(AlgoritmeVersionContent):
     id: str
-    name: str
+    name: str  # ty:ignore[invalid-mutable-override]
 
 
 class AlgoritmeVersionLastEdit(AlgorithmVersionHistory):
@@ -154,10 +166,12 @@ class AlgoritmeVersionLastEdit(AlgorithmVersionHistory):
 class AlgoritmeVersionPublishHistory(AlgorithmVersionHistory):
     publication_dt: datetime
     operation: OperationEnum
+    org_id: str
 
 
 class AlgoritmeVersionDownload(AlgoritmeVersionContent):
     lars: str
+    org_id: str
     publication_dt: datetime | None = None
 
 
@@ -173,6 +187,7 @@ class AlgoritmeVersionQuery(AlgoritmeVersionContent):
     create_dt: datetime
     code: str
     org_id: str
+    hierarchy_path: str | None = None
 
 
 class AlgoritmeVersionGetOne(AlgoritmeVersionContent):
@@ -181,23 +196,32 @@ class AlgoritmeVersionGetOne(AlgoritmeVersionContent):
     language: Language
     code: str
     org_id: str
+    hierarchy_path: str | None = None
 
 
 class AlgoritmeQuery(BaseModel):
-    page: int = Field(ge=1, default=1)
+    page: int = Field(ge=1, default=1, le=10_000)
     limit: int = Field(ge=1, default=10, le=100)
-    searchtext: str = ""
+    searchtext: str = Field(default="", max_length=1_000)
     organisation: str | None = None
+    ministry: str | None = None
+    relatie_ministerie: str | None = None
     publicationcategory: str | None = None
     organisationtype: OrgType | None = None
     impact_assessment: ImpactAssessments | None = None
+    status: str | None = None
+    category: str | None = None
+    provider: str | None = None
+    open_source: bool | None = None
     sort_option: SortOption = Field(default=SortOption.sort_name)
+    include_children: bool = False
 
 
 class FilterData(BaseModel):
     label: str
     key: str
     count: int
+    has_children: bool | None = None
 
 
 class PublicationCategoryFilter(BaseModel):
@@ -219,9 +243,14 @@ class OrganisationTypeFilter(BaseModel):
 
 class AlgoritmeFilterData(BaseModel):
     organisationtype: list[FilterData] | None = None
-    publicationcategory: list[FilterData] | None = None
-    impact_assessment: list[FilterData] | None = None
     organisation: list[FilterData] | None = None
+    relatie_ministerie: list[FilterData] | None = None
+    publicationcategory: list[FilterData] | None = None
+    status: list[FilterData] | None = None
+    category: list[FilterData] | None = None
+    impact_assessment: list[FilterData] | None = None
+    provider: list[FilterData] | None = None
+    open_source: list[FilterData] | None = None
 
 
 class SelectedFilters(BaseModel):
@@ -269,3 +298,18 @@ class AlgoritmeVersionEarliestPublish(BaseModel):
 class AlgoritmeVersionEarliestPublishCount(BaseModel):
     date: str
     count: int
+
+
+class TrendMonthlyCount(BaseModel):
+    date: str
+    count: int
+
+
+class StatusTrendSeries(BaseModel):
+    status: str
+    data: list[TrendMonthlyCount]
+
+
+class PublicationCategoryTrendSeries(BaseModel):
+    category: str
+    data: list[TrendMonthlyCount]

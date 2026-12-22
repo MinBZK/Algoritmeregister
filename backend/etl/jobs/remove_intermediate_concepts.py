@@ -1,6 +1,6 @@
-from app.database.database import SessionLocal
-from sqlalchemy import and_, exists, func, select
-from app.util.logger import get_logger
+from app.db.database import SessionLocal
+from sqlalchemy import and_, exists, func, select, delete
+from app.utils.logger import get_logger
 from app.models import AlgoritmeVersion, ActionHistory
 from collections import defaultdict
 
@@ -22,15 +22,15 @@ def remove_concepts(db):
 
     for alg_id in algoritme_ids:
         # Get all alg_versions_records and their corresponding action history
-        alg_versions_records = (
-            db.query(AlgoritmeVersion)
+        stmt_versions = (
+            select(AlgoritmeVersion)
             .join(
                 ActionHistory, ActionHistory.algoritme_version_id == AlgoritmeVersion.id
             )
-            .filter(AlgoritmeVersion.algoritme_id == alg_id)
+            .where(AlgoritmeVersion.algoritme_id == alg_id)
             .order_by(ActionHistory.create_dt.asc())
-            .all()
         )
+        alg_versions_records = db.scalars(stmt_versions).all()
 
         # Check if any alg_versions_records is published in current batch
         has_publications = any(
@@ -43,40 +43,37 @@ def remove_concepts(db):
             continue
 
         # Find timestamp of last published action
-        last_published_action = (
-            db.query(func.max(ActionHistory.create_dt))
-            .filter(
-                ActionHistory.operation == "published",
-                ActionHistory.algoritme_version_id.in_(
-                    [v.id for v in alg_versions_records]
-                ),
-            )
-            .scalar()
+        stmt_last_published_action = select(func.max(ActionHistory.create_dt)).where(
+            ActionHistory.operation == "published",
+            ActionHistory.algoritme_version_id.in_(
+                [v.id for v in alg_versions_records]
+            ),
         )
+        last_published_action = db.scalar(stmt_last_published_action)
+
         # For each expired version, check if it was created before the last publication and was never published itself
         for alg_vers_record in alg_versions_records:
             if alg_vers_record.state != "EXPIRED":
                 continue
 
-            # Skip if created after last published
-            version_created_at = (
-                db.query(func.min(ActionHistory.create_dt))
-                .filter(ActionHistory.algoritme_version_id == alg_vers_record.id)
-                .scalar()
+            stmt_version_created_at = select(func.min(ActionHistory.create_dt)).where(
+                ActionHistory.algoritme_version_id == alg_vers_record.id
             )
+            version_created_at = db.scalar(stmt_version_created_at)
 
             if last_published_action and version_created_at > last_published_action:
                 continue  # It's a new concept created after the last published — keep it
 
             # Check if there was ever published (operation='published')
-            was_published = db.query(
+            stmt_was_published = select(
                 exists().where(
                     and_(
                         ActionHistory.algoritme_version_id == alg_vers_record.id,
                         ActionHistory.operation == "published",
                     )
                 )
-            ).scalar()
+            )
+            was_published = db.scalar(stmt_was_published)
 
             if was_published:
                 continue
@@ -96,14 +93,16 @@ def remove_concepts(db):
         )
 
         # Delete all related action history records first
-        db.query(ActionHistory).filter(
+        stmt_delete_action_history = delete(ActionHistory).where(
             ActionHistory.algoritme_version_id.in_(algos_to_be_removed)
-        ).delete(synchronize_session=False)
+        )
+        db.execute(stmt_delete_action_history)
 
         # Then delete the algoritme alg_versions_records
-        db.query(AlgoritmeVersion).filter(
+        stmt_delete_alg_versions = delete(AlgoritmeVersion).where(
             AlgoritmeVersion.id.in_(algos_to_be_removed)
-        ).delete(synchronize_session=False)
+        )
+        db.execute(stmt_delete_alg_versions)
 
         db.commit()
     else:
@@ -127,6 +126,7 @@ def main():
         "Finished script for removing intermediate concepts without publication."
     )
     db.close()
+
 
 if __name__ == "__main__":
     main()

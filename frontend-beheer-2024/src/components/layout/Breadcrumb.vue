@@ -1,18 +1,13 @@
 <template>
   <v-breadcrumbs :items="breadCrumbItems">
     <template #divider>
-      <v-icon
-        end
-        size="small"
-        icon="mdi-chevron-right"
-      />
+      <v-icon end size="small" icon="mdi-chevron-right" />
     </template>
   </v-breadcrumbs>
 </template>
 
 <script lang="ts" setup>
 import { Breadcrumb } from '@/types'
-import { computed } from 'vue'
 
 import { useAuthStore } from '@/store/auth'
 
@@ -24,8 +19,8 @@ const props = defineProps<{
 
 const breadCrumbItems = computed(() => {
   const homeItem: Breadcrumb = {
-    title: 'Algoritmeregister webformulier 2024',
-    href: '/',
+    title: 'Algoritmeregister selfserviceformulier',
+    to: { name: 'algorithm.index' },
   }
 
   const currentOrganisation = {

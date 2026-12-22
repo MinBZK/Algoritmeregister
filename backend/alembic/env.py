@@ -1,11 +1,18 @@
+import os
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+# nltk>=3.10 blocks any nltk-initiated import that resolves inside the current
+# working directory. `backend/.venv` sits inside `backend/`, so every nltk
+# dependency looks like a CWD hijack and alembic dies while importing the
+# revision that pulls in the embedding model. Set before those imports happen;
+# `setdefault` so an explicit value from the environment still wins.
+os.environ.setdefault("NLTK_DISABLE_IMPORT_SECURITY", "1")
+
+from sqlalchemy import engine_from_config, pool, text
 
 from alembic import context
+from app.db.database import Base
 from common.database_url import get_database_url
-from app.database.database import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -60,9 +67,9 @@ def run_migrations_online() -> None:
 
     """
     configuration = config.get_section(config.config_ini_section)
-    configuration["sqlalchemy.url"] = get_database_url()  # type: ignore
+    configuration["sqlalchemy.url"] = get_database_url()  # ty: ignore[invalid-assignment]
     connectable = engine_from_config(
-        configuration,  # type: ignore
+        configuration,  # ty: ignore[invalid-argument-type]
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
@@ -71,6 +78,9 @@ def run_migrations_online() -> None:
         context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
+            # Transaction-scoped, not session-scoped: the connection runs through
+            # the CNPG pooler, which may hand the session to another client.
+            connection.execute(text("SELECT pg_advisory_xact_lock(hashtext('algreg-alembic'))"))
             context.run_migrations()
 
 

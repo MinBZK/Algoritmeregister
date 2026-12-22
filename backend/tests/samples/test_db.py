@@ -1,6 +1,7 @@
-from sqlalchemy import text
-from app.middleware.middleware import get_db
+from sqlalchemy import select, text
+
 import app.models as models
+from app.middleware.middleware import get_db
 
 
 def test_get_db():
@@ -14,6 +15,6 @@ def test_alembic():
     """Test if the alembic has properly initialized tables"""
     db = next(get_db())
     try:
-        db.query(models.Algoritme).all()
+        _ = db.scalars(select(models.Algoritme)).all()
     except Exception:
-        assert False
+        raise AssertionError()

@@ -1,5 +1,3 @@
-from typing import Optional, Union, Any
-
 from pydantic import BaseModel
 
 
@@ -8,7 +6,7 @@ class RuleResults(BaseModel):
     title: str
     feedback_message: str
     passed: bool | None = None
-    result: Optional[Union[str, list[Any], dict[str, Any]]]
+    result: str | list[object] | dict[str, object] | None
     severity_level: str
 
 

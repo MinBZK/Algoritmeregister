@@ -1,22 +1,32 @@
-from fastapi import BackgroundTasks, HTTPException, status
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
+
 from app import schemas
-from app.repositories import OrganisationDetailsRepository, AlgoritmeVersionRepository
-from app.repositories.organisation import OrganisationRepository
+from app.crud import AlgoritmeVersionRepository, OrganisationDetailsRepository
+from app.crud.organisation import OrganisationRepository
+from app.domain.ar_content import AR_CONTENT_ALLOWED_TAGS, AR_CONTENT_SAFE_ATTRS
 from app.schemas.misc import Language
-from app.services import translation
-from app.services.translation import LanguageCode
+from app.utils.html import sanitize_html
 
 
-def get_org_page_info(
-    db: Session, org_id: str, lang: Language
-) -> schemas.OrganisationDetailsPage:
+def _sanitize_org_rich_text(value: str | None) -> str | None:
+    if not value:
+        return value
+    return sanitize_html(value, AR_CONTENT_ALLOWED_TAGS, AR_CONTENT_SAFE_ATTRS)
+
+
+def get_org_page_info(db: Session, org_id: str, lang: Language) -> schemas.OrganisationDetailsPage:
     org_details_repo = OrganisationDetailsRepository(db)
     algoritme_version_repo = AlgoritmeVersionRepository(db)
 
     org_algorithms = algoritme_version_repo.get_published_by_org_by_lang(org_id, lang)
+    # Every row here belongs to org_id, so this is one lookup, not one per row.
+    # Leaving it unresolved would make the frontend emit a link without the
+    # ancestor segment -- a second indexable URL for the same algorithm.
+    hierarchy_path = OrganisationRepository(db).get_hierarchy_paths([org_id]).get(org_id, "")
     algoritme_versions = [
-        schemas.AlgoritmeVersionQuery(**algo.model_dump()) for algo in org_algorithms
+        schemas.AlgoritmeVersionQuery(**algo.model_dump(), hierarchy_path=hierarchy_path)
+        for algo in org_algorithms
     ]
 
     org_details = org_details_repo.get_shown_by_org_id_by_lang(org_id, lang)
@@ -47,7 +57,6 @@ def get_org_detail(db: Session, as_org: str) -> schemas.OrganisationDetailsDB:
 
 
 def update_org_details(
-    background_tasks: BackgroundTasks,
     db: Session,
     as_org: str,
     organisation_detail: schemas.OrganisationDetailsUpdatable,
@@ -62,80 +71,11 @@ def update_org_details(
         raise HTTPException(404)
 
     org_detail_in = schemas.OrganisationDetailsIn.model_validate(org_detail)
-    org_detail_in.about = organisation_detail.about
-    org_detail_in.contact_info = organisation_detail.contact_info
-    filtered_data = org_detail_in.model_dump(
-        exclude={"show_page", "code", "type", "org_id"}
-    )
+    org_detail_in.about = _sanitize_org_rich_text(organisation_detail.about)
+    org_detail_in.contact_info = _sanitize_org_rich_text(organisation_detail.contact_info)
+    filtered_data = org_detail_in.model_dump(exclude={"show_page", "code", "type", "org_id"})
     record = org_detail_repo.update_by_id(
         org_detail.id, schemas.OrganisationDetailsIn.model_validate(filtered_data)
     )
 
-    # Translate about to english
-    background_tasks.add_task(
-        translate_org_details,
-        db,
-        org.id,
-        organisation_detail,
-        org_detail.name,
-        LanguageCode.ENGLISH,
-    )
-    background_tasks.add_task(
-        translate_org_details,
-        db,
-        org.id,
-        organisation_detail,
-        org_detail.name,
-        LanguageCode.FRISIAN,
-    )
     return schemas.OrganisationDetailsDB.model_validate(record)
-
-
-def translate_org_details(
-    db: Session,
-    org_id: int,
-    organisation_detail: schemas.OrganisationDetailsUpdatable,
-    org_name: str,
-    lang: LanguageCode = LanguageCode.ENGLISH,
-) -> None:
-    org_detail_repo = OrganisationDetailsRepository(db)
-
-    lang_code_map = {
-        LanguageCode.ENGLISH: Language.ENG,
-        LanguageCode.FRISIAN: Language.FRY,
-    }
-    auto_translator = translation.AutoTranslator(
-        field_dict={"about": organisation_detail.about},
-        target_lang=lang,
-        organisation_name=org_name,
-    )
-    translation_response = auto_translator.translate()
-    if not translation_response.fields:
-        raise HTTPException(
-            status.HTTP_424_FAILED_DEPENDENCY,
-            detail="Translation for field 'about' failed.",
-        )
-    about_translated = translation_response.fields.get("about", "")
-    if not isinstance(about_translated, str):
-        raise HTTPException(
-            status.HTTP_424_FAILED_DEPENDENCY,
-            detail=f"Translation to {lang_code_map[lang].value} failed for field {'about'}, "
-            f" got: {translation_response.fields.get('about', '')}.",
-        )
-
-    org_detail_translated = org_detail_repo.get_by_org_id_by_lang(
-        org_id, lang_code_map[lang]
-    )
-    if not org_detail_translated:
-        raise HTTPException(
-            409,
-            "Application has conflicting DB state, please contact administrator",
-        )
-
-    org_detail_in_translated = schemas.OrganisationDetailsIn.model_validate(
-        org_detail_translated
-    )
-    org_detail_in_translated.about = about_translated
-    org_detail_in_translated.contact_info = organisation_detail.contact_info
-
-    org_detail_repo.update_by_id(org_detail_translated.id, org_detail_in_translated)

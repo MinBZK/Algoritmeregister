@@ -239,13 +239,6 @@
       "description": "Het geografische gebied waarin het algoritme wordt ingezet.",
       "required": false
     },
-    "lang": {
-      "name": "Taal",
-      "category": "METADATA",
-      "type": "string",
-      "description": "De taal waarin deze registratie is ingevoerd.",
-      "required": false
-    },
     "revision_date": {
       "name": "Herzieningsdatum",
       "category": "METADATA",

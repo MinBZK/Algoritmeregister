@@ -1,0 +1,44 @@
+// WOFF2 first, WOFF as fallback: the browser takes the first `src` format it
+// supports, so current engines download only the woff2 (Brotli-compressed,
+// ~22% smaller) and older ones still get a working font.
+//
+// Regenerate after a font update (writes <name>.woff2 next to each .woff):
+//   cd app/assets/fonts && uv run --with fonttools --with brotli python -c \
+//     "from fontTools.ttLib import TTFont; import glob; \
+//      [ (lambda f: (lambda t: (setattr(t,'flavor','woff2'), t.save(f[:-5]+'.woff2')))(TTFont(f)))(f) \
+//        for f in glob.glob('*.woff') ]"
+//
+// Not subset: the faces carry only 416 glyphs, so there is nothing to strip,
+// and subsetting risks dropping characters CMS-authored content uses.
+//
+// `font-display: swap` keeps the fonts off the critical path for first paint;
+// without it the browser hides the text until the font arrives (FOIT).
+@font-face {
+  font-family: 'Rijksoverheid Sans';
+  src:
+    url('@/assets/fonts/ROsanswebtextregular.woff2') format('woff2'),
+    url('@/assets/fonts/ROsanswebtextregular.woff') format('woff');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rijksoverheid Sans';
+  src:
+    url('@/assets/fonts/ROsanswebtextbold.woff2') format('woff2'),
+    url('@/assets/fonts/ROsanswebtextbold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+// Kept declared even though the homepage renders no italic text: CMS-authored
+// content (algorithm descriptions, FAQ answers) can contain <em>.
+@font-face {
+  font-family: 'Rijksoverheid Sans';
+  src:
+    url('@/assets/fonts/ROsanswebtextitalic.woff2') format('woff2'),
+    url('@/assets/fonts/ROsanswebtextitalic.woff') format('woff');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}

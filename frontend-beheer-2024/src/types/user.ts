@@ -1,28 +1,10 @@
+import type { components } from '.'
 import { FastApiResponse } from '.'
-import { Organisation } from './organisation'
 
-export interface UserCore {
-  organisations: Organisation[]
-  roles: string[]
-  first_name: string
-  last_name: string
-}
+export type User = components['schemas']['User']
 
-export interface User extends UserCore {
-  username: string
-  id: string
-}
-
-export interface UserUpdate {
-  groups?: string[]
-  roles?: string[]
-  first_name?: string
-  last_name?: string
-}
-
-export interface UserNew extends UserUpdate {
-  username: string
-}
+export type UserUpdate = components['schemas']['KeycloakUserUpdate']
+export type UserNew = components['schemas']['KeycloakUserNew']
 
 export interface GetUserResponse extends FastApiResponse {
   data: User

@@ -32,6 +32,8 @@ class Role(StrEnum):
     ROLE_1 = "role_1"
     # Generic role, rights to be configured by flow
     ROLE_2 = "role_2"
+    # Access to the Algoritmekader CMS (frontend-cms)
+    ContentEditor = "content_editor"
 
 
 class Permission(Enum):

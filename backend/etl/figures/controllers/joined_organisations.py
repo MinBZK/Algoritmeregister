@@ -1,7 +1,7 @@
 from app import schemas
 from app.services.keycloak.repository import KeycloakRepository
 from app.middleware import kc_settings
-from app.repositories.organisation import OrganisationRepository
+from app.crud.organisation import OrganisationRepository
 from sqlalchemy.orm import Session
 
 
@@ -27,9 +27,9 @@ def get_all_organisations_joined_date(
             normalized_org_ids.add(org_id)
 
         for org_id in normalized_org_ids:
-            if org_id not in organisation_oldest_date:
-                organisation_oldest_date[org_id] = created_at
-            elif created_at < organisation_oldest_date[org_id]:
+            # An organisation's join date is the earliest of its members'.
+            known_date = organisation_oldest_date.get(org_id)
+            if known_date is None or created_at < known_date:
                 organisation_oldest_date[org_id] = created_at
     formatted_organisation_dates = [
         schemas.OrganisationJoinedDate(org_id=org_id, create_dt=date)

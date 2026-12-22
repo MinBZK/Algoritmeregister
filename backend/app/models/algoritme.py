@@ -1,9 +1,11 @@
 import datetime
-from sqlalchemy import Integer, DateTime, VARCHAR, ForeignKey
+
+from sqlalchemy import VARCHAR, DateTime, ForeignKey, Integer
 from sqlalchemy.ext.associationproxy import association_proxy
-from sqlalchemy.orm import relationship, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
-from app.database.database import Base
+
+from app.db.database import Base
 
 
 class Algoritme(Base):
@@ -19,9 +21,9 @@ class Algoritme(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
-    versions = relationship("AlgoritmeVersion", back_populates="algoritme")
+    versions = relationship("AlgoritmeVersion", back_populates="algoritme", lazy="raise_on_sql")
 
-    organisation = relationship("Organisation", back_populates="algoritmes")
+    organisation = relationship("Organisation", back_populates="algoritmes", lazy="raise_on_sql")
 
     owner = association_proxy("organisation", "org_id")
     code = association_proxy("organisation", "code")

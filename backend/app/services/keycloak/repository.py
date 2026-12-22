@@ -1,5 +1,6 @@
 from abc import ABC
-from typing import NoReturn, TypedDict, cast
+from typing import NoReturn, TypedDict
+
 from fastapi import HTTPException
 from keycloak import (
     KeycloakAdmin,
@@ -8,6 +9,9 @@ from keycloak import (
     KeycloakPostError,
 )
 
+from app.utils.logger import get_logger
+
+from .data_validator import KeycloakValidator
 from .payload_maker import KeycloakPayloadMaker
 from .schemas import (
     KeycloakGroup,
@@ -16,11 +20,13 @@ from .schemas import (
     KeycloakUserNew,
     KeycloakUserUpdate,
 )
-from .data_validator import KeycloakValidator
-
-from app.util.logger import get_logger
 
 logger = get_logger(__name__)
+
+# What a caller sees when a Keycloak admin call fails. The raw Keycloak error and the
+# internal admin URL go to the log only.
+KEYCLOAK_UNREACHABLE = "KEYCLOAK_UNREACHABLE"
+KEYCLOAK_REQUEST_FAILED = "KEYCLOAK_REQUEST_FAILED"
 
 
 class ConnectionSettings(TypedDict):
@@ -35,13 +41,22 @@ class KeycloakRepository(ABC):
         """
         Initiating takes a long time (100ms)
         """
+        self._server_url = settings["server_url"]
         try:
             self.client = KeycloakAdmin(**settings)
         except KeycloakConnectionError:
-            logger.error("Keycloak cannot be found, connection failed")
-            raise HTTPException(424)
+            hint = self._unreachable_hint()
+            logger.exception("Keycloak connection failed on init | %s", hint)
+            raise HTTPException(424, detail=KEYCLOAK_UNREACHABLE)
         self.validate = KeycloakValidator()
         self.make_payload = KeycloakPayloadMaker()
+
+    def _unreachable_hint(self) -> str:
+        return (
+            f"Cannot reach Keycloak admin API at {self._server_url} "
+            "(KEYCLOAK_API_URI). If this host is on an internal network, "
+            "check that your VPN connection is active."
+        )
 
     def __err__(
         self,
@@ -49,11 +64,29 @@ class KeycloakRepository(ABC):
         msg: str | None = None,
         error_code: int | None = None,
     ) -> NoReturn:
-        err: int | None = error_code or int(cast(str, error.response_code))
-        logger.error(
-            (str(err) or "UNKNOWN ERROR: ") + (msg or str(error.error_message))
-        )
-        raise HTTPException(int(err) or 400, msg)
+        if isinstance(error, KeycloakConnectionError):
+            hint = self._unreachable_hint()
+            logger.exception("Keycloak unreachable | %s", hint)
+            raise HTTPException(status_code=424, detail=KEYCLOAK_UNREACHABLE)
+
+        status = error_code
+        if status is None:
+            rc = getattr(error, "response_code", None)
+            if isinstance(rc, int):
+                status = rc
+            elif rc is not None:
+                try:
+                    status = int(rc)
+                except (TypeError, ValueError):
+                    status = None
+        if status is None or not (100 <= status <= 599):
+            status = 502
+
+        raw = str(error.error_message) if getattr(error, "error_message", None) else repr(error)
+        logger.error("Keycloak request failed | HTTP %s | %s", status, raw)
+        # A caller-facing code (NOT_UNIQUE_USERNAME, INVALID_EMAIL) is passed on as is;
+        # anything else becomes a generic code.
+        raise HTTPException(status_code=status, detail=msg or KEYCLOAK_REQUEST_FAILED)
 
     def get_all(self, **kwargs) -> list[KeycloakUserFromRepo]:
         query = self.make_payload.kwargs_to_query(**kwargs) if kwargs else {}

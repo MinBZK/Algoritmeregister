@@ -1,15 +1,14 @@
 import re
 from typing import TypeVar
 
-from app.schemas.algoritme_version import (
-    AlgoritmeVersionLastEdit,
-    AlgoritmeVersionQuery,
-    AlgoritmeVersionDB,
-    AlgoritmeVersionPublishHistory,
-)
-from app.util.config_load import get_ttl_hash, collect_structure_data
 from app import models
-
+from app.schemas.algoritme_version import (
+    AlgoritmeVersionDB,
+    AlgoritmeVersionLastEdit,
+    AlgoritmeVersionPublishHistory,
+    AlgoritmeVersionQuery,
+)
+from app.utils.config_load import collect_structure_data, get_ttl_hash
 
 T = TypeVar(
     "T",
@@ -56,8 +55,10 @@ def db_list_to_python_list(model: models.AlgoritmeVersion) -> models.AlgoritmeVe
     "{a, b}" as str -> ["a", "b"] as list[str]
     """
     standards, _ = collect_structure_data(get_ttl_hash())
+    if not model.standard_version:
+        return model
     schema = standards[model.standard_version]
-    for c in model.__table__.columns:  # type: ignore
+    for c in model.__table__.columns:
         # Check if the field is eligible for conversion. Don't want to convert lists where it is not allowed
         # (by Pydantic).'
         if c.key not in schema:
@@ -77,7 +78,14 @@ def db_list_to_python_list(model: models.AlgoritmeVersion) -> models.AlgoritmeVe
     return model
 
 
-def db_list_to_python_list_schema(
+def db_list_to_python_list_schema[
+    T: (
+        AlgoritmeVersionQuery,
+        AlgoritmeVersionDB,
+        AlgoritmeVersionLastEdit,
+        AlgoritmeVersionPublishHistory,
+    )
+](
     schema: T,
 ) -> T:
     """Converts lists found in the SQLAlchemy model (=sql data) into python lists.
@@ -95,7 +103,7 @@ def db_list_to_python_list_schema(
 
     standards, _ = collect_structure_data(get_ttl_hash())
     standard = standards[schema.standard_version]
-    for c in dict(schema).keys():  # type: ignore
+    for c in dict(schema):
         # Check if the field is eligible for conversion. Don't want to convert lists where it is not allowed
         # (by Pydantic).'
         if c not in standard:

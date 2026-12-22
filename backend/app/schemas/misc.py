@@ -1,6 +1,10 @@
-from typing import TypedDict
-from pydantic import BaseModel
 import enum
+from typing import TypedDict
+
+from pydantic import BaseModel
+
+# Backward-compatibility re-exports — do not remove until all callers updated
+from app.domain.enums import Language, OperationEnum, OrgType  # noqa: F401
 
 
 class Message(BaseModel):
@@ -11,61 +15,10 @@ class PreviewUrl(BaseModel):
     url: str
 
 
-class Language(enum.Enum):
-    NLD = "NLD"
-    ENG = "ENG"
-    FRY = "FRY"
-
-
-class OperationEnum(str, enum.Enum):
-    created = "created"
-    new_version = "new_version"
-    released = "released"
-    published = "published"
-    retracted = "retracted"
-    preview_activated = "preview_activated"
-    preview_used = "preview_used"
-    preview_timeout = "preview_timeout"
-    archived = "archived"
-    unarchived = "unarchived"
-
-
-class OrgType(str, enum.Enum):
-    adviescollege = "adviescollege"
-    agentschap = "agentschap"
-    brandweer = "brandweer"
-    caribisch_openbaar_lichaam = "caribisch_openbaar_lichaam"
-    gemeente = "gemeente"
-    grensoverschrijdend_regionaal_samenwerkingsorgaan = (
-        "grensoverschrijdend_regionaal_samenwerkingsorgaan"
-    )
-    hoog_college_van_staat = "hoog_college_van_staat"
-    interdepartementale_commissie = "interdepartementale_commissie"
-    kabinet_van_de_koning = "kabinet_van_de_koning"
-    koepelorganisatie = "koepelorganisatie"
-    ministerie = "ministerie"
-    omgevingsdienst = "omgevingsdienst"
-    openbaar_lichaam_voor_beroep_en_bedrijf = "openbaar_lichaam_voor_beroep_en_bedrijf"
-    organisatie_met_overheidsbemoeienis = "organisatie_met_overheidsbemoeienis"
-    organisatieonderdeel = "organisatieonderdeel"
-    politie = "politie"
-    provincie = "provincie"
-    regionaal_samenwerkingsverband = "regionaal_samenwerkingsverband"
-    rechtspraak = "rechtspraak"
-    regionaal_samenwerkingsorgaan = "regionaal_samenwerkingsorgaan"
-    waterschap = "waterschap"
-    zelfstandig_bestuursorgaan = "zelfstandig_bestuursorgaan"
-    overig = "overig"
-    veiligheidsregio = "veiligheidsregio"
-    inspectie = "inspectie"
-
-
-class RelationWithMinistry(str, enum.Enum):
+class RelationWithMinistry(enum.StrEnum):
     algemene_zaken = "Algemene Zaken"
     asiel_en_migratie = "Asiel en Migratie"
-    binnenlandse_zaken_en_koninkrijksrelaties = (
-        "Binnenlandse Zaken en Koninkrijksrelaties"
-    )
+    binnenlandse_zaken_en_koninkrijksrelaties = "Binnenlandse Zaken en Koninkrijksrelaties"
     buitenlandse_zaken = "Buitenlandse Zaken"
     defensie = "Defensie"
     economische_zaken = "Economische Zaken"
@@ -73,15 +26,11 @@ class RelationWithMinistry(str, enum.Enum):
     infrastructuur_en_waterstaat = "Infrastructuur en Waterstaat"
     justitie_en_veiligheid = "Justitie en Veiligheid"
     klimaat_en_groene_groei = "Klimaat en Groene Groei"
-    landbouw_visserij_voedselzekerheid_en_natuur = (
-        "Landbouw, Visserij, Voedselzekerheid en Natuur"
-    )
+    landbouw_visserij_voedselzekerheid_en_natuur = "Landbouw, Visserij, Voedselzekerheid en Natuur"
     onderwijs_cultuur_en_wetenschap = "Onderwijs, Cultuur en Wetenschap"
     sociale_zaken_en_werkgelegenheid = "Sociale Zaken en Werkgelegenheid"
     volksgezondheid_welzijn_en_sport = "Volksgezondheid, Welzijn en Sport"
-    volkshuisvesting_en_ruimtelijke_ordening = (
-        "Volkshuisvesting en Ruimtelijke Ordening"
-    )
+    volkshuisvesting_en_ruimtelijke_ordening = "Volkshuisvesting en Ruimtelijke Ordening"
 
 
 class ImpacttoetsenGrouping(TypedDict):
@@ -112,6 +61,13 @@ class ImpactAssessments(enum.StrEnum):
     ETHISCHE_BIJSLUITER = "De Ethische Bijsluiter"
     QUICKSCAN = "Privacy Quickscan"
     PRESCAN_DPIA = "Pre-scan DPIA"
+    BIA = "Business Impact Analyse (BIA)"
+    EIA = "Ethische Impact Assessment (EIA)"
+    ICO_WIZARD = "Inkoopeisen Cybersecurity Overheid Wizard (ICO Wizard)"
+    IRAM = "Information Risk Analysis Method (IRAM)"
+    PRIVACY_CHECKLIST = "Privacy checklist"
+    QUICKSCAN_ETHIEK = "Quickscan ethiek"
+    RISICOCLASSIFICATIE = "Risicoclassificatie"
     OTHER = "Overig"
     NONE = "Geen"
 
@@ -129,6 +85,13 @@ standard_impact_assessment_titles = [
     ImpactAssessments.ETHISCHE_BIJSLUITER,
     ImpactAssessments.QUICKSCAN,
     ImpactAssessments.PRESCAN_DPIA,
+    ImpactAssessments.BIA,
+    ImpactAssessments.EIA,
+    ImpactAssessments.ICO_WIZARD,
+    ImpactAssessments.IRAM,
+    ImpactAssessments.PRIVACY_CHECKLIST,
+    ImpactAssessments.QUICKSCAN_ETHIEK,
+    ImpactAssessments.RISICOCLASSIFICATIE,
 ]
 
 standard_impact_assessment_titles_mapping = {
@@ -145,40 +108,15 @@ standard_impact_assessment_titles_mapping = {
         ImpactAssessments.ETHISCHE_BIJSLUITER: "De Ethische Bijsluiter",
         ImpactAssessments.QUICKSCAN: "Privacy Quickscan",
         ImpactAssessments.PRESCAN_DPIA: "Pre-scan DPIA",
+        ImpactAssessments.BIA: "Business Impact Analyse (BIA)",
+        ImpactAssessments.EIA: "Ethische Impact Assessment (EIA)",
+        ImpactAssessments.ICO_WIZARD: "Inkoopeisen Cybersecurity Overheid Wizard (ICO Wizard)",
+        ImpactAssessments.IRAM: "Information Risk Analysis Method (IRAM)",
+        ImpactAssessments.PRIVACY_CHECKLIST: "Privacy checklist",
+        ImpactAssessments.QUICKSCAN_ETHIEK: "Quickscan ethiek",
+        ImpactAssessments.RISICOCLASSIFICATIE: "Risicoclassificatie",
         ImpactAssessments.OTHER: "Overig",
         ImpactAssessments.NONE: "Geen",
-    },
-    Language.ENG: {
-        ImpactAssessments.DPIA: "Data Protection Impact Assessment (DPIA)",
-        ImpactAssessments.IAMA: "Human Rights and Algorithms Impact Assessment (IAMA)",
-        ImpactAssessments.FRIA: "Fundamental Rights and Impact Assessment (FRIA)",
-        ImpactAssessments.AIIA: "AI Impact Assessment (AIIA)",
-        ImpactAssessments.FRAIA: "Fundamental Rights and Algorithm Impact Assessment (FRAIA)",
-        ImpactAssessments.DEDA: "Data Ethics Decision Aid (DEDA)",
-        ImpactAssessments.UTHIEK: "Utrecht Uthiek Assessment",
-        ImpactAssessments.TOETSINGKADER: "Assessment framework of the Court of Audit",
-        ImpactAssessments.Z_INSPECTION: "Z-Inspection",
-        ImpactAssessments.ETHISCHE_BIJSLUITER: "The Ethical Guide",
-        ImpactAssessments.QUICKSCAN: "Privacy Quickscan",
-        ImpactAssessments.PRESCAN_DPIA: "Pre-scan DPIA",
-        ImpactAssessments.OTHER: "Other",
-        ImpactAssessments.NONE: "None",
-    },
-    Language.FRY: {
-        ImpactAssessments.DPIA: "Data Protection Impact Assessment (DPIA)",
-        ImpactAssessments.IAMA: "Ympact Assessment Minskerjochten en Algoritmes (IAMA)",
-        ImpactAssessments.FRIA: "Fundamental Rights Impact Assessment (FRIA)",
-        ImpactAssessments.AIIA: "AI Ympact Assessment (AIIA)",
-        ImpactAssessments.FRAIA: "Fûnemintele rjochten en algoritme-ynfloedbeoardieling (FRAIA)",
-        ImpactAssessments.DEDA: "De Ethische Data Assistant (DEDA)",
-        ImpactAssessments.UTHIEK: "Utrecht Uthiek Assessment",
-        ImpactAssessments.TOETSINGKADER: "Beoardielingskader fan 'e Rekkenkeamer",
-        ImpactAssessments.Z_INSPECTION: "Z-ynspeksje",
-        ImpactAssessments.ETHISCHE_BIJSLUITER: "De Etyske Folder",
-        ImpactAssessments.QUICKSCAN: "Privacy Quickscan",
-        ImpactAssessments.PRESCAN_DPIA: "DPIA foarôf scan",
-        ImpactAssessments.OTHER: "Oar",
-        ImpactAssessments.NONE: "Gjin",
     },
 }
 
@@ -193,6 +131,11 @@ class SortOption(enum.StrEnum):
     sort_number = "sort_number"
 
 
+class SortOrder(enum.StrEnum):
+    asc = "asc"
+    desc = "desc"
+
+
 class PreComputedValues(enum.StrEnum):
     highlighted_algorithms = "highlighted_algorithms"
 
@@ -205,3 +148,5 @@ class OrganisationCluster(enum.StrEnum):
     UTO = "UTO"
     BOO = "BOO"
     Overig = "Overig"
+    OrgId = "org_id"
+    DisplayName = "display_name"

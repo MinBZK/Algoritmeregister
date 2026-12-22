@@ -4,8 +4,8 @@ from app.middleware import kc_settings
 
 def migrate_roles():
     kc_repo = KeycloakRepository(kc_settings)
-    # Use raw method to get all attributes
-    users: list[dict] = kc_repo.client.get_users()  # type: ignore
+  # Use raw method to get all attributes
+    users: list[dict] = kc_repo.client.get_users()
     for user in users:
         user_id: str | None = user.get("id", None)
         if not user_id:

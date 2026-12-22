@@ -2,6 +2,7 @@
   "description": "Configuratie v0.2.3 werd gebruikt voor het opstellen van invulvelden in de beheermodule van het Algoritmeregister en wordt gebruikt voor het valideren van downloadbestanden.",
   "properties": {
     "name": {
+      "score_weight": 0,
       "type": "string",
       "title": "Naam",
       "max_length": 100,
@@ -12,6 +13,7 @@
       "required": true
     },
     "organization": {
+      "score_weight": 0,
       "type": "string",
       "title": "Organisatie",
       "max_length": 100,
@@ -22,6 +24,7 @@
       "required": true
     },
     "department": {
+      "score_weight": 0,
       "type": "string",
       "title": "Afdeling",
       "max_length": 500,
@@ -32,6 +35,7 @@
       "required": false
     },
     "description_short": {
+      "score_weight": 0,
       "type": "string",
       "title": "Korte omschrijving",
       "max_length": 250,
@@ -42,6 +46,7 @@
       "required": false
     },
     "type": {
+      "score_weight": 0,
       "type": "enum",
       "title": "Type algoritme",
       "show_always": true,
@@ -49,12 +54,10 @@
       "instructions": "Is het algoritme op regels gebaseerd of zelflerend? Op regels gebaseerde algoritmes zijn handmatig door mensen gebouwd, meestal op basis van wetten of verordeningen. Zelflerende algoritmes hebben zichzelf getraind op basis van data. In het geval dat een algoritme beiden doet, kies voor 'Zelflerend'.",
       "example": "Regelgebaseerd",
       "required": false,
-      "permitted_values": [
-        "Regelgebaseerd",
-        "Zelflerend"
-      ]
+      "permitted_values": ["Regelgebaseerd", "Zelflerend"]
     },
     "category": {
+      "score_weight": 0,
       "type": "string",
       "title": "Beleidsterrein",
       "max_length": 500,
@@ -65,6 +68,7 @@
       "required": false
     },
     "website": {
+      "score_weight": 0,
       "type": "string",
       "title": "Link naar publiekspagina",
       "max_length": 500,
@@ -75,6 +79,7 @@
       "required": false
     },
     "status": {
+      "score_weight": 0,
       "type": "enum",
       "title": "Status",
       "show_always": true,
@@ -82,13 +87,10 @@
       "instructions": "De huidige status van het algoritme: - In ontwikkeling - In gebruik - Buiten gebruik. Indien het algoritme zowel in ontwikkeling als in gebruik is, kies voor ‘In gebruik’.",
       "example": "In gebruik",
       "required": false,
-      "permitted_values": [
-        "In ontwikkeling",
-        "In gebruik",
-        "Buiten gebruik"
-      ]
+      "permitted_values": ["In ontwikkeling", "In gebruik", "Buiten gebruik"]
     },
     "goal": {
+      "score_weight": 0,
       "type": "string",
       "title": "Doel",
       "max_length": 5000,
@@ -99,6 +101,7 @@
       "required": false
     },
     "impact": {
+      "score_weight": 0,
       "type": "string",
       "title": "Impact",
       "max_length": 5000,
@@ -109,6 +112,7 @@
       "required": false
     },
     "proportionality": {
+      "score_weight": 0,
       "type": "string",
       "title": "Proportionaliteit",
       "max_length": 5000,
@@ -119,6 +123,7 @@
       "required": false
     },
     "decision_making_process": {
+      "score_weight": 0,
       "type": "string",
       "title": "Proces",
       "max_length": 5000,
@@ -129,6 +134,7 @@
       "required": false
     },
     "documentation": {
+      "score_weight": 0,
       "type": "string",
       "title": "Link naar projectpagina",
       "max_length": 500,
@@ -139,6 +145,7 @@
       "required": false
     },
     "description": {
+      "score_weight": 0,
       "type": "string",
       "title": "Omschrijving",
       "max_length": 5000,
@@ -149,6 +156,7 @@
       "required": false
     },
     "application_url": {
+      "score_weight": 0,
       "type": "string",
       "title": "Link naar ontwikkelaar",
       "max_length": 100,
@@ -159,6 +167,7 @@
       "required": false
     },
     "publiccode": {
+      "score_weight": 0,
       "type": "string",
       "title": "Link naar broncode",
       "max_length": 100,
@@ -169,6 +178,7 @@
       "required": false
     },
     "mprd": {
+      "score_weight": 0,
       "type": "enum",
       "title": "Koppeling met basisregistraties",
       "show_always": false,
@@ -176,12 +186,10 @@
       "instructions": "Maakt het algoritme direct gebruik van data uit het Stelsel van Basisregistraties? Meer informatie is te vinden op https://www.digitaleoverheid.nl/overzicht-van-alle-onderwerpen/stelselvan-basisregistraties/10-basisregistraties/",
       "example": "Ja",
       "required": false,
-      "permitted_values": [
-        "Ja",
-        "Nee"
-      ]
+      "permitted_values": ["Ja", "Nee"]
     },
     "source_data": {
+      "score_weight": 0,
       "type": "string",
       "title": "Databronnen",
       "max_length": 5000,
@@ -192,6 +200,7 @@
       "required": false
     },
     "methods_and_models": {
+      "score_weight": 0,
       "type": "string",
       "title": "Methoden en modellen",
       "max_length": 5000,
@@ -202,6 +211,7 @@
       "required": false
     },
     "monitoring": {
+      "score_weight": 0,
       "type": "string",
       "title": "Monitoring",
       "max_length": 5000,
@@ -212,6 +222,7 @@
       "required": false
     },
     "human_intervention": {
+      "score_weight": 0,
       "type": "string",
       "title": "Menselijke tussenkomst",
       "max_length": 5000,
@@ -222,6 +233,7 @@
       "required": false
     },
     "risks": {
+      "score_weight": 0,
       "type": "string",
       "title": "Risico's",
       "max_length": 5000,
@@ -232,6 +244,7 @@
       "required": false
     },
     "performance_standard": {
+      "score_weight": 0,
       "type": "string",
       "title": "Prestatienormen",
       "max_length": 5000,
@@ -242,6 +255,7 @@
       "required": false
     },
     "competent_authority": {
+      "score_weight": 0,
       "type": "string",
       "title": "Bevoegde authoriteit",
       "max_length": 100,
@@ -252,6 +266,7 @@
       "required": false
     },
     "lawful_basis": {
+      "score_weight": 0,
       "type": "string",
       "title": "Wettelijke grondslag",
       "max_length": 5000,
@@ -262,6 +277,7 @@
       "required": false
     },
     "iama": {
+      "score_weight": 0,
       "type": "enum",
       "title": "Impact Assessment Mensenrechten en Algoritmes (IAMA)",
       "show_always": true,
@@ -269,12 +285,10 @@
       "instructions": "Is het algoritme getoetst op het nakomen van mensenrechten met een Impact Assessment Mensenrechten en Algoritmes (IAMA)?",
       "example": "Ja",
       "required": false,
-      "permitted_values": [
-        "Ja",
-        "Nee"
-      ]
+      "permitted_values": ["Ja", "Nee"]
     },
     "iama_description": {
+      "score_weight": 0,
       "type": "string",
       "title": "Omschrijving van de IAMA",
       "max_length": 5000,
@@ -285,6 +299,7 @@
       "required": false
     },
     "dpia": {
+      "score_weight": 0,
       "type": "enum",
       "title": "Data Protection Impact Assessment (DPIA)",
       "show_always": false,
@@ -292,12 +307,10 @@
       "instructions": "Is het algoritme getoetst op veilig gebruik van gegevens met een Data Protection Impact Assessment (DPIA)?",
       "example": "Ja",
       "required": false,
-      "permitted_values": [
-        "Ja",
-        "Nee"
-      ]
+      "permitted_values": ["Ja", "Nee"]
     },
     "dpia_description": {
+      "score_weight": 0,
       "type": "string",
       "title": "Omschrijving van de DPIA",
       "max_length": 5000,
@@ -308,6 +321,7 @@
       "required": false
     },
     "objection_procedure": {
+      "score_weight": 0,
       "type": "string",
       "title": "Bezwaarprocedure",
       "max_length": 5000,
@@ -318,6 +332,7 @@
       "required": false
     },
     "standard_version": {
+      "score_weight": 0,
       "type": "enum",
       "title": "Schema",
       "show_always": false,
@@ -325,11 +340,10 @@
       "instructions": "De versie van de metadatastandaard die gehanteerd is voor deze registratie.Op dit moment is dat ‘0.2.3’.",
       "example": "0.2.3",
       "required": false,
-      "permitted_values": [
-        "0.2.3"
-      ]
+      "permitted_values": ["0.2.3"]
     },
     "uuid": {
+      "score_weight": 0,
       "type": "string",
       "title": "UUID",
       "max_length": 100,
@@ -340,6 +354,7 @@
       "required": false
     },
     "url": {
+      "score_weight": 0,
       "type": "string",
       "title": "Link naar bronregistratie",
       "max_length": 100,
@@ -350,6 +365,7 @@
       "required": false
     },
     "contact_email": {
+      "score_weight": 0,
       "type": "string",
       "title": "E-mailadres van de contactpersoon",
       "max_length": 100,
@@ -360,6 +376,7 @@
       "required": false
     },
     "area": {
+      "score_weight": 0,
       "type": "string",
       "title": "Geografisch gebied",
       "max_length": 100,
@@ -369,17 +386,8 @@
       "example": "Gemeente Noorderhaaks",
       "required": false
     },
-    "lang": {
-      "type": "string",
-      "title": "Taal",
-      "max_length": 100,
-      "show_always": false,
-      "help_text": "De taal waarin deze registratie is ingevoerd.",
-      "instructions": "Naam van de taal. Op dit moment wordt alleen Nederlands aangeboden.",
-      "example": "Nederlands",
-      "required": false
-    },
     "revision_date": {
+      "score_weight": 0,
       "type": "string",
       "title": "Herzieningsdatum",
       "max_length": 10,
@@ -390,12 +398,21 @@
       "required": false
     },
     "lars": {
+      "score_weight": 0,
       "title": "Algoritme-ID",
       "type": "string",
       "required": false,
       "instructions": ""
     },
+    "org_id": {
+      "score_weight": 0,
+      "title": "Organisatie-ID",
+      "type": "string",
+      "required": false,
+      "instructions": ""
+    },
     "publication_dt": {
+      "score_weight": 0,
       "title": "Publicatie datum",
       "type": "string",
       "required": false,

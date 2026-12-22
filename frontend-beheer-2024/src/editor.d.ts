@@ -7,7 +7,6 @@ declare module 'quill' {
 declare module 'quill/modules/keyboard' {
   import Keyboard from 'quill/modules/keyboard'
   export default Keyboard
-  export const keyBindings: any
 }
 
 declare module '@webspellchecker/wproofreader-sdk-js'

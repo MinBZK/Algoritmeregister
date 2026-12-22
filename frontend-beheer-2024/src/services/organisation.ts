@@ -9,15 +9,18 @@ import {
 } from '@/types/organisation'
 import { AxiosRequestConfig } from 'axios'
 import { backendRequest } from '.'
+import { SortOrder } from '@/types/misc'
 
-export interface getOrgQuery {
+export interface GetOrgQuery {
   limit?: number
   skip?: number
   q?: string
+  sort_by?: string
+  order?: SortOrder
 }
 
 export async function getOrganisations(
-  query?: getOrgQuery
+  query?: GetOrgQuery
 ): Promise<OrganisationsResponse> {
   const request: AxiosRequestConfig = {
     method: 'GET',

@@ -1,14 +1,14 @@
-version: '3.7'
+name: algoritmeregister
 
 services:
   db:
     build:
       context: .
       dockerfile: base_image/postgres/Dockerfile
-    image: algreg_pgvector_15
     container_name: ${POSTGRES_DB_NAME}
     restart: always
     volumes:
+      - ./dev_db/init.sql:/docker-entrypoint-initdb.d/init.sql
       - db:/var/lib/postgresql/data
     ports:
       - ${POSTGRES_PORT}:${POSTGRES_PORT}
@@ -16,8 +16,30 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       PGPORT: ${POSTGRES_PORT}
-      POSTGRES_DB: ${POSTGRES_DB}
-    command: [ "postgres", "-c", "log_statement=all", "-p", "${POSTGRES_PORT}" ]
+    command: ["postgres", "-c", "log_statement=all", "-p", "${POSTGRES_PORT}"]
+
+  # Lokale MinIO. Een map onder de data-root is een bucket, dus `mkdir` maakt
+  # hem aan -- geen extra mc-container nodig.
+  minio:
+    image: docker.io/minio/minio
+    container_name: algoritmeregister_minio
+    restart: always
+    entrypoint: sh
+    command: -c 'mkdir -p /data/${MINIO_BUCKET:-algreg} && minio server /data --address ":9000" --console-address ":9001"'
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-miniosecret}
+    ports:
+      - ${MINIO_PORT:-9000}:9000
+      - 127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001
+    volumes:
+      - minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
 
   backend:
     build:
@@ -29,13 +51,28 @@ services:
       - ./:/backend
     depends_on:
       - db
+      - minio
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_SERVER: ${POSTGRES_DB_NAME}
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_PORT: ${POSTGRES_PORT}
-      C3PO_URL: ${C3PO_URL}
+      C3PO_URL: ${C3PO_URL:-}
+      MINIO_ENDPOINT_URL: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minio}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-miniosecret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-algreg}
+      # Browser-facing: handed to the frontends by GET /api/config, so it must
+      # be a URL your browser can open.
+      KEYCLOAK_URI: ${KEYCLOAK_URI:-http://localhost:8080}
+      # Server-side only (Keycloak Admin API). Always the in-network address:
+      # no browser sees it, and localhost inside this container is not Keycloak.
+      KEYCLOAK_API_URI: http://keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-algoritmeregister}
+      KEYCLOAK_CLIENT: ${KEYCLOAK_CLIENT:-authentication-client}
+      KEYCLOAK_API_CLIENT: ${KEYCLOAK_API_CLIENT:-service-client}
+      KEYCLOAK_API_SECRET: ${KEYCLOAK_API_SECRET:-local-development-only-not-a-real-secret}
 
     restart: on-failure:10
     command: /bin/bash -c "
@@ -45,7 +82,7 @@ services:
 
   dbgate:
     image: dbgate/dbgate:alpine
-    container_name: algreg_dbgate
+    container_name: algoritmeregister_dbgate
     volumes:
       - dbgate:/root/.dbgate
     # depends_on:
@@ -54,33 +91,61 @@ services:
       - ${DBGATE_PORT}:3000
     environment:
       # docs: https://dbgate.org/docs/env-variables.html
-      CONNECTIONS: 'CON1'
-      LABEL_CON1: 'Postgres'
-      SERVER_CON1: 'db'
+      CONNECTIONS: "CON1"
+      LABEL_CON1: "Postgres"
+      SERVER_CON1: "db"
       USER_CON1: postgres
       PASSWORD_CON1: postgres
       PORT_CON1: ${POSTGRES_PORT}
       ENGINE_CON1: postgres@dbgate-plugin-postgres
 
+
+
+
+  # Local identity provider. The realm is imported on every start, so the
+  # login accounts are always the documented ones. Ephemeral by design: there
+  # is no volume, and `docker compose down` gives you a clean realm again.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    container_name: algoritmeregister_keycloak
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    ports:
+      - ${KEYCLOAK_PORT:-8080}:8080
+    restart: on-failure:5
+
+  # Seeds the local database from etl/app/data.json, a copy of the public
+  # export at https://algoritmes.overheid.nl/api/downloads/site-data/json.
+  # Set LOADING_ENV to remote to fetch the live export instead.
+  # Open http://localhost:8001 and press "Synchroniseer" (or GET /load) after
+  # the backend has run its Alembic migrations.
   etl:
     build:
       context: ../
       dockerfile: etl/Dockerfile
+    container_name: algoritmeregister_etl
     ports:
-      - ${ETL_PORT}:${ETL_PORT}
-    volumes:
-      - ../etl:/etl
+      - ${ETL_PORT:-8001}:8000
     environment:
+      LOADING_ENV: local
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_SERVER: ${POSTGRES_DB_NAME}
       POSTGRES_PORT: ${POSTGRES_PORT}
       POSTGRES_DB: ${POSTGRES_DB}
-    command: /bin/bash -c "uvicorn app.main:app --reload --host 0.0.0.0 --port ${ETL_PORT}"
-
+    depends_on:
+      - db
+    restart: on-failure:5
 
 volumes:
   dbgate:
-    name: algreg_dbgate
+    name: algoritmeregister_dbgate
   db:
-    name: algreg_db
+    name: algoritmeregister_db
+  minio:
+    name: algoritmeregister_minio

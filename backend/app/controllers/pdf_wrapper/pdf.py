@@ -1,5 +1,6 @@
 import io
-from . import TextStyle, TextEntry, TextFieldEntry, CanvasEditor, TextBlockConfig
+
+from . import CanvasEditor, TextBlockConfig, TextEntry, TextFieldEntry, TextStyle
 
 
 class PDF:

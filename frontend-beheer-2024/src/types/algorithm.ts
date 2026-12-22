@@ -1,4 +1,6 @@
+import type { components } from '.'
 import { FastApiResponse } from '.'
+import type { FormFieldValue } from './form'
 import { Organisation } from './organisation'
 
 export interface Algorithm {
@@ -10,28 +12,23 @@ export interface Algorithm {
   published: boolean
   current_version_released: boolean
   current_version_published: boolean
+  alg_version_id?: number
   last_update_by: string
   overviewStatus?: string
   last_update_dt_formatted?: string
 }
 
-export interface StateChangeAction {
-  label: string
-  enabled: boolean
-  key: string
-  origin_state: string
-  target_state: string
-}
+export type StateChangeAction = components['schemas']['StateChangeActionOut']
 
 export interface AlgorithmForm {
   name?: string
   organization?: string
   published?: boolean
   create_dt?: Date
-  standard_version?: any
+  standard_version?: string
   state?: string
 
-  [key: string]: any
+  [key: string]: FormFieldValue | Date
 }
 
 export interface AlgorithmWithUser extends AlgorithmForm {
@@ -56,11 +53,12 @@ export interface GetAvailableActionsResponse extends FastApiResponse {
 export interface CreateAlgorithmResponse extends FastApiResponse {
   data: {
     lars_code: string
+    alg_version_id: string
   }
 }
 
 export interface UpdateAlgorithmResponse extends FastApiResponse {
-  data: null | { message: string }
+  data: null | { message: string; lars_code: string; alg_version_id: string }
 }
 
 export interface RemoveAlgorithmResponse extends FastApiResponse {
@@ -100,5 +98,5 @@ export interface ColumnCountResponse extends FastApiResponse {
 }
 
 export interface CompletenessResponse extends FastApiResponse {
-  data: string
+  data: number
 }

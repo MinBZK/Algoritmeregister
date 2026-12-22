@@ -1,84 +1,129 @@
-import os
-import requests
 import time
-from sqlalchemy import func
-from app.database.database import SessionLocal
+from collections.abc import Mapping
+from datetime import datetime, timedelta
+
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
-from app.repositories.algoritme_version import AlgoritmeVersionRepository
-from app.schemas.misc import Language
+
+from app.crud.ak_page import AkPageRepository
+from app.crud.algoritme_version import AlgoritmeVersionRepository
+from app.db.database import SessionLocal
+from app.domain.enums import BrokenLinkSource
+from app.infrastructure.linkcheck import check_links, extract_links, find_links, site_base_url
 from app.models.dashboard_models.broken_links import BrokenLinks
+from app.schemas.algoritme_version import AlgoritmeVersionDB
+from app.schemas.misc import Language
 from etl.logger import get_logger
 
 logger = get_logger(__name__)
 
-C3PO_URL = os.getenv("C3PO_URL")
-if C3PO_URL:
-    BASE_URL = C3PO_URL + "/processing-request/"
-else:
-    raise EnvironmentError("C3PO_URL environment variable is not set.")
+AlgorithmLinks = list[tuple[AlgoritmeVersionDB, list[str]]]
+PageLinks = list[tuple[str, str, list[str]]]
 
 
-def get_batch_number(db: Session) -> int:
-    return db.query(func.coalesce(func.max(BrokenLinks.batch) + 1, 1)).scalar()
-
-
-def check_broken_link(db: Session, lang: Language, current_batch: int):
-    algoritme_version_repo = AlgoritmeVersionRepository(db)
-    latest_algos = algoritme_version_repo.get_published_by_lang(lang)
-    for algo in latest_algos:
-        algo_dict = algo.model_dump()
-        payload_values_str = " , ".join(map(str, algo_dict.values()))
-
-        message = {
-            "org_code": "ictu-devops",
-            "project_code": "algreg",
-            "payload": payload_values_str,
-            "rule_code": "BROKEN_LINKS",
-        }
-        for _ in range(5):
-            try:
-                result = requests.post(url="%s" % (BASE_URL), json=message)
-                break
-            except requests.exceptions.ChunkedEncodingError:
-                time.sleep(60)
-            except requests.exceptions.ConnectionError:
-                logger.error("Connection with Expert Service not found")
-                return
-
-        if result.status_code != 200:
-            logger.error(f"Request failed with status code {result.status_code}")
-            continue
-
-        response_json = result.json()
-
-        if not response_json:
-            logger.error("No data received")
-            continue
-
-        if response_json.get("passed"):
-            continue
-
-        broken_links = response_json.get("result")
-        if not broken_links:
-            broken_links = "No broken links found"
-        broken_links_results = BrokenLinks(
-            lars=algo.lars,
-            name=algo.name,
-            organisation=algo.organization,
-            batch=current_batch,
-            broken_links=broken_links,
-            language=lang,
-        )
-        db.add(broken_links_results)
+def delete_old_records(db: Session):
+    cutoff = datetime.now() - timedelta(days=90)
+    db.execute(delete(BrokenLinks).where(BrokenLinks.create_dt < cutoff))
     db.commit()
 
 
+def get_batch_number(db: Session) -> int:
+    stmt = select(func.coalesce(func.max(BrokenLinks.batch) + 1, 1))
+    return db.scalar(stmt) or 1
+
+
+def algorithm_links(lang: Language) -> AlgorithmLinks:
+    with SessionLocal() as db:
+        algorithms = AlgoritmeVersionRepository(db).get_published_by_lang(lang)
+    base_url = site_base_url()
+    return [(algo, find_links(algo.model_dump(), base_url)) for algo in algorithms]
+
+
+def page_links() -> PageLinks:
+    with SessionLocal() as db:
+        pages = AkPageRepository(db).get_published_bodies()
+    base_url = site_base_url()
+    return [
+        (path, title, extract_links(body_html, f"{base_url}/nl/algoritmekader{path}"))
+        for path, title, body_html in pages
+    ]
+
+
+def _broken(links: list[str], broken: Mapping[str, int | None]) -> list[list]:
+    return [[url, broken[url]] for url in links if url in broken]
+
+
+def algorithm_rows(
+    items: AlgorithmLinks, broken: Mapping[str, int | None], lang: Language, batch: int
+) -> list[BrokenLinks]:
+    return [
+        BrokenLinks(
+            lars=algo.lars,
+            name=algo.name,
+            organisation=algo.organization,
+            batch=batch,
+            broken_links=found,
+            language=lang,
+            source=BrokenLinkSource.algoritmeregister,
+        )
+        for algo, links in items
+        if (found := _broken(links, broken))
+    ]
+
+
+def page_rows(items: PageLinks, broken: Mapping[str, int | None], batch: int) -> list[BrokenLinks]:
+    return [
+        BrokenLinks(
+            name=title,
+            ak_path=path,
+            batch=batch,
+            broken_links=found,
+            language=Language.NLD,
+            source=BrokenLinkSource.algoritmekader,
+        )
+        for path, title, links in items
+        if (found := _broken(links, broken))
+    ]
+
+
+def _save(rows: list[BrokenLinks]) -> None:
+    if not rows:
+        return
+    with SessionLocal() as db:
+        db.add_all(rows)
+        db.commit()
+
+
 def main():
-    db = SessionLocal()
-    batch = get_batch_number(db)
-    for lang in Language:
-        check_broken_link(db, lang, batch)
-    db.close()
+    """Collects every link first and checks each unique URL once.
+
+    No DB connection is held while checking: the slow HTTP calls run with the
+    pool released, and the rows are written in short-lived sessions. Holding a
+    connection open across the checks is what caused the idle connection to be
+    dropped by the network path / pgbouncer idle_transaction_timeout ("SSL
+    connection has been closed unexpectedly") on commit.
+    """
+    with SessionLocal() as db:
+        delete_old_records(db)
+        batch = get_batch_number(db)
+
+    algorithms = {lang: algorithm_links(lang) for lang in Language}
+    pages = page_links()
+    urls = [url for items in algorithms.values() for _, links in items for url in links]
+    urls += [url for _, _, links in pages for url in links]
+
+    started = time.monotonic()
+    broken = check_links(urls)
+    logger.info(
+        "Checked %d unique links in %.0f s, %d broken",
+        len(set(urls)),
+        time.monotonic() - started,
+        len(broken),
+    )
+
+    for lang, items in algorithms.items():
+        _save(algorithm_rows(items, broken, lang, batch))
+    _save(page_rows(pages, broken, batch))
 
 
 if __name__ == "__main__":

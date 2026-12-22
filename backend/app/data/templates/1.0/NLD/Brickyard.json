@@ -1,0 +1,249 @@
+{
+  "supplier_name": "Brickyard",
+  "templates": [
+    {
+      "id": "brickyard-zero-emissie-zone",
+      "name": "Kentekencamerahandhaving Zero Emissie Zone",
+      "organization": null,
+      "description_short": "De gemeente gebruikt ANPR-camera’s (automatic number plate recognition) om te controleren of voertuigen een bepaald gebied (Zero Emissie Zone) in mogen. De camera leest het kenteken; een algoritme controleert of toegang is toegestaan. Wanneer dit niet het geval is wordt een foto naar het handhaafsysteem aangeboden, waar een BOA beoordeelt of een boete of waarschuwing zal worden uitgeschreven.",
+      "type": null,
+      "category": [
+        "Verkeer"
+      ],
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": null,
+      "end_date": null,
+      "goal": "<div><p>Doel: Digitaal handhaven geldende zero emissie. Controle hierop gebeurt met camera's die kentekens kunnen lezen. Het doel van het algoritme is om efficiënt te kunnen handhaven.</p><p><br></p><p>Het algoritme heeft alleen impact op voertuigen die niet in de gebieden mogen zijn. Alleen het overtredende voertuig wordt in beeld gebracht. Niet-overtreders worden buiten beschouwing gelaten. De camera's, en daarmee het algoritme, worden ingezet ten behoeve van het handhaven van de zero emissiezone voor voertuigen. De impact van het algoritme op de burger is laag. Enkel het lezen van de kentekenplaat wordt door het algoritme uitgevoerd. Vermeende overtreders worden door een BOA handmatig gecontroleerd om te bepalen of er sprake is van een strafbare gedraging, waarbij de BOA ook de kentekenplaat zelf nog controleert op camerabeelden.</p></div>",
+      "proportionality": "<p>Het algoritme biedt aanzienlijke voordelen doordat het efficiënter, sneller en goedkoper is. In plaats van dat medewerkers continu beelden moeten uitlezen, wordt nu alleen een foto gemaakt van voertuigen die niet in het gebied mogen zijn. Het plaatsen van verkeersborden alleen is niet voldoende, en de inzet van handhavers om handmatig voertuigen te controleren is tijdrovend en inefficiënt. Cameratoezicht is daarom efficiënter en effectiever dan de alternatieven.</p>",
+      "provider": "Brickyard B.V.",
+      "lawful_basis": "<p>Wegenverkeerswet 1994 </p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Wegenverkeerswet 1994 ",
+          "link": " https://wetten.overheid.nl/BWBR0006622 "
+        }
+      ],
+      "impacttoetsen": "<p>De gemeente voert een DPIA uit om de impact van de oplossing te toetsen.</p>",
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>Camerahandhaving, Stadsafsluiting, Zero-Emissie, ANPR-Systeem, Autoluw, Autoluwe binnenstad, milieuzone, geslotenverklaring, verkeersknip</p>",
+      "source_data": "<p>Kentekens (kenteken, datum, tijd en locatie, geen specifieke NAW-gegevens) van voertuigen die niet in het toegewezen gebied mogen zijn, database met ontheffinghouders en de eventuele venstertijden. De venstertijden zijn de tijden waarin de speciale voertuigen wel / niet de binnenstad in mogen.</p>",
+      "source_data_link": null,
+      "source_data_grouping": [
+        {
+          "title": "RDW",
+          "link": "https://www.rdw.nl/"
+        },
+        {
+          "title": "NPR",
+          "link": "https://www.nationaalparkeerregister.nl/"
+        }
+      ],
+      "methods_and_models": "<div><p>Het camerahandhavingssysteem scant (m.u.v. eventuele venstertijden) alle kentekens van passerende voertuigen. De camera maakt vervolgens gebruik van een algoritme voor objectherkenning, dat wordt ingezet voor de herkenning en classificatie van verschillende soorten voertuigen in het verkeer (type voertuig en andere objecten). De classificatie van het voertuig wordt bepaald door een koppeling met het RDW. Het kenteken wordt via een koppeling met het NPR vergeleken met een database met geregistreerde kentekens van ontheffinghouders. Voertuigen zonder ontheffing komen op een lijst die bij een buitengewoon opsporingsambtenaar (BOA) terechtkomt.</p><p><br></p><p>Daarnaast zorgt een ander algoritme ervoor dat gezichten en kentekens (m.u.v. het kenteken van de overtreder) op de foto van de overtreding wazig worden gemaakt (geblurred). </p></div>",
+      "publiccode": null,
+      "human_intervention": "<p>Het systeem genereert een lijst van geregistreerde voertuigen zonder ontheffing. Een buitengewoon opsporingsambtenaar (BOA) controleert en beoordeelt deze lijst binnen 72 uur. Bij een vastgestelde overtreding stuurt de BOA deze door naar het Centraal Justitieel Incassobureau.</p>",
+      "risks": "<div><p>Het kentekenregistratiesysteem voldoet aan alle geldende privacywet- en regelgeving.</p><p>Er is geen sprake van live videobeelden; het gaat alleen om digitale afbeeldingen (foto's) met kentekeninformatie. Alleen overtreders komen tijdelijk op een lijst (maximaal 72 uur). Informatie over niet-overtreders wordt niet opgeslagen.</p><p>De gemeente moet als opsporingsinstantie de digitale opnames vijf jaar bewaren en ervoor zorgen dat de overtreder de overtredingsfoto bij de gemeente kan opvragen.</p></div>"
+    },
+    {
+      "id": "brickyard-autoluwe-binnenstad",
+      "name": "Kentekencamerahandhaving Autoluwe Binnenstad",
+      "organization": null,
+      "description_short": "De gemeente controleert met behulp van ANPR-camera’s (automatic number plate recognition) of voertuigen een bepaald gebied (Autoluwe Binnenstad) in mogen.  De camera leest het kenteken; een algoritme controleert of toegang is toegestaan. Wanneer dit niet het geval is wordt een foto naar het handhaafsysteem aangeboden, waar een BOA beoordeelt of een boete of waarschuwing zal worden uitgeschreven.",
+      "type": null,
+      "category": [
+        "Verkeer"
+      ],
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": null,
+      "end_date": null,
+      "goal": "<div><p>Doel: het digitaal handhaven van de autoluwe binnenstad. Controle hierop gebeurt met camera's die kentekens kunnen lezen. Het doel van het algoritme is om efficiënt te kunnen handhaven.</p><p><br></p><p>Het algoritme heeft alleen impact op voertuigen die niet in de gebieden mogen zijn. Alleen het overtredende voertuig wordt in beeld gebracht. Niet-overtreders worden buiten beschouwing gelaten. De camera's, en daarmee het algoritme, worden ingezet ten behoeve van het handhaven van de Autoluwe Binnenstad voor voertuigen. De impact van het algoritme op de burger is laag. Enkel het lezen van de kentekenplaat wordt door het algoritme uitgevoerd. Vermeende overtreders worden door een BOA handmatig gecontroleerd om te bepalen of er sprake is van een strafbare gedraging, waarbij de BOA ook de kentekenplaat zelf nog controleert op camerabeelden.</p></div>",
+      "proportionality": "<p>Het algoritme biedt aanzienlijke voordelen doordat het efficiënter, sneller en goedkoper is. In plaats van dat medewerkers continu beelden moeten uitlezen, wordt nu alleen een foto gemaakt van voertuigen die niet in het gebied mogen zijn. Het plaatsen van verkeersborden alleen is niet voldoende, en de inzet van handhavers om handmatig voertuigen te controleren is tijdrovend en inefficient. Fysieke afsluiting met verkeerspalen (pollers) kent eveneens nadelen, zoals hoge aanschaf- en exploitatiekosten en de schades die kunnen ontstaan. Bovendien moet het gebied altijd toegankelijk blijven voor hulpdiensten. Cameratoezicht is daarom efficiënter en effectiever dan de alternatieven.</p>",
+      "provider": "Brickyard B.V.",
+      "lawful_basis": "<p>Wegenverkeerswet 1994</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Wegenverkeerswet 1994",
+          "link": "https://wetten.overheid.nl/BWBR0006622"
+        }
+      ],
+      "impacttoetsen": "<p>De gemeente voert een DPIA uit om de impact van de oplossing te toetsen.</p>",
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>Camerahandhaving, Stadsafsluiting, Zero-Emissie, ANPR-Systeem, Autoluw, Autoluwe binnenstad, milieuzone, voetgangersgebied, geslotenverklaring, verkeersknip</p>",
+      "source_data": "<p>Kentekens (kenteken, datum, tijd en locatie, geen specifieke NAW-gegevens) van voertuigen die niet in het toegewezen gebied mogen zijn, database met ontheffinghouders en de eventuele venstertijden. De venstertijden zijn de tijden waarin de speciale voertuigen wel / niet de binnenstad in mogen.</p>",
+      "source_data_link": null,
+      "source_data_grouping": [
+        {
+          "title": "RDW",
+          "link": "https://www.rdw.nl/"
+        },
+        {
+          "title": "NPR",
+          "link": "https://www.nationaalparkeerregister.nl/"
+        }
+      ],
+      "methods_and_models": "<div><p>Het camerahandhavingssysteem scant (m.u.v. eventuele venstertijden) alle kentekens van passerende voertuigen. De camera maakt vervolgens gebruik van een algoritme voor objectherkenning, dat wordt ingezet voor de herkenning en classificatie van verschillende soorten voertuigen in het verkeer (type voertuig en andere objecten). De classificatie van het voertuig wordt bepaald door een koppeling met het RDW. Het kenteken wordt via een koppeling met het NPR vergeleken met een database met geregistreerde kentekens van ontheffinghouders. Voertuigen zonder ontheffing komen op een lijst die bij een buitengewoon opsporingsambtenaar (BOA) terechtkomt.</p><p><br></p><p>Daarnaast zorgt een ander algoritme ervoor dat de foto van de overtreding wazig wordt gemaakt (geblurred), met uitzondering van het voertuig met kenteken.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<p>Het systeem genereert een lijst van geregistreerde voertuigen zonder ontheffing. Een buitengewoon opsporingsambtenaar (BOA) controleert en beoordeelt deze lijst binnen 72 uur. Bij een vastgestelde overtreding stuurt de BOA deze door naar het Centraal Justitieel Incassobureau.</p>",
+      "risks": "<div><p>Het kentekenregistratiesysteem voldoet aan alle geldende privacywet- en regelgeving.</p><p>Er is geen sprake van live videobeelden; het gaat alleen om digitale afbeeldingen (foto's) met kentekeninformatie. Alleen overtreders komen tijdelijk op een lijst (maximaal 72 uur). Informatie over niet-overtreders wordt niet opgeslagen.</p><p>De gemeente moet als opsporingsinstantie de digitale opnames vijf jaar bewaren en ervoor zorgen dat de overtreder de overtredingsfoto bij de gemeente kan opvragen.</p></div>"
+    },
+    {
+      "id": "brickyard-milieuzone",
+      "name": "Kentekencamerahandhaving Milieuzone",
+      "organization": null,
+      "description_short": "De gemeente controleert met behulp van ANPR-camera’s (automatic number plate recognition) of voertuigen een bepaald gebied (Milieuzone) in mogen. De camera leest het kenteken; een algoritme controleert of toegang is toegestaan. Wanneer dit niet het geval is wordt een foto naar het handhaafsysteem aangeboden, waar een BOA beoordeelt of een boete of waarschuwing zal worden uitgeschreven.",
+      "type": null,
+      "category": [
+        "Verkeer"
+      ],
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": null,
+      "end_date": null,
+      "goal": "<div><p>Doel: Digitaal handhaven van geldende Milieuzone. Controle hierop gebeurt met camera's die kentekens kunnen lezen. Het doel van het algoritme is om efficiënt te kunnen handhaven.</p><p><br></p><p>Het algoritme heeft alleen impact op voertuigen die niet in de gebieden mogen zijn. Alleen het overtredende voertuig wordt in beeld gebracht. Niet-overtreders worden buiten beschouwing gelaten. De camera's, en daarmee het algoritme, worden ingezet ten behoeve van het handhaven van de milieuzone voor voertuigen. De impact van het algoritme op de burger is laag. Enkel het lezen van de kentekenplaat wordt door het algoritme uitgevoerd. Vermeende overtreders worden door een BOA handmatig gecontroleerd om te bepalen of er sprake is van een strafbare gedraging, waarbij de BOA ook de kentekenplaat zelf nog controleert op camerabeelden.</p></div>",
+      "proportionality": "<p>Het algoritme biedt aanzienlijke voordelen doordat het efficiënter, sneller en goedkoper is. In plaats van dat medewerkers continu beelden moeten uitlezen, wordt nu alleen een foto gemaakt van voertuigen die niet in het gebied mogen zijn. Het plaatsen van verkeersborden alleen is niet voldoende, en de inzet van handhavers om handmatig voertuigen te controleren is tijdrovend en inefficient. Fysieke afsluiting met verkeerspalen (pollers) kent eveneens nadelen, zoals hoge aanschaf- en exploitatiekosten en de schades die kunnen ontstaan. Bovendien moet het gebied altijd toegankelijk blijven voor hulpdiensten. Cameratoezicht is daarom efficiënter en effectiever dan de alternatieven.</p>",
+      "provider": "Brickyard B.V.",
+      "lawful_basis": "<p>Wegenverkeerswet 1994</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Wegenverkeerswet 1994",
+          "link": "https://wetten.overheid.nl/BWBR0006622"
+        }
+      ],
+      "impacttoetsen": "<p>De gemeente voert een DPIA uit om de impact van de oplossing te toetsen.</p>",
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>Camerahandhaving, Stadsafsluiting, Zero-Emissie, ANPR-Systeem, Autoluw, Autoluwe binnenstad, milieuzone, voetgangersgebied, geslotenverklaring, verkeersknip</p>",
+      "source_data": "<p>Kentekens (kenteken, datum, tijd en locatie, geen specifieke NAW-gegevens) van voertuigen die niet in het toegewezen gebied mogen zijn, database met ontheffinghouders en de eventuele venstertijden. De venstertijden zijn de tijden waarin de speciale voertuigen wel / niet de binnenstad in mogen.</p>",
+      "source_data_link": null,
+      "source_data_grouping": [
+        {
+          "title": "RDW",
+          "link": "https://www.rdw.nl/"
+        },
+        {
+          "title": "RVO",
+          "link": "https://www.rvo.nl/"
+        },
+        {
+          "title": "NPR",
+          "link": "https://www.nationaalparkeerregister.nl/"
+        }
+      ],
+      "methods_and_models": "<div><p>Het camerahandhavingssysteem scant (m.u.v. eventuele venstertijden) alle kentekens van passerende voertuigen. De camera maakt vervolgens gebruik van een algoritme voor objectherkenning, dat wordt ingezet voor de herkenning en classificatie van verschillende soorten voertuigen in het verkeer (type voertuig en andere objecten). De classificatie van het voertuig wordt bepaald door een koppeling met het RDW. Het kenteken wordt via een koppeling met het NPR vergeleken met een database met geregistreerde kentekens van ontheffinghouders. Voertuigen zonder ontheffing komen op een lijst die bij een buitengewoon opsporingsambtenaar (BOA) terechtkomt.</p><p><br></p><p>Daarnaast zorgt een ander algoritme ervoor dat de foto van de overtreding wazig wordt gemaakt (geblurred), met uitzondering van het voertuig met kenteken.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<p>Het systeem genereert een lijst van geregistreerde voertuigen zonder ontheffing. Een buitengewoon opsporingsambtenaar (BOA) controleert en beoordeelt deze lijst binnen 72 uur. Bij een vastgestelde overtreding stuurt de BOA deze door naar het Centraal Justitieel Incassobureau.</p>",
+      "risks": "<div><p>Het kentekenregistratiesysteem voldoet aan alle geldende privacywet- en regelgeving.</p><p>Er is geen sprake van live videobeelden; het gaat alleen om digitale afbeeldingen (foto's) met kentekeninformatie. Alleen overtreders komen tijdelijk op een lijst (maximaal 72 uur). Informatie over niet-overtreders wordt niet opgeslagen.</p><p>De gemeente moet als opsporingsinstantie de digitale opnames vijf jaar bewaren en ervoor zorgen dat de overtreder de overtredingsfoto bij de gemeente kan opvragen.</p></div>"
+    },
+    {
+      "id": "brickyard-voetgangersgebied",
+      "name": "Kentekencamerahandhaving Voetgangersgebieden",
+      "organization": null,
+      "description_short": "De gemeente controleert met behulp van ANPR-camera’s (automatic number plate recognition) of voertuigen een bepaald gebied (voetgangersgebied) in mogen. De camera leest het kenteken; een algoritme controleert of toegang is toegestaan. Wanneer dit niet het geval is wordt een foto naar het handhaafsysteem aangeboden, waar een BOA beoordeelt of een boete of waarschuwing zal worden uitgeschreven.",
+      "type": null,
+      "category": [
+        "Verkeer"
+      ],
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": null,
+      "end_date": null,
+      "goal": "<div><p>Doel: Het digitaal handhaven van voetgangersgebieden. Controle hierop gebeurt met camera's die kentekens kunnen lezen. Het doel van het algoritme is om efficiënt te kunnen handhaven.</p><p><br></p><p>Het algoritme heeft alleen impact op voertuigen die niet in de gebieden mogen zijn. Alleen het overtredende voertuig wordt in beeld gebracht. Niet-overtreders worden buiten beschouwing gelaten. De camera's, en daarmee het algoritme, worden ingezet ten behoeve van het handhaven van het voetgangersgebied voor voertuigen. De impact van het algoritme op de burger is laag. Enkel het lezen van de kentekenplaat wordt door het algoritme uitgevoerd. Vermeende overtreders worden door een BOA handmatig gecontroleerd om te bepalen of er sprake is van een strafbare gedraging, waarbij de BOA ook de kentekenplaat zelf nog controleert op camerabeelden.</p></div>",
+      "proportionality": "<p>Het algoritme biedt aanzienlijke voordelen doordat het efficiënter, sneller en goedkoper is. In plaats van dat medewerkers continu beelden moeten uitlezen, wordt nu alleen een foto gemaakt van voertuigen die niet in het gebied mogen zijn. Het plaatsen van verkeersborden alleen is niet voldoende, en de inzet van handhavers om handmatig voertuigen te controleren is tijdrovend en inefficient. Fysieke afsluiting met verkeerspalen (pollers) kent eveneens nadelen, zoals hoge aanschaf- en exploitatiekosten en de schades die kunnen ontstaan. Bovendien moet het gebied altijd toegankelijk blijven voor hulpdiensten. Cameratoezicht is daarom efficiënter en effectiever dan de alternatieven.</p>",
+      "provider": "Brickyard B.V.",
+      "lawful_basis": "<p>Wegenverkeerswet 1994</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Wegenverkeerswet 1994",
+          "link": "https://wetten.overheid.nl/BWBR0006622"
+        }
+      ],
+      "impacttoetsen": "<p>De gemeente voert een DPIA uit om de impact van de oplossing te toetsen.</p>",
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>Camerahandhaving, Stadsafsluiting, Zero-Emissie, ANPR-Systeem, Autoluw, Autoluwe binnenstad, milieuzone, voetgangersgebied, geslotenverklaring, verkeersknip</p>",
+      "source_data": "<p>Kentekens (kenteken, datum, tijd en locatie, geen specifieke NAW-gegevens) van voertuigen die niet in het toegewezen gebied mogen zijn, database met ontheffinghouders en de eventuele venstertijden. De venstertijden zijn de tijden waarin de speciale voertuigen wel / niet de binnenstad in mogen.</p>",
+      "source_data_link": null,
+      "source_data_grouping": [
+        {
+          "title": "RDW",
+          "link": "https://www.rdw.nl/"
+        },
+        {
+          "title": "NPR",
+          "link": "https://www.nationaalparkeerregister.nl/"
+        }
+      ],
+      "methods_and_models": "<div><p>Het camerahandhavingssysteem scant (m.u.v. eventuele venstertijden) alle kentekens van passerende voertuigen. De camera maakt vervolgens gebruik van een algoritme voor objectherkenning, dat wordt ingezet voor de herkenning en classificatie van verschillende soorten voertuigen in het verkeer (type voertuig en andere objecten). De classificatie van het voertuig wordt bepaald door een koppeling met het RDW. Het kenteken wordt via een koppeling met het NPR vergeleken met een database met geregistreerde kentekens van ontheffinghouders. Voertuigen zonder ontheffing komen op een lijst die bij een buitengewoon opsporingsambtenaar (BOA) terechtkomt.</p><p><br></p><p>Daarnaast zorgt een ander algoritme ervoor dat de foto van de overtreding wazig wordt gemaakt (geblurred), met uitzondering van het voertuig met kenteken.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<p>Het systeem genereert een lijst van geregistreerde voertuigen zonder ontheffing. Een buitengewoon opsporingsambtenaar (BOA) controleert en beoordeelt deze lijst binnen 72 uur. Bij een vastgestelde overtreding stuurt de BOA deze door naar het Centraal Justitieel Incassobureau.</p>",
+      "risks": "<div><p>Het kentekenregistratiesysteem voldoet aan alle geldende privacywet- en regelgeving.</p><p>Er is geen sprake van live videobeelden; het gaat alleen om digitale afbeeldingen (foto's) met kentekeninformatie. Alleen overtreders komen tijdelijk op een lijst (maximaal 72 uur). Informatie over niet-overtreders wordt niet opgeslagen.</p><p>De gemeente moet als opsporingsinstantie de digitale opnames vijf jaar bewaren en ervoor zorgen dat de overtreder de overtredingsfoto bij de gemeente kan opvragen.</p></div>"
+    },
+    {
+      "id": "brickyard-parkeerhandhaving-scanauto",
+      "name": "Parkeerhandhaving door middel van een scanauto",
+      "organization": null,
+      "description_short": "Voor het uitvoeren van parkeercontroles gebruikt de gemeente scanauto's. De scanauto gebruikt een beeldherkenningsalgoritme om 1) kentekens te herkennen en 2) te controleren in de parkeerrechtendatabase of het voertuig daar mag parkeren. Ook hebben boa's handmatige scanners (handhelds) die controles uitvoeren.",
+      "type": null,
+      "category": [
+        "Verkeer"
+      ],
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": null,
+      "end_date": null,
+      "goal": "<p>Het doel van de scanauto is het controleren van geparkeerde voertuigen in gebieden waar betaald parkeren geldt of een parkeervergunning vereist is. Door de inzet van de scanauto kunnen meer auto's efficiënt worden gecontroleerd. Burgers komen ermee in aanraking wanneer zij hun voertuig parkeren in de zones waar de scanauto actief is. Met behulp van meerdere camera's legt de scanauto kentekens vast, die vervolgens door een algoritme worden geverifieerd.</p>",
+      "proportionality": "<p>Een belangrijk voordeel van de inzet van de scanauto en het bijbehorende algoritme is efficiëntie; er zijn minder handhavers nodig om controles uit te voeren. Daarnaast draagt het systeem bij aan eerlijkheid, omdat het algoritme alle kentekens zonder onderscheid registreert en verwerkt. Een nadeel is dat het algoritme de volledige context mist. Zo kunnen de camera's niet altijd gehandicaptenparkeerkaarten zien, waardoor voertuigen met een gehandicaptenparkeerkaart onterecht worden aangemerkt alsof ze in overtreding zijn. Om deze reden is er altijd menselijke tussenkomst. Een handhaver controleert de situatie en stelt indien nodig een bekeuring op. Deze controle kan zowel op afstand (via de beeldbeoordelingsmodule) als ter plaatse gebeuren (d.m.v. een handheld).</p>",
+      "provider": "Brickyard B.V.",
+      "lawful_basis": "<div><p>Het parkeerbeleid (betaald parkeren en parkeervergunningen) regelt het parkeergedrag van bewoners en bezoekers in de aangewezen zones van de stad. In de praktijk zijn er 2 vormen:</p><p>1. Betaald parkeren op daarvoor aangewezen plaatsen.</p><p>2. Een afgegeven/betaalde vergunning om te parkeren op daarvoor aangewezen plaatsen.</p><p>Dat is vastgelegd in artikel 225, 234 en 235 van de Gemeentewet en het Besluit gemeentelijke parkeerbelastingen.</p></div>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Artikel 225, 234 en 235 van de Gemeentewet",
+          "link": "https://wetten.overheid.nl/BWBR0005416/"
+        }
+      ],
+      "impacttoetsen": null,
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>Parkeercontrole, scanauto, scanvoertuig, parkeerhandhaving, fiscale naheffing, vergunningsgebieden, ANPR, digitale handhaving</p>",
+      "source_data": "<p>De scanauto verzamelt alle gegevens die nodig zijn voor de controle op het recht op parkeren: locatie, kentekens, tijd en foto's van de directe omgeving van geparkeerde auto's. Wanneer een scanauto een kenteken scant, worden de locatie, kenteken en tijd naar de backoffice verzonden. De backoffice controleert of de auto betaald heeft of in het bezit is van een vergunning. Zo ja, dan worden de gegevens in de backoffice en de foto's in de scanauto direct gewist en worden deze niet naar de backoffice verstuurd. Wanneer dit niet het geval is worden de foto's opgevraagd uit de scanauto en naar de backoffice verstuurd, voor beeldbeoordeling of (fysieke) opvolging door een handhaver/BOA. Na een instelbare periode (72u) worden de gegevens automatisch verwijderd indien er door de handhaver/BOA geen actie is uitgevoerd (boete/waarschuwen/seponeren). Daarnaast wordt er geanonimiseerde statistische informatie verzameld over het aantal scans t.b.v. analyses, waaronder parkeerdruk en betalingsbereidheid. </p>",
+      "source_data_link": null,
+      "source_data_grouping": [
+        {
+          "title": "RDW",
+          "link": "https://www.rdw.nl/"
+        },
+        {
+          "title": "NPR",
+          "link": "https://www.nationaalparkeerregister.nl/"
+        }
+      ],
+      "methods_and_models": "<div><p>De scanauto rijdt door de straten op de openbare weg in gebieden waar betaald parkeren is ingevoerd, of waar een vergunning is vereist. Tijdens deze ritten scannen verschillende typen camera's op de scanauto (infraroodcamera's, kleurencamera's en panoramacamera's) automatisch de kentekens van alle geparkeerde auto's in het handhavingsgebied. Aan elk gescand kenteken wordt vervolgens een exacte geografische positie gekoppeld.</p><p><br></p><p>Deze gegevens worden beveiligd doorgestuurd naar de backoffice van Brickyard. Daar controleert een algoritme of de geografische positie van het kenteken zich bevindt binnen een parkeervlak dat is vastgelegd op een kaart die door de gemeente is aangeleverd. Deze kaart bevat alle relevante informatie over de parkeerzones. Na deze controle filtert het systeem de gegevens en raadpleegt het de parkeerrechten in het Nationaal Parkeer Register.</p><p><br></p><p>Als blijkt dat voor het betreffende kenteken geen geldig parkeerrecht is geregistreerd (d.w.z. dat er sprake is van een vergunning, een GPK of dat betaald parkeren is aangezet), wordt in de beeldbeoordelingsmodule door een handhaver/BOA gecontroleerd of er sprake is van bijzondere omstandigheden. Indien nodig kan een parkeercontroleur fysiek naar de auto worden gestuurd om de situatie ter plaatse te beoordelen. Wanneer er geen bijzondere omstandigheden zijn, bevestigt de handhaver de overtreding, waarna een naheffingsaanslag parkeerbelasting wordt verstuurd naar de eigenaar van het voertuig.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<p>De beelden van potentiële overtreders worden in de backoffice aangeboden aan een handhaver/BOA, die controleert of dat wat het algoritme aangeeft ook klopt met de werkelijkheid. In sommige gevallen kan ervoor gekozen worden om een handhaver met een handheld naar de desbetreffende locatie te sturen om te controleren of er sprake is van een bijzondere situatie, of wanneer het gaat om een gehandicapte parkeerplaats. In alle andere gevallen schrijft een handhaver via de beeldbeoordelingsmodule indien nodig een boete uit. </p>",
+      "risks": "<div><p>Het kentekenregistratiesysteem voldoet aan alle geldende privacywet- en regelgeving.</p><p>Er is geen sprake van live videobeelden; het gaat alleen om digitale afbeeldingen (foto's) met kentekeninformatie van de potentiële overtreder. Kentekens van andere voertuigen en eventuele personen die in beeld staan worden onherkenbaar gemaakt (blurring) zodat deze niet te herleiden zijn naar personen. Alleen mogelijke overtreders komen tijdelijk op een lijst (maximaal 72 uur). Informatie over niet-overtreders wordt niet opgeslagen. </p><p><br></p></div>"
+    }
+  ]
+}

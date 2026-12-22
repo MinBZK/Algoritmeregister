@@ -29,7 +29,6 @@
   </div>
   <v-data-table-server
     v-model:items-per-page="options.itemsPerPage"
-    v-model="selectedUser"
     :headers="headers"
     :items="users"
     hover
@@ -38,7 +37,9 @@
     :search="options.search"
     :items-per-page-options="[10, 25, 50]"
     @update:options="getThisPage"
-    @update:items-per-page="(itemsPerPage: number) => getThisPage({...options, itemsPerPage})"
+    @update:items-per-page="
+      (itemsPerPage: number) => getThisPage({ ...options, itemsPerPage })
+    "
     @click:row="selectUser"
   >
     <template #item.groups="item">
@@ -59,22 +60,24 @@
     </template>
     <template #item.all_groups_access="item">
       <div class="d-flex justify-center">
-        <v-icon v-if="item?.item.roles.includes('all_groups')" color="success">
+        <v-icon
+          v-if="item?.item.roles.includes(Role.AllGroups)"
+          color="success"
+        >
           mdi-check
         </v-icon>
-        <v-icon v-else color="error">
-          mdi-close
-        </v-icon>
+        <v-icon v-else color="error"> mdi-close </v-icon>
       </div>
     </template>
     <template #item.activated="item">
       <div class="d-flex justify-center">
-        <v-icon v-if="!item?.item.roles.includes('disabled')" color="success">
+        <v-icon
+          v-if="!item?.item.roles.includes(Role.Disabled)"
+          color="success"
+        >
           mdi-check
         </v-icon>
-        <v-icon v-else color="error">
-          mdi-close
-        </v-icon>
+        <v-icon v-else color="error"> mdi-close </v-icon>
       </div>
     </template>
   </v-data-table-server>
@@ -82,12 +85,13 @@
 
 <script setup lang="ts">
 import AlgregButton from '@/components/AlgregButton.vue'
-import UserDrawer from '@/components/user-management/UserDrawer.vue'
+import UserDrawer from '@/components/features/user/user-management/UserDrawer.vue'
 import { notifications } from '@/config/notifications'
 import { getUsers, deleteUser, createUser, updateUser } from '@/services/user'
 import { SnackbarTheme, useSnackbarStore } from '@/store/snackbar'
 import { User, UserNew, UserUpdate } from '@/types/user'
-import { ref } from 'vue'
+import { Role } from '@/types/role'
+import { parseRoles } from '@/utils/role'
 
 const { add: addNotification } = useSnackbarStore()
 
@@ -193,15 +197,4 @@ const selectUser = (_: PointerEvent, v: { item: User }) => {
   selectedUser.value = v.item
 }
 const selectedUser = ref<User | null>(null)
-
-const parseRoles = (roles: string[]) => {
-  const excludedRoles = ['disabled', 'all_groups']
-  const roleMapping: Record<string, string> = {
-    admin: 'Beheerder',
-    ictu: 'ICTU',
-    orgdetail: 'Organisatiedetail',
-  }
-  let newRoles = roles.filter((role) => !excludedRoles.includes(role))
-  return newRoles.map((role) => roleMapping[role] ?? role)
-}
 </script>

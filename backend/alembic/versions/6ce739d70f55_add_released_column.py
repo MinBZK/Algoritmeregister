@@ -5,9 +5,9 @@ Revises: 04b904159980
 Create Date: 2023-04-12 15:12:17.599672
 
 """
+
 from alembic import op
 import sqlalchemy as sa
-
 
 # revision identifiers, used by Alembic.
 revision = "6ce739d70f55"

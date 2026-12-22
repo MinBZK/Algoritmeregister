@@ -1,12 +1,12 @@
-import type { Language } from '@/types/algoritme'
+import type { Language } from './algoritme'
 
 export interface BrokenLink {
   id: number
   name: string
   lars: string
-  broken_links: [string, number][]
+  broken_links: [string, number | null][]
   language: Language
-  create_dt: Date
+  create_dt: string
   organisation: string
   batch: number
 }

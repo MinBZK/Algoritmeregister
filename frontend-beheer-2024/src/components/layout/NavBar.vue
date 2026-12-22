@@ -22,9 +22,8 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/store/auth'
-import { useRoute, useRouter } from 'vue-router'
-import { ComputedRef, computed } from 'vue'
-import UserDetails from '@/components/UserDetails.vue'
+
+import UserDetails from '@/components/features/user/UserDetails.vue'
 
 const route = useRoute()
 const router = useRouter()

@@ -1,16 +1,19 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
+
 from app import schemas
 from app.middleware.authorisation.config._base import Flow
 from app.schemas.algoritme_version import FilterData
+
 from .misc import OrgType
-from datetime import datetime
 
 
 class OrganisationConfigIn(BaseModel):
     name: str
     code: str
     org_id: str
-    type: OrgType
+    roo_type: str | None = None
     flow: Flow
 
 
@@ -24,7 +27,7 @@ class OrganisationConfig(OrganisationConfigIn):
 class OrganisationIn(BaseModel):
     code: str
     org_id: str
-    type: OrgType
+    roo_type: str | None = None
     show_page: bool
     flow: Flow
     official_name: str | None = None
@@ -49,11 +52,13 @@ class OrganisationDB(OrganisationIn):
 
 
 class OrganisationGrouping(BaseModel):
-    type: OrgType
+    roo_type: str | None = None
     name: str
     code: str
     org_id: str
     count: int
+    has_navigable_children: bool = False
+    descendant_algorithm_count: int = 0
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -61,10 +66,11 @@ class OrganisationGrouping(BaseModel):
 class OrganisationOverview(BaseModel):
     code: str
     count: int
-    name: str
+    name: str | None = None
     show_page: bool
-    type: OrgType
+    roo_type: str | None = None
     org_id: str
+    has_children: bool | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -76,6 +82,7 @@ class OrganisationTypeFilter(BaseModel):
 
 class OrganisationFilterData(BaseModel):
     organisationtype: list[FilterData]
+    organisation: list[FilterData] | None = None
 
 
 class OrganisationQueryResponse(BaseModel):
@@ -88,10 +95,8 @@ class OrganisationQueryResponse(BaseModel):
 class OrganisationQuery(BaseModel):
     page: int = Field(ge=1, default=1)
     limit: int = Field(ge=1, default=10, le=100)
-    searchtext: str | None = None
-    organisationtype: OrgType | None = Field(
-        default=None, description="Example: OrgType.gemeente"
-    )
+    searchtext: str | None = Field(default=None, max_length=1_000)
+    organisationtype: OrgType | None = Field(default=None, description="Example: OrgType.gemeente")
 
 
 class OrganisationMappingResult(BaseModel):
@@ -126,12 +131,18 @@ class OrganisationCodeResponse(BaseModel):
 class OrganisationRelationHierarchy(BaseModel):
     org_id: str
     name: str | None = None
+    count: int | None = None
+    has_children: bool | None = None
 
 
 class OrganisationRelationResponse(BaseModel):
     org_id: str
     hierarchy_path: str
     hierarchy: list[OrganisationRelationHierarchy]
+
+
+class OrganisationChildRelationResponse(OrganisationRelationHierarchy):
+    children: list[OrganisationRelationHierarchy]
 
 
 class OrganisationJoinedDate(BaseModel):
@@ -149,6 +160,17 @@ class OrganisationGovernmental(BaseModel):
     joined: bool = False
     code: str
     org_id: str
+    # True when the organisation is known in ROO (sourced from the ROO/TOOI sync,
+    # i.e. last_updated_dt_tooi is set). ROO is the golden standard: groups not
+    # known in ROO are greyed out / non-interactive on the grouped maps. Orgs not
+    # in ROO are never silently shown as active.
+    known_in_roo: bool = False
+
+
+class ZboOrganisationCount(BaseModel):
+    name: str | None
+    org_id: str
+    count: int
 
 
 class OrganisationJoinedCount(BaseModel):
@@ -167,7 +189,34 @@ class NationalOrganisationsCount(BaseModel):
 
 class NationalOrganisationsCountDashboard(BaseModel):
     name: str
+    display_name: str
     Total: int
     KD: int
     Agentschap: int
     Overig: int
+    org_id: str | None = None
+
+
+class PublicationCategoryPerMinistryDashboard(BaseModel):
+    # One row per ministry: the total number of published algorithm descriptions rolling up
+    # to the ministry, broken down by the three publication categories (high-risk AI systems,
+    # impactful, other). The ``*_value`` fields carry the exact per-language stored
+    # ``publication_category`` string, used to build the ``?publicationcategory=``
+    # click-through link.
+    name: str
+    display_name: str
+    org_id: str | None = None
+    total: int
+    high_risk: int
+    impactful: int
+    other: int
+    high_risk_value: str
+    impactful_value: str
+    other_value: str
+
+
+class OrganisationNameMatch(BaseModel):
+    code: str
+    org_id: str
+    name: str
+    score: float

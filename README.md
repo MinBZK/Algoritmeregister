@@ -10,84 +10,172 @@ See the Frequently Asked Questions on the Algorithm Register for more informatio
 
 ### Open source software
 
-Will you join us and add your thoughts? To contribute, create an account on GitHub (https://github.com/signup ) and read this readme and the code of conduct to get started.
-Once signed-up, you can provide feedback on the code of this website, on the algorithm 'standard', on the published description or on the user-friendliness of the website, etc.
-Get started: join us and add your thoughts!
+The source code of the Algoritmeregister (published on 22 December 2026) is now available on GitHub.
+This version does not include the chat assistant. It uses a separately developed component, and we are still confirming the licensing terms for publishing it. 
+We aim to include it in the next open-source update.
 
 # Technical information
 
-In order to run the application locally, the following tooling is required:
+| Directory | What it is |
+|---|---|
+| `backend/` | FastAPI + SQLAlchemy API (Python 3.13). Public API and the versioned "aanleverapi". |
+| `frontend/` | Nuxt 4 public website. |
+| `frontend-beheer-2024/` | Vue 3 admin panel for managing algorithm descriptions. |
+| `frontend-cms/` | Vue 3 CMS for editing content pages. |
+| `etl/` | Loads the public production export into your local database. |
 
-- Docker. ([installation instructions](https://docs.docker.com/get-docker/))
-- Node.js. The version is specified in `frontend/.nvmrc`. It is recommended to use use [Node version manager](https://github.com/nvm-sh/nvm), the correct Node version can then be activated with with `nvm use`.
-- Python. The version is specified in `backend/.python-version`. It is recommended to use [pyenv](https://github.com/pyenv/pyenv) to switch between Python versions, but this is not mandatory.
-- Poetry. See the [docs](https://python-poetry.org/docs/#installation) for installation instructions.
+## Requirements
+
+- Docker with Compose ([installation instructions](https://docs.docker.com/get-docker/)).
+- Node.js. The version is in `.nvmrc`; with [nvm](https://github.com/nvm-sh/nvm),
+  `nvm use` activates it.
+- Python (version in `backend/.python-version`) and
+  [uv](https://docs.astral.sh/uv/getting-started/installation/), for the tests
+  and quality checks, or to run the backend outside Docker.
+
+These ports must be free: 5432 (PostgreSQL), 8000 (backend), 8001 (ETL),
+8002 (DBGate), 8080 (Keycloak), 9000 and 9001 (MinIO), and 3000–3002 for the
+frontends.
 
 ## Running the app locally
 
-The documentation below is tested on Ubuntu, but it should work on Windows as well.
+### Quick start
 
-### Environment variables
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
 
-Environment variables are stored in `.env` in the frontend and backend, but because they can contain secrets (passwords), it is not in the repository. Therefore, copy and paste `.env.dummy` to `.env`.
+cd backend
+docker compose up -d --build  # postgres, keycloak, minio, backend, etl, dbgate
+```
 
-### Database
+The backend applies its Alembic migrations on start. Once
+http://localhost:8000/api-docs answers, everything is up:
 
-Start database. 
+| Service | URL | Notes |
+|---|---|---|
+| API docs | http://localhost:8000/api-docs | |
+| ETL (seed data) | http://localhost:8001 | press **Synchroniseer** to load data |
+| Database GUI | http://localhost:8002 | DBGate |
+| Keycloak | http://localhost:8080 | admin console: `admin` / `admin` |
+| MinIO console | http://localhost:9001 | `minio` / `miniosecret` |
 
-1. Ensure docker is running
-2. Run from `/backend` folder: `docker compose up -d`.
+### Load some data
 
-Validate the backend is running by navigating to the GUI (DBgate) on `http://localhost:8002`. There you should be able to open the database `algreg_db`.
-The database can be populated using the ETL. Validate the ETL service is running by navigating to the ETL GUI on `http://localhost:8001`. Click on `Synchroniseer` to start the synchronization process.
+The database starts empty. Load the algorithm descriptions:
 
-### Backend
+```bash
+curl http://localhost:8001/load     # or press "Synchroniseer" at http://localhost:8001
+```
 
-All commands below should be run from the `/backend` directory.
+### Load the content pages
 
-2. Specify Python version to use for virtual environment: `poetry env use <python_version>`. (The required Python version is specified in `backend/.python-version`.)
-3. Install packages: `poetry install`.
-4. Run database migrations: `poetry run alembic upgrade head`.
-5. Start backend: `poetry run uvicorn app.main:app --reload`
+The website's editorial text does not come from the export above — it lives in
+the database as well, and `frontend-cms` is what edits it. Two importers fill
+it. From `backend/`:
 
-Validate the backend is running by navigating to the documentation on `http://localhost:8000/api-docs`.
+```bash
+# Algoritmeregister: the site's own static text blocks. Safe to re-run.
+docker compose exec backend python -m scripts.import_ar_content
 
-### Frontend
+# Algoritmekader: all published pages, the glossary, and the images and
+# documents they and the site texts link to.
+# Only runs on an empty Algoritmekader; it refuses if any content exists.
+docker compose exec backend python -m scripts.import_ak_content
+```
 
-1.  Install dependencies. Run from '`/frontend`: `npm install`.
-2.  Start local server. Run from '`/frontend`: `npm run dev -- --port 3000`.
+Without them the CMS opens on an empty tree and `/algoritmekader` stays empty.
 
-Validate the frontend is running by navigating to `http://localhost:3000`.
+### Frontends
 
-There is also a second frontend: 'frontend-beheer' (management frontend). This frontend is used to manage the algorithms. To run it, follow these steps:
+Each development server keeps running in its terminal, so open three
+terminals, each starting from the repository root:
 
-1. Install dependencies. Run from '`/frontend-beheer`: `npm install`.
-2. Start local server. Run from '`/frontend-beheer`: `npm run dev -- --port 3001`.
+```bash
+cd frontend               && npm install && npm run dev -- --port 3000
+cd frontend-beheer-2024   && npm install && npm run dev -- --port 3001
+cd frontend-cms           && npm install && npm run dev -- --port 3002
+```
 
-Validate that frontend-beheer is running by navigating to `http://localhost:3001`.
+- Public site: http://localhost:3000
+- Admin panel: http://localhost:3001
+- CMS: http://localhost:3002/cms
 
-### Linting
+### Stopping and starting over
 
-This project uses Volar. Install Volar in Visual Studio Code and enable [take over mode](https://github.com/johnsoncodehk/volar/discussions/471) to prevent unnecessary tslint errors:
+From `backend/`, `docker compose down` stops everything and keeps your data.
+`docker compose down -v` also deletes the database, MinIO and DBGate volumes;
+after the next `docker compose up -d --build`, load the data again as above. That is
+also the way to re-run the Algoritmekader importer.
 
-1. Run Extensions: Show Built-in Extensions command
-2. Update Volar to latest version.
-3. Run Extensions: Show Built-in Extensions command
-4. Find TypeScript and JavaScript Language Features, right click and select Disable (Workspace)
-5. Reload VSCode.
+### Logging in
 
-Note:
-Vue linting config inspired by a repository on [Github](https://github.com/weicheng2138/nuxt3-eslint-starter).
+A local Keycloak is started by Compose and imports the realm in
+`backend/keycloak/realm-export.json` on every boot. It is a development realm:
+the accounts and the client secret below are public on purpose, and it must
+never be used for anything but local development.
+
+| User | Password | Can do |
+|---|---|---|
+| `admin` | `admin` | everything, across all organisations — admin panel and CMS with one login |
+| `editor` | `editor` | create and edit algorithm descriptions |
+| `content-editor` | `content-editor` | edit content pages in the CMS |
+
+The frontends ask the backend where Keycloak is (`GET /api/config`), so there is
+no frontend configuration to set. Your browser logs in at
+`http://localhost:8080`; the backend container talks to the same Keycloak at
+`http://keycloak:8080` inside the Compose network. Both are set by Compose.
+
+### Running the backend outside Docker
+
+Stop the backend container first, so port 8000 is free; the other services
+keep running in Docker:
+
+```bash
+cd backend
+docker compose stop backend
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload
+```
+
+Leave `KEYCLOAK_URI` unset in `backend/.env`; the defaults already point at
+`http://localhost:8080`.
+
+### Running without Keycloak
+
+Set `ENABLE_AUTH=False` in `backend/.env`. The backend then treats every request
+as a local administrator. The public site and the API work fully; the two admin
+frontends still redirect to Keycloak's login page, so they need it running.
+
+## Tests and quality checks
+
+Install the development dependencies once, from the repository root:
+
+```bash
+make install        # uv sync + npm install for all apps
+```
+
+```bash
+make check          # lint + format + typecheck
+make test-critical  # fast backend gate, needs no running services
+make test           # full suite: pytest + vitest
+```
+
+**`make test` uses the same local database as the application and deletes
+algorithm descriptions and organisations while it runs.** Load the data again
+afterwards (see "Load some data"), or run `docker compose down -v` first if
+you want to start from scratch.
 
 ### Versioning
 
-This register allows use of multiple versions of the metadatastandard. To add a new version (`v0_x_x`), follow these steps:
+This register allows use of multiple versions of the metadata standard. To add a new version (`v0_x_x`), follow these steps:
 
-1. in `/backend/app/schemas/config`, you see the metadatastandard in JSON format. Create a new file with your file version name, e.g. `v0_x_x.json`. Change the standard as you see fit.
-2. in `/backend/app/routers`, duplicate one of the version folders. Rename it the same as your version in step 1, e.g. `v0_x_x`. Do not change the content.
-3. add the name of this file in the \_\_init\_\_.py file in the same folder, e.g. `from . import v0_1, v0_x_x  # noqa`.
-4. If your new schema involves changes to the database (notably for new columns) you'll have to do a SQLAlchemy model change (in `/backend/app/models/algoritme_version.py`) as well as a database migration.
-5. The frontend needs a configuration file in `backend/app/config/layouts` named similar to the other files, e.g. `v0_x_x.json`. The configuration file defines how the data should be displayed in the tabs.
+1. In `backend/app/schemas/config/` you find the metadata standard in JSON format. Create a new file named after your version, e.g. `v0_x_x.json`, and change the standard as you see fit.
+2. In `backend/app/routers/`, duplicate one of the version folders and rename it to your version, e.g. `v0_x_x`. Do not change its content.
+3. Add the folder to the `__init__.py` in `backend/app/routers/`, e.g. `from . import v0_1, v0_x_x  # noqa`.
+4. If your new schema changes the database (notably new columns), change the SQLAlchemy model in `backend/app/models/algoritme_version.py` and add an Alembic migration.
+5. The frontend needs a layout configuration in `backend/app/core/layouts/`, named like the other files, e.g. `v0_x_x.json`. It defines how the data is displayed in the tabs.
 
 ### Icons
 

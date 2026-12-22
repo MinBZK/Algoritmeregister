@@ -1,9 +1,8 @@
-from typing import Tuple
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.pdfgen.textobject import PDFTextObject
-from . import font_styles_config
-from . import TextStyle, StyleDict, TextFieldEntry, TextEntry, TextBlockConfig
+
+from . import StyleDict, TextBlockConfig, TextEntry, TextFieldEntry, TextStyle, font_styles_config
 
 
 def prepare_text_for_textfield(value: str | None) -> str:
@@ -84,9 +83,7 @@ class CanvasEditor(canvas.Canvas):
                 y_loop -= height
         return -y_loop
 
-    def build_text_object(
-        self, text_element: TextEntry, y: int
-    ) -> Tuple[int, PDFTextObject]:
+    def build_text_object(self, text_element: TextEntry, y: int) -> tuple[int, PDFTextObject]:
         style: StyleDict = self.styles[text_element["style"]]
         y_out = y - style["height"]
 

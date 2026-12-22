@@ -1,7 +1,9 @@
-from pydantic import BaseModel, ConfigDict
 from datetime import datetime
-from .misc import Language
+
+from pydantic import BaseModel, ConfigDict
+
 from .algoritme_version import AlgoritmeVersionQuery
+from .misc import Language
 
 
 class OrganisationDetailsUpdatable(BaseModel):
@@ -27,14 +29,44 @@ class OrganisationDetailsDB(OrganisationDetailsIn):
     show_page: bool
     code: str
     org_id: str
-    type: str
+    roo_type: str | None = None
 
 
-class OrganisationDetailsExport(OrganisationDetailsContent):
+class OrganisationRegisterData(BaseModel):
+    """An organisation's public register data (ROO/TOOI): its type, its place in
+    the hierarchy and its names, as the site's filters and dashboards use them.
+    """
+
+    type: str | None = None
+    parent_id: str | None = None
+    child_id: str | None = None
+    roo_type: str | None = None
+    part_of: str | None = None
+    relation_with_ministry: str | None = None
+    official_name: str | None = None
+    alternative_name: str | None = None
+    abbreviation: str | None = None
+    label: str | None = None
+    official_name_with_type: str | None = None
+    official_name_without_type: str | None = None
+    official_name_for_sorting: str | None = None
+    preferred_name_without_type: str | None = None
+    preferred_name_including_type: str | None = None
+    preferred_name_for_sorting: str | None = None
+    tooi_alternative_name: str | None = None
+    tooi_uri: str | None = None
+    tooi_uri_regional_collaboration_body: str | None = None
+    organisation_code: str | None = None
+    kvk_number: str | None = None
+    last_updated_dt_tooi: datetime | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class OrganisationDetailsExport(OrganisationDetailsContent, OrganisationRegisterData):
     language: Language
     code: str
     org_id: str
-    type: str
     show_page: bool
 
 

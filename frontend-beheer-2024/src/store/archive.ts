@@ -1,5 +1,3 @@
-import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
 import type { AlgorithmWithUser } from '@/types/algorithm'
 import {
   getArchive,
@@ -35,7 +33,7 @@ export const useArchiveStore = defineStore('archive', () => {
     } catch (error) {
       console.error('Failed to fetch algorithm versions:', error)
       snackbarStore.add({
-        ...notifications.fetchAlgorithmVersionsError!,
+        ...notifications.fetchAlgorithmVersionsError,
       })
     } finally {
       loading.value = false
@@ -54,11 +52,11 @@ export const useArchiveStore = defineStore('archive', () => {
     try {
       await archiveAlgorithmVersion(orgId.value, lars, versionId)
       snackbarStore.add({
-        ...notifications.archiveVersionSuccess!,
+        ...notifications.archiveVersionSuccess,
       })
-    } catch (error) {
+    } catch {
       snackbarStore.add({
-        ...notifications.archiveVersionError!,
+        ...notifications.archiveVersionError,
       })
     }
   }
@@ -71,16 +69,16 @@ export const useArchiveStore = defineStore('archive', () => {
     try {
       await unarchiveAlgorithmVersion(orgId.value, lars, versionId)
       snackbarStore.add({
-        ...notifications.unarchiveVersionSuccess!,
+        ...notifications.unarchiveVersionSuccess,
       })
       const version = allVersions.value?.find((v) => v.id === versionId)
       if (version) {
         version.state = 'STATE_1'
         allVersions.value = allVersions.value!.filter((v) => v.id !== versionId)
       }
-    } catch (error) {
+    } catch {
       snackbarStore.add({
-        ...notifications.unarchiveVersionError!,
+        ...notifications.unarchiveVersionError,
       })
     }
   }

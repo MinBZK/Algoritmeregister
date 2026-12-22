@@ -1,0 +1,384 @@
+{
+  "supplier_name": "Centric",
+  "templates": [
+    {
+      "id": "centric-burgerzaken-ediensten",
+      "name": "eDiensten Burgerzaken",
+      "description_short": "Inwoners van Nederlandse gemeenten kunnen digitaal verschillende burgerzaken-processen regelen. Om eenvoudige aangiften automatisch te verwerken voert het systeem controles uit op de persoonslijst, het adres en aangehaakte gegevens.",
+      "organization": null,
+      "type": "Op regels gebaseerd",
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<div><p>Doel: Het belang van een correct geregistreerd adres gaat verder dan het op orde houden van de BRP. Vindt er een ramp plaats, dan wil je iedereen in de omgeving tijdig kunnen waarschuwen. Ook worden voorzieningen, uitkeringen of subsidies verstrekt op basis van het in de BRP geregistreerde adres.</p><p><br></p><p>Impact: Het algoritme controleert gegevens van de burger. Indien er geen bijzonderheden worden geconstateerd, wordt de aanvraag of aangifte verwerkt zonder tussenkomst van een medewerker. Indien er wel een bijzonderheid wordt geconstateerd, valt de aanvraag/aangifte in een wachtkamer. Het algoritme kan alleen automatisch goedkeuren; afkeuren kan alleen de ambtenaar.</p></div>",
+      "proportionality": "<p>Doordat veel eenvoudige aanvragen/aangiften automatisch verwerkt worden, houdt de ambtenaar meer tijd over voor bijzondere en/of ingewikkelde gevallen. Hierdoor worden deze beter en nauwkeuriger beoordeeld, wordt de aanvrager beter geholpen en worden er minder fouten gemaakt. Dit zorgt voor een betere kwaliteit van de BRP.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>De Wet basisregistratie personen (Wet BRP) regelt de registratie van persoonsgegevens door gemeenten. Het Burgerlijk Wetboek bevat de wettelijke basis voor aangiften van burgerlijke stand.</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Wet basisregistratie personen",
+          "link": "https://wetten.overheid.nl/BWBR0033715/2023-01-01"
+        }
+      ],
+      "impacttoetsen": "<p>IAMA: Niet uitgevoerd. De inzet van dit algoritme leidt niet tot hoog-risico beslissingen die een IAMA vereisen.</p>",
+      "impacttoetsen_grouping": [
+        {
+          "title": "Data Protection Impact Assessment (DPIA)",
+          "link": null
+        }
+      ],
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>burgerzaken, eDiensten, BRP, verhuizing, emigratie, aangifte</p>",
+      "source_data": "<p>De lokale Basisregistratie Personen (BRP) van de gemeente. Processen: eDienst Doorgeven verhuizing, eDienst Doorgeven emigratie, eDienst Aanvragen uittreksel BRP, eDienst Aanvragen afschrift BS, eDienst Aanvragen VOG, eDienst Wijzigen aanschrijfnaam, eDienst Wijzigen geheimhouding persoonsgegevens, eDienst Aanvragen kiezerspas/vervangende stempas, eDienst Aanvragen volmacht stempas, eDienst Doorgeven vermissing reisdocument.</p>",
+      "source_data_link": "BRP: https://www.rvig.nl/basisregistratie-personen \nLV BAG: https://www.kadaster.nl/zakelijk/registraties/basisregistraties/bag \nCRB: https://www.rdw.nl/",
+      "methods_and_models": "<div><p>Het algoritme werkt via beslisbomen (niet zelflerend). De digitale aangiften en aanvragen komen automatisch aan in Centric Burgerzaken. De gemeente bepaalt per eDienst of de online aangiften/aanvragen volledig automatisch worden verwerkt, of dat de gemeente ze eerst beoordeelt.</p><p><br></p><p>Input: persoonslijst, adresgegevens en aangehaakte gegevens van de aanvrager.</p><p>Werking: controle via vooraf gedefinieerde beslisregels.</p><p>Output: automatische verwerking of plaatsing in wachtkamer voor beoordeling door een medewerker.</p><p><br></p><p>Prestatienorm: automatisch verwerken van wijziging geheimhouding en wijzigen aanschrijfnaam kan 100% zijn. Bij verhuisaangifte gemiddeld 80%.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<div><p>Het algoritme gaat uit van een positief scenario: eenvoudige aangiften en aanvragen worden automatisch verwerkt. Wanneer een bijzonderheid optreedt, wordt de aanvraag/aangifte altijd door een ambtenaar beoordeeld. De ambtenaar kan de aanvraag verwerken of afwijzen. Het algoritme kan nooit zelfstandig een aanvraag afwijzen.</p><p><br></p><p>AI Act Art. 14 (menselijk toezicht): Het systeem werkt 'human-in-the-loop': bij iedere bijzonderheid is menselijke beoordeling verplicht vóór verdere verwerking. De ambtenaar heeft te allen tijde de mogelijkheid om de uitkomst te overschrijven of de aanvraag af te wijzen.</p></div>",
+      "risks": ""
+    },
+    {
+      "id": "centric-module-inzicht",
+      "name": "Module Inzicht Burgerzaken",
+      "description_short": "De module Inzicht controleert voor de gemeente de online verhuisaangiften. Met slimme controles bepaalt de module welke aangiften geen bijzonderheden kennen en welke aanleiding geven voor meer onderzoek. Zijn er geen bijzonderheden? Dan wordt de aangifte automatisch verwerkt.",
+      "organization": null,
+      "type": "Op regels gebaseerd",
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<div><p>Doel: Een correct geregistreerd adres is essentieel voor de BRP, voor het tijdig waarschuwen van inwoners bij rampen en voor het correct verstrekken van uitkeringen en subsidies.</p><p><br></p><p>Impact: Het algoritme controleert gegevens van de burger bij een verhuisaangifte. Indien er geen bijzonderheden worden geconstateerd, wordt de aangifte verwerkt zonder tussenkomst van een medewerker. Indien er wel een bijzonderheid wordt geconstateerd, valt de aangifte in een wachtkamer voor beoordeling door een medewerker.</p></div>",
+      "proportionality": "<p>Doordat veel eenvoudige aangiften automatisch verwerkt worden, houdt de ambtenaar meer tijd over voor bijzondere gevallen, waardoor deze beter beoordeeld worden. De Module Inzicht toetst ook aan de controles van de Landelijke Aanpak Adreskwaliteit (LAA), waardoor de kwaliteit van de BRP structureel verbetert.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>De Wet basisregistratie personen (Wet BRP) regelt de registratie van persoonsgegevens, waaronder verhuisaangiften.</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Wet basisregistratie personen",
+          "link": "https://wetten.overheid.nl/BWBR0033715/2023-01-01"
+        }
+      ],
+      "impacttoetsen": "<p>IAMA: Niet uitgevoerd. De inzet van dit algoritme leidt niet tot hoog-risico beslissingen die een IAMA vereisen.</p>",
+      "impacttoetsen_grouping": [
+        {
+          "title": "Data Protection Impact Assessment (DPIA)",
+          "link": null
+        }
+      ],
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>burgerzaken, verhuizing, Module Inzicht, LAA, adreskwaliteit</p>",
+      "source_data": "<p>BRP (Basisregistratie Personen) en LAA (Landelijke Aanpak Adreskwaliteit). De module controleert onder andere op veelverhuizers, het gebruiksdoel van een woning, overbewoning en het aantal verhuisbewegingen op een adres.</p>",
+      "source_data_link": "",
+      "methods_and_models": "<div><p>Het algoritme werkt via beslisbomen (niet zelflerend).</p><p><br></p><p>Input: verhuisaangifte met bijbehorende persoonsgegevens en adresgegevens uit de BRP en LAA.</p><p>Werking: controle via de LAA-controles aangevuld met praktijkcontroles (veelverhuizers, gebruiksdoel woning, overbewoning).</p><p>Output: automatische verwerking of plaatsing in wachtkamer.</p><p><br></p><p>De verwachte prestatie is afhankelijk van de door de gemeente ingestelde drempelwaarde en score van de controles.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<div><p>Het algoritme gaat uit van een positief scenario: eenvoudige aangiften worden automatisch verwerkt. Wanneer een bijzonderheid optreedt, wordt de aangifte altijd door een ambtenaar beoordeeld. De ambtenaar kan de aangifte verwerken of afwijzen. De drempelwaarde en score van de controles zijn per gemeente instelbaar.</p><p><br></p><p>AI Act Art. 14 (menselijk toezicht): Het systeem werkt 'human-in-the-loop': bij iedere vlag is menselijke beoordeling verplicht. De ambtenaar kan altijd overschrijven; instelbare drempelwaarden geven de gemeente directe controle over de gevoeligheid van de controles.</p></div>",
+      "risks": ""
+    },
+    {
+      "id": "centric-ediensten-voor-aanvragen",
+      "name": "eDiensten Sociaal Domein - Aanvragen",
+      "description_short": "Het algoritme bepaalt op basis van ingelezen gegevens en door de aanvrager gegeven antwoorden, of de aanvrager in aanmerking komt voor een van de aan te vragen uitkeringen.",
+      "organization": null,
+      "type": "Op regels gebaseerd",
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<div><p>Doel: Efficiënt en uniform innemen van en besluiten op aanvragen voor bijstand, bijzondere bijstand, Bbz, IIT en minimaregelingen.</p><p><br></p><p>Impact: Het algoritme wordt ingezet in een applicatie voor inwoners van ca. 50 gemeenten en controleert gedurende de aanvraag of de aanvrager voldoet aan verschillende (wettelijke) criteria. De uitkomst wordt gedeeld met de aanvrager. Er zijn meerdere organisaties die dit algoritme gebruiken; er is geen specifieke URL opgenomen.</p></div>",
+      "proportionality": "<p>Een voordeel van het inzetten van het algoritme is dat er veel handwerk door consulenten bespaard kan worden. Door een algoritme in te zetten aan de voorkant van het proces wordt gewaarborgd dat aanvragen op de juiste manier in de systemen terechtkomen en worden onterechte aanvragen voorkomen. Risico's zijn niet noemenswaardig, waarmee de proportionaliteit in orde is.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>Participatiewet (inclusief de Wet SUWI), Gemeentewet en Wet Eenmalige Uitvraag (WEU).</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Participatiewet",
+          "link": "https://wetten.overheid.nl/BWBR0015703/"
+        },
+        {
+          "title": "Gemeentewet",
+          "link": "https://wetten.overheid.nl/BWBR0005416/"
+        }
+      ],
+      "impacttoetsen": "<p>IAMA: Niet uitgevoerd.</p>",
+      "impacttoetsen_grouping": [
+        {
+          "title": "Data Protection Impact Assessment (DPIA)",
+          "link": null
+        }
+      ],
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>sociaal domein, bijstand, aanvragen, uitkering, Participatiewet, minimaregeling</p>",
+      "source_data": "<p>Digitaal Klantdossier (DKD), Basisregistratie Personen (BRP) en Suites voor het Sociaal Domein. Gegevens worden opgehaald via het BSN, ook via DigiD door de burger zelf.</p>",
+      "source_data_link": "",
+      "methods_and_models": "<div><p>Het algoritme werkt via beslisbomen (niet zelflerend).</p><p><br></p><p>Input: gegevens van de aanvrager opgehaald uit het DKD of de BRP via BSN/DigiD, aangevuld met antwoorden van de aanvrager.</p><p>Werking: controle of de aanvrager voldoet aan (wettelijke) criteria voor bijstand, bijzondere bijstand, Bbz, IIT of minimaregelingen via vooraf gedefinieerde beslisregels.</p><p>Output: indicatie of de aanvrager in aanmerking komt, met eventueel een directe beschikking binnen 10 minuten.</p><p><br></p><p>Zowel intern als bij afnemende gemeenten worden regressietests gedaan.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<div><p>De medewerker heeft de mogelijkheid om de uitkomst van het algoritme te overrulen. Dankzij de snelle afhandeling kan de aanvrager binnen 10 minuten de beschikking ontvangen.</p><p><br></p><p>AI Act Art. 14 (menselijk toezicht): Het systeem werkt 'human-in-command': de consulent heeft te allen tijde de bevoegdheid om de indicatie van het algoritme te overschrijven. Het definitieve besluit ligt altijd bij de medewerker, nooit bij het systeem.</p></div>",
+      "risks": "Er zijn geen voorziene risico's bij het gebruik van de in de beslisboom vastgelegde algoritmes. Het enige benoembare risico is dat een aanvrager ten onrechte een aanvraag niet indient vanwege een door het systeem gewekte verwachting over de uitkomst. Dit wordt gemitigeerd door de applicatie zo gebruiksvriendelijk mogelijk te maken en de uitleg op de schermen zo helder als mogelijk weer te geven."
+    },
+    {
+      "id": "centric-pko-kennissystemen",
+      "name": "PKO Kennissystemen Sociaal Domein",
+      "description_short": "Het algoritme wordt gebruikt door ca. 80 gemeenten en ondersteunt de consulenten van gemeenten bij het beslissen op uitkeringsaanvragen, het correct registreren van de uitkomsten en het produceren van documenten.",
+      "organization": null,
+      "type": "Op regels gebaseerd",
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<div><p>Doel: Efficiënt en uniform behandelen van en besluiten op aanvragen, mutaties en heronderzoeken voor bijstand, bijzondere bijstand, IIT, verhaal op onderhoudsplichtigen en terugvordering van te veel ontvangen bijstand.</p><p><br></p><p>Impact: Het algoritme wordt ingezet voor de consulenten van ca. 80 gemeenten en controleert of wordt voldaan aan (wettelijke) criteria. De consulent krijgt gedurende de hele behandeling de mogelijkheid om af te wijken van de voorgestelde keuzes. Er zijn meerdere organisaties die dit algoritme gebruiken.</p></div>",
+      "proportionality": "<p>Een voordeel is dat er veel handwerk bespaard kan worden. Door een kennissysteem in te zetten wordt kennis geborgd, worden ingewikkelde processen eenvoudiger en wordt uniformiteit in de uitvoering en documentoutput gewaarborgd. Risico's zijn mede vanwege de mogelijkheid om in te grijpen niet noemenswaardig.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>Participatiewet (inclusief de Wet SUWI).</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Wet SUWI",
+          "link": "https://wetten.overheid.nl/BWBR0013060/"
+        },
+        {
+          "title": "Participatiewet",
+          "link": "https://wetten.overheid.nl/BWBR0015703/"
+        }
+      ],
+      "impacttoetsen": "<p>IAMA: Niet uitgevoerd.</p>",
+      "impacttoetsen_grouping": [
+        {
+          "title": "Data Protection Impact Assessment (DPIA)",
+          "link": null
+        }
+      ],
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>sociaal domein, bijstand, PKO, kennissysteem, Participatiewet, uitkering</p>",
+      "source_data": "<p>Suites voor het Sociaal Domein (gegevens afkomstig uit basisregistraties). Koppelingen met basisregistraties: Ja, via de Suites voor het Sociaal Domein.</p>",
+      "source_data_link": "",
+      "methods_and_models": "<div><p>Het algoritme werkt via beslisbomen (niet zelflerend).</p><p><br></p><p>Input: opgeslagen informatie uit de Suites voor het Sociaal Domein en antwoorden van de consulent.</p><p>Werking: de kennisboom vertaalt complexe beslissingsprocessen rond de Participatiewet naar eenvoudige dialogen via vraag en antwoord.</p><p>Output: volledig correcte rapportages, beschikkingen en gevulde Suites voor het Sociaal Domein.</p><p><br></p><p>Processen: aanvragen bijstand en bijzondere bijstand, mutaties, beëindigingsonderzoeken, heronderzoeken, terugvordering en verhaal op onderhoudsplichtigen.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<div><p>De consulent heeft gedurende de hele behandeling de mogelijkheid om de uitkomst van het algoritme te overrulen. Het kennissysteem ondersteunt, maar de consulent neemt de definitieve beslissing.</p><p><br></p><p>AI Act Art. 14 (menselijk toezicht): Het systeem werkt 'human-in-command': de consulent heeft op elk moment in het behandelproces de mogelijkheid om af te wijken van de voorgestelde keuzes. Geen enkel besluit wordt automatisch genomen zonder menselijke bevestiging.</p></div>",
+      "risks": "Er zijn geen voorziene risico's bij het gebruik van de in de beslisboom vastgelegde algoritmes."
+    },
+    {
+      "id": "centric-legesberekening",
+      "name": "Legesberekening",
+      "description_short": "Om leges te kunnen heffen moeten klanten grondslagsoorten en legessoorten specificeren op basis waarvan het legesbedrag bepaald wordt.",
+      "organization": null,
+      "type": "Op regels gebaseerd",
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<div><p>Doel: Leges zijn vergoedingen voor gemeentelijke dienstverlening. De tarieven worden vastgesteld door de gemeenteraad en staan in de Legesverordening. De grondslagsoort bepaalt waar de grondslag gevonden moet worden; de legessoort bepaalt de berekening om tot het legesbedrag te komen.</p><p><br></p><p>Impact: Initiatiefnemers (burgers en organisaties) betalen voor de diensten van de gemeente zoals uitgewerkt in de legesverordening.</p></div>",
+      "proportionality": "<p>De grondslagen en de berekening moeten in overeenstemming zijn met de geldende legesverordening. Zonder geautomatiseerde berekening is het voor gemeenten niet mogelijk om efficiënt en uniform leges op te leggen. Initiatiefnemers kunnen altijd bezwaar maken.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>Elke gemeente stelt jaarlijks de legesverordening vast. In deze verordening staat precies hoe de leges berekend moeten worden en waarover deze geheven worden.</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Gemeentelijke legesverordening",
+          "link": "https://lokaleregelgeving.overheid.nl/zoeken"
+        }
+      ],
+      "impacttoetsen": "<p>IAMA: Niet uitgevoerd. De legesberekening betreft geen hoog-risico beslissingen over personen.</p>",
+      "impacttoetsen_grouping": [
+        {
+          "title": "Data Protection Impact Assessment (DPIA)",
+          "link": null
+        }
+      ],
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>leges, legesberekening, vergunning, leefomgeving, omgevingswet</p>",
+      "source_data": "<p>Dataset beheerd met Centric Leefomgeving van iedere afzonderlijke gemeente. Koppelingen met basisregistraties: Nee.</p>",
+      "source_data_link": "",
+      "methods_and_models": "<div><p>Het algoritme werkt via rekenregels (niet zelflerend).</p><p><br></p><p>Berekeningsmethoden:</p><p>1. Vast tarief: vaste waarde zonder berekening.</p><p>2. Percentage: een percentage van de grondslag (positief of negatief).</p><p>3. Schalen: één berekening afhankelijk van de schaal waarbinnen de grondslag valt.</p><p>4. Schijven: voor elke schijf een berekening voor dat deel van de grondslag dat binnen de schijf valt.</p><p><br></p><p>Input: grondslagsoort en legessoort zoals door de gemeente ingesteld.</p><p>Output: het te heffen legesbedrag conform de gemeentelijke legesverordening.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<div><p>Verantwoordelijke en gemachtigde medewerkers accorderen handmatig alle berekende leges voordat deze gefactureerd kunnen worden. Dit is een verplichte menselijke interactie die niet overgeslagen kan worden en wordt duurzaam vastgelegd in de applicatie.</p><p><br></p><p>AI Act Art. 14 (menselijk toezicht): Het systeem vereist verplichte menselijke accordering (‘human-in-the-loop’) vóór iedere facturering. Geen enkel legesbedrag kan zonder expliciete goedkeuring van een gemachtigde medewerker worden gefactureerd.</p></div>",
+      "risks": "Omdat gewerkt wordt met persoonsgegevens voor het kunnen opleggen van de leges is de AVG van toepassing. Onbevoegden kunnen niet bij gegevens komen door de gerealiseerde informatiebeveiliging. Beveiligingsrisico’s zijn beheerst door de algehele ingerichte beveiliging op systemen en verbindingen. Deze voldoen aan de eisen. Het is mogelijk dat gewerkt wordt met de verkeerde grondslag of dat de inrichting van het systeem niet actueel of correct is. Hierdoor kunnen verkeerde leges opgelegd worden. Verantwoordelijke en gemachtigde medewerkers accorderen handmatig alle berekende leges voordat deze gefactureerd kunnen worden. Dit is een menselijke interactie die niet overgeslagen kan worden. Deze handeling wordt ook duurzaam vastgelegd in de applicatie. Initiatiefnemers (burgers en organisaties) hebben het recht bezwaar te maken tegen de opgelegde leges of in beroep te gaan tegen een afgewezen bezwaar."
+    },
+    {
+      "id": "centric-belastingen-lokale-heffingen",
+      "name": "Berekening belastingbedrag lokale heffingen",
+      "description_short": "Het rechtmatig en efficiënt opleggen van gemeentelijke belastingen. Berekening algoritmes die bestaan uit vaste rekenregels om op basis van een belastinggrondslag, de maatstaf en een tarief een belastingbedrag te berekenen.",
+      "organization": null,
+      "type": "Op regels gebaseerd",
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<div><p>Doel: Het rechtmatig en efficiënt opleggen van gemeentelijke belastingen.</p><p><br></p><p>Grondslag: De specifieke verordening (bijv. Verordening onroerendezaakbelastingen 2024).</p><p><br></p><p>Menselijke tussenkomst: Vaak \"achteraf\" of bij bezwaar. Een ambtenaar controleert de tarieven voordat de \"run\" (het massaal versturen van aanslagen) plaatsvindt.</p><p><br></p><p>Impact: De impact hangt samen met de belastingplicht van burgers en bedrijven. De uitkomst van de algoritmes is het belastbare bedrag. Dit wordt formeel door de heffingsambtenaar vastgesteld.</p></div>",
+      "proportionality": "<p>Zonder deze eenvoudige algoritmes is het niet mogelijk efficiënt én uniform belastingbedragen te berekenen. De algoritmes zijn transparant: de uitkomst is altijd na te rekenen op basis van de WOZ-waarde of andere objectieve kenmerken vermenigvuldigd met het door de gemeenteraad vastgestelde tarief.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>Gemeentewet, Waterschapswet, Algemene wet inzake rijksbelastingen (AWR) en Wet WOZ.</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Gemeentewet",
+          "link": "https://wetten.overheid.nl/BWBR0005416"
+        },
+        {
+          "title": "Waterschapswet",
+          "link": "https://wetten.overheid.nl/BWBR0005108"
+        },
+        {
+          "title": "Algemene wet inzake rijksbelastingen (AWR)",
+          "link": "https://wetten.overheid.nl/BWBR0002320/"
+        },
+        {
+          "title": "Wet WOZ",
+          "link": "https://wetten.overheid.nl/BWBR0007119"
+        }
+      ],
+      "impacttoetsen": "<p>IAMA: Niet uitgevoerd. DPIA: Niet uitgevoerd. Er is geen sprake van hoog-risico verwerking van persoonsgegevens.</p>",
+      "impacttoetsen_grouping": null,
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>belasting, lokale heffingen, OZB, belastingbedrag, gemeentebelasting</p>",
+      "source_data": "<p>BRP (Basisregistratie Personen), BR WOZ, BRK (Basisregistratie Kadaster), BAG (Basisregistratie Adressen en Gebouwen), NHR (Nationaal Handelsregister) en Centric Belastingen.</p>",
+      "source_data_link": "",
+      "methods_and_models": "<div><p>Het algoritme werkt via rekenregels (niet zelflerend).</p><p><br></p><p>De meestvoorkomende methode is een rekenregel: maatstaf × tarief. In enkele gevallen is sprake van een staffeling, waarbij de rekenregel mede afhankelijk is van de maatstaf.</p><p><br></p><p>Voorbeeld OZB: WOZ-waarde × gemeentelijk tarief.</p><p>Voorbeeld hondenbelasting (staffel): lager tarief voor eerste hond, hoger tarief voor extra honden.</p><p><br></p><p>Input: objectieve kenmerken van belastingobject en/of belastingplichtige plus het door de gemeenteraad vastgestelde tarief.</p><p>Output: belastingbedrag per belastingobject en/of belastingplichtige.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<div><p>De uitkomst van de algoritmes wordt telkens vastgesteld door de heffingsambtenaar. Om dit zorgvuldig te doen vinden diverse controleslagen plaats, onder andere door het doen van steekproeven, voordat een belastingaanslag definitief gemaakt wordt.</p><p><br></p><p>AI Act Art. 14 (menselijk toezicht): Het systeem werkt 'human-on-the-loop': de heffingsambtenaar valideert de uitkomsten via steekproeven en gestandaardiseerde controleslagen vóór vaststelling. De ambtenaar behoudt de formele bevoegdheid tot vaststelling.</p></div>",
+      "risks": "Geen"
+    },
+    {
+      "id": "centric-belastingen-woz",
+      "name": "WOZ taxatiemodellen",
+      "description_short": "Taxatiemodellen voor de berekeningen van de WOZ-waarde binnen Key2Waarderen.",
+      "organization": null,
+      "type": "Op regels gebaseerd",
+      "publication_category": "Impactvolle algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<div><p>Doel: Het doel van de toegepaste algoritmes is het berekenen van de marktwaarde van onroerende zaken in het kader van de Wet WOZ.</p><p><br></p><p>Impact: De hoogte van de WOZ-waarde heeft voor belanghebbenden (burgers en bedrijven) verschillende implicaties. De belangrijkste impact is gelegen in de directe belastingen, zoals de OZB. Daarnaast heeft de WOZ-waarde direct of indirect invloed op andere belastingen, zoals de erf- en schenkbelasting, de inkomstenbelasting en de vennootschapsbelasting.</p></div>",
+      "proportionality": "<p>Voor het efficiënt, juist en uniform kunnen berekenen van de WOZ-waarde is het inzetten van taxatiemodellen cruciaal. Zonder deze modellen is het niet mogelijk om dit op grote schaal te doen.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>Wet WOZ (Wet waardering onroerende zaken).</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Wet WOZ",
+          "link": "https://wetten.overheid.nl/BWBR0007119/"
+        }
+      ],
+      "impacttoetsen": "",
+      "impacttoetsen_grouping": null,
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>WOZ, taxatie, vastgoed, onroerende zaken, Key2Waarderen, marktwaarde</p>",
+      "source_data": "<p>WOZ-objectgegevens (gebruiksoppervlakte, bouwjaar, ligging, kwaliteit, onderhoud) en verkoopprijzen van vergelijkbare peilpunten.</p>",
+      "source_data_link": "",
+      "methods_and_models": "<div><p>Key2Waarderen maakt gebruik van modelmatige vergelijking (niet zelflerend).</p><p><br></p><p>Input: kenmerken van het te taxeren object (gebruiksoppervlakte, bouwjaar, ligging, kwaliteit, onderhoud) ingesteld door taxateurs.</p><p>Werking: de waarde van het hoofdgebouw wordt bepaald door vergelijking met het hoofdgebouw van peilpunten; de waarde van grond en overige onderdelen via modelkengetallen.</p><p>Output: de berekende marktwaarde als basis voor de WOZ-beschikking.</p><p><br></p><p>Taxateurs controleren de uitkomsten via steekproeven en overall controles conform uniforme procedures.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<div><p>De WOZ-waarde wordt formeel vastgesteld door de heffingsambtenaar (artikel 22 Wet WOZ). Het bepalen van de WOZ-waarde gebeurt de facto door de WOZ-taxateur. De uitkomsten van het model worden gecontroleerd door taxateurs via steekproeven en overall controles met uniforme, vastgestelde procedures. Taxateurs stellen ook de parameters van het model in.</p><p><br></p><p>AI Act Art. 14 (menselijk toezicht): Het systeem werkt 'human-on-the-loop': WOZ-taxateurs monitoren de modeluitkomsten en valideren via steekproeven en overall controles. De heffingsambtenaar stelt de WOZ-waarde formeel vast; het model geeft slechts een berekende basis.</p></div>",
+      "risks": ""
+    },
+    {
+      "id": "centric-assistent-omschrijving-en-toelichting-zaak",
+      "name": "Assistent omschrijving en toelichting zaak",
+      "description_short": "Assistent om omschrijving en toelichting zaak uniform op te bouwen uit DSO verzoek.",
+      "organization": null,
+      "type": "",
+      "publication_category": "Overige algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<p>Het doel is een eenduidige omschrijving en toelichting te maken zodat de kwaliteit van de data hoog is en medewerkers binnen de gemeente ontlast worden om deze omschrijving en toelichting zelf te maken en zich kunnen richten op complexere taken waarvoor menselijke tussenkomst nodig is. Ingediende omschrijvingen in het verzoek blijven bestaan, maar zijn vaak zeer beknopt of cryptisch ingevuld door een aanvrager. De impact is verbeterde dienstverlening en efficiëntere inzet van gemeentelijke middelen.</p>",
+      "proportionality": "<p>Bij de inzet van deze assistent worden de volgende afwegingen gemaakt: Kwaliteit van de omschrijving en toelichting vergelijking met menselijke medewerkers. Correctheid en nauwkeurigheid van de gegeven informatie. Privacy, veiligheid en transparantie. Advies is PRE Data Protection Impact Assessment (Pre-DPIA) om de veiligheid te waarborgen. Medewerker kan zelf gegevens aanpassen, prompt wordt op de organisatie werkwijze afgestemd.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>NDS: strategische doelen voor de NDS: We zetten deze technologie in om maatschappelijke problemen op te lossen en dienstverlening aan burgers te verbeteren. Dat doen we door hierin regie te nemen via één leidende aanpak, succesvolle toepassingen bruikbaar te maken voor de hele overheid en door belemmeringen voor innovatie weg te nemen.</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Omgevingswet",
+          "link": "https://lokaleregelgeving.overheid.nl/zoeken"
+        }
+      ],
+      "impacttoetsen": "<p>De toelichting uit het XML wordt met een LLM opgebouwd in een afgeschermde omgeving in de EU. Hierbij wordt gezocht naar gegevens die op basis van de prompt de activiteiten en locatie verwerken tot een begrijpelijke omschrijving die voldoet aan de maximale lengte in Centric Leefomgeving voor deze velden in de database. Persoonsgegevens worden niet gebruikt. </p>",
+      "impacttoetsen_grouping": [
+        {
+          "title": "Pre-scan DPIA",
+          "link": null
+        }
+      ],
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>zaakomschrijving zaaktoelichting</p>",
+      "source_data": "<p>Onze Assistent maakt gebruik van het DSO XML verzoek wat afkomstig is van het DSO of een andere bron zoals een e-formulier.</p>",
+      "source_data_link": "",
+      "methods_and_models": "<p>Onze Assistent maakt gebruik DSO verzoek om op basis van gegevens in het verzoek een complete omschrijving en toelichting aan te maken in de zaak zodat deze uniform zijn en gebruikt kunnen worden in bijvoorbeeld een publicatie of zoekopdracht.</p>",
+      "publiccode": null,
+      "human_intervention": "<p>De gebruiker kan zelf de omschrijving en toelichting controleren en wijzigen. </p>",
+      "risks": "<p>Risico: persoonsgegevens in DSO verzoek Beheersmaatregel: AI dienst draait binnen de EU van een Nederlands bedrijf zodat dit valt onder de Europese wetgeving. Gebruikers zijn geautoriseerd op zaken en er worden geen persoonsgegevens opgenomen in de omschrijving en toelichting.   </p>"
+    },
+    {
+      "id": "centric-assistent-document-classificatie-DSO-verzoeken",
+      "name": "Assistent document classificatie documenten DSO verzoeken",
+      "description_short": "Assistent om documenten bij een verzoek/zaak te classificeren.",
+      "organization": null,
+      "type": "",
+      "publication_category": "Overige algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "",
+      "end_date": null,
+      "goal": "<p>Het doel is om documenten te classificeren zodat medewerkers binnen de gemeente ontlast worden om deze taken handmatig uit te voeren en zich kunnen richten op complexere taken waarvoor menselijke tussenkomst nodig is. De impact is verbeterde dienstverlening en efficiëntere inzet van gemeentelijke middelen.</p>",
+      "proportionality": "<p>Bij de inzet van deze assistent worden de volgende afwegingen gemaakt: Kwaliteit van classificaties vergelijking met menselijke medewerkers. Correctheid en nauwkeurigheid van de gegeven informatie. Privacy, veiligheid en transparantie. Advies is PRE Data Protection Impact Assessment (Pre-DPIA) om de veiligheid te waarborgen. Medewerker kan zelf gegevens aanpassen.</p>",
+      "provider": "Centric Netherlands B.V.",
+      "lawful_basis": "<p>NDS: strategische doelen voor de NDS: We zetten deze technologie in om maatschappelijke problemen op te lossen en dienstverlening aan burgers te verbeteren. Dat doen we door hierin regie te nemen via één leidende aanpak, succesvolle toepassingen bruikbaar te maken voor de hele overheid en door belemmeringen voor innovatie weg te nemen.</p>",
+      "lawful_basis_grouping": [
+        {
+          "title": "Omgevingswet",
+          "link": "https://lokaleregelgeving.overheid.nl/zoeken"
+        }
+      ],
+      "impacttoetsen": "<p>IAMA: Niet uitgevoerd. Classificatie van documenten is geen hoog-risico beslissingen over personen.</p>",
+      "impacttoetsen_grouping": [
+        {
+          "title": "Pre-scan DPIA",
+          "link": null
+        }
+      ],
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "",
+      "source_data": "<p>Documenten die onderdeel zijn van het DSO verzoek opgeslagen in de dataset van Centric Leefomgeving (dataset per gemeente). Koppelingen met basisregistraties: Nee.</p>",
+      "source_data_link": "",
+      "methods_and_models": "<p>Onze Assistent maakt gebruik van de documenten die aan een verzoek zijn gekoppeld om op basis van de tekst in het document een goede titel aan het document te geven en tags (kenmerken) toe te voegen zodat de documenten makkelijker zijn te vinden voor de eindgebruiker.</p>",
+      "publiccode": null,
+      "human_intervention": "<p>De gebruiker kan zelf de titel of kenmerken controleren en wijzigen.</p>",
+      "risks": ""
+    }
+  ]
+}

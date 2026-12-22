@@ -1,10 +1,12 @@
 import datetime
-from sqlalchemy import Integer, DateTime, VARCHAR, Enum, ForeignKey, UniqueConstraint
+
+from sqlalchemy import VARCHAR, DateTime, Enum, ForeignKey, Integer, UniqueConstraint
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.ext.associationproxy import association_proxy
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
-from sqlalchemy.dialects.postgresql import TSVECTOR
-from app.database.database import Base
+
+from app.db.database import Base
 from app.schemas import Language
 
 
@@ -25,12 +27,12 @@ class OrganisationDetails(Base):
     )
     vector: Mapped[str | None] = mapped_column(TSVECTOR)
     __table_args__ = (
-        UniqueConstraint(
-            "language", "organisation_id", name="language_organisation_id_uc"
-        ),
+        UniqueConstraint("language", "organisation_id", name="language_organisation_id_uc"),
     )
 
-    organisation = relationship("Organisation", back_populates="organisation_details")
+    organisation = relationship(
+        "Organisation", back_populates="organisation_details", lazy="raise_on_sql"
+    )
 
     show_page = association_proxy("organisation", "show_page")
     code = association_proxy("organisation", "code")

@@ -1,0 +1,55 @@
+// Bronpassage uit de assistent: SourcePassage.vue en useSourcePassage.ts.
+@use 'colors.scss' as colors;
+
+// Niet scoped: een attribuutselector aan ::highlight() matcht niets.
+::highlight(assistent-bron) {
+  background-color: colors.$headerHoverColour;
+  color: inherit;
+}
+
+// De kantlijn is de markering die niet op kleur leunt (WCAG 1.4.1).
+.bronpassage {
+  position: relative;
+}
+
+.bronpassage::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -0.75rem;
+  width: 0.25rem;
+  background: colors.$primary-darker;
+}
+
+.source-passage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  background: colors.$tertiary;
+  border-left: 0.25rem solid colors.$primary-darker;
+}
+
+.source-passage__text {
+  margin: 0;
+  flex: 1 1 20rem;
+}
+
+// Sticky alleen op brede schermen: bij zoom of op een smal scherm bedekte hij de tekst (WCAG 1.4.10).
+@media only screen and (min-width: 65em) {
+  .source-passage {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+// !important tegen de globale :focus-ring: die hoort bij knoppen en links (WCAG
+// 2.4.7), niet om tekst die alleen voor een schermlezer focus krijgt.
+[data-bronpassage-focus]:focus {
+  box-shadow: none !important;
+  outline: none;
+}

@@ -4,13 +4,13 @@ import { useSnackbarStore } from '@/store/snackbar'
 
 export function noOrgSelectedResponse(): NoOrgResponse {
   const { add: addNotification } = useSnackbarStore()
-  addNotification(notifications.noOrgSelectedError!)
+  addNotification(notifications.noOrgSelectedError)
   return { status: 400, data: null }
 }
 
 export function unknownError() {
   const { add: addNotification } = useSnackbarStore()
-  addNotification(notifications.unknownError!)
+  addNotification(notifications.unknownError)
 }
 
 export const arrayToggleValue = (

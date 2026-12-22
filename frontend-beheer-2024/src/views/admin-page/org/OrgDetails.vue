@@ -1,11 +1,7 @@
 <template>
   <div class="d-flex justify-space-between align-center">
-    <h2 v-if="currentOrg" class="my-3">
-      Overzicht van {{ orgUpdate?.name }}
-    </h2>
-    <h2 v-else class="my-3">
-      Nieuwe organisatie
-    </h2>
+    <h2 v-if="currentOrg" class="my-3">Overzicht van {{ orgUpdate?.name }}</h2>
+    <h2 v-else class="my-3">Nieuwe organisatie</h2>
     <algreg-button
       width="200px"
       @confirm="$router.push({ name: 'beheer.organisation' })"
@@ -15,16 +11,8 @@
   </div>
   <v-row>
     <v-col cols="6">
-      <v-form
-        ref="form"
-        v-model="valid"
-        @submit.prevent="save"
-      >
-        <v-card
-          flat
-          border
-          class="pa-4"
-        >
+      <v-form ref="form" v-model="valid" @submit.prevent="save">
+        <v-card flat border class="pa-4">
           <v-select
             v-model="orgUpdate.name"
             :items="altOrgNames"
@@ -33,13 +21,6 @@
             :rules="[requiredRule]"
             class="mt-2"
           />
-          <!-- <v-text-field
-            v-model="orgUpdate.name"
-            variant="outlined"
-            label="Organisatienaam"
-            :rules="[requiredRule]"
-            class="mt-2"
-          /> -->
           <v-text-field
             v-model="orgUpdate.code"
             variant="outlined"
@@ -57,22 +38,18 @@
             :rules="[requiredRule]"
           />
           <v-select
-            v-model="orgUpdate.type"
+            v-model="orgUpdate.roo_type"
             :items="orgTypes"
             label="Organisatietype"
             class="mb-4"
             variant="outlined"
             hide-details
-            :rules="[requiredRule]"
+            clearable
           />
           Uniek ID: {{ currentOrg?.id || '-' }}
 
           <div class="d-inline-flex w-100 mt-4">
-            <AlgregButton
-              type="submit"
-              class="mr-2"
-              :disabled="!valid"
-            >
+            <AlgregButton type="submit" class="mr-2" :disabled="!valid">
               {{ !!currentOrg ? 'Opslaan' : 'Aanmaken' }}
             </AlgregButton>
             <AlgregButton
@@ -90,11 +67,7 @@
       </v-form>
     </v-col>
     <v-col cols="6">
-      <v-card
-        flat
-        border
-        class="pa-4"
-      >
+      <v-card flat border class="pa-4">
         <flow-checker :flow="currentOrg?.flow" :org-id="currentOrg?.org_id" />
       </v-card>
     </v-col>
@@ -102,12 +75,15 @@
 </template>
 
 <script setup lang="ts">
-import FlowChecker from '@/components/FlowChecker.vue'
+import FlowChecker from '@/components/features/algorithm/FlowChecker.vue'
 import AlgregButton from '@/components/AlgregButton.vue'
 import { useAuthStore } from '@/store/auth'
-import { OrgType, Organisation, OrganisationUpdate } from '@/types/organisation'
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
+import {
+  Organisation,
+  OrganisationUpdate,
+  orgTypeNLDLabels,
+} from '@/types/organisation'
+
 import { requiredRule, nameNewNotAllowedRule } from '@/utils/rules'
 import {
   createOrganisation,
@@ -125,7 +101,7 @@ const orgUpdate = ref<OrganisationUpdate>({
   code: '',
   org_id: '',
   flow: 'ictu_last',
-  type: OrgType.gemeente,
+  roo_type: null,
 })
 
 const valid = ref<boolean>(true)
@@ -154,15 +130,13 @@ const assignOrg = () => {
       code: existingOrg.code,
       org_id: existingOrg.org_id,
       flow: existingOrg.flow,
-      type: existingOrg.type,
+      roo_type: existingOrg.roo_type ?? 'Overig',
     }
   }
 }
 assignOrg()
 
-const orgTypes = Object.values(OrgType).filter(
-  (value) => typeof value !== 'number'
-)
+const orgTypes = Object.entries(orgTypeNLDLabels).map(([, label]) => label)
 
 const save = async () => {
   if (currentOrg.value) {
@@ -179,7 +153,10 @@ const add = async (org: OrganisationUpdate) => {
       currentOrg.value = response.data
       await authStore.fetchMe()
       addNotification(notifications.addOrgSuccess!)
-      router.push({ name: 'orgView', params: { orgCode: response.data.org_id } })
+      router.push({
+        name: 'orgView',
+        params: { orgCode: response.data.org_id },
+      })
     })
     .catch((error) => {
       if (error.data == 'NAME_TAKEN') {
@@ -192,7 +169,7 @@ const add = async (org: OrganisationUpdate) => {
           message: `Nieuwe organisatie aanmaken mislukt; De code ${org.code} is al in gebruik.`,
           theme: SnackbarTheme.error,
         })
-      } else if (error.data == 'ORG_ID_TAKEN'){
+      } else if (error.data == 'ORG_ID_TAKEN') {
         addNotification({
           message: `Nieuwe organisatie aanmaken mislukt; De org id ${org.org_id} is al in gebruik.`,
           theme: SnackbarTheme.error,

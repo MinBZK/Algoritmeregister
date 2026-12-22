@@ -1,8 +1,6 @@
 <template>
   <div>
-    <h1 class="text-h4 mb-3 mt-0">
-      Dashboard
-    </h1>
+    <h1 class="text-h4 mb-3 mt-0">Dashboard</h1>
     <h1 class="text-h5 mb-3 mt-0">
       {{ formatDate(date) }}
     </h1>
@@ -10,29 +8,41 @@
   <BrokenLinksTable />
   <div class="block-cards">
     <NationalOrganisationTable />
-    <CountPerType class="block-cards__card" :n-algorithms="algoCount!" />
-    <br>
-    <DataCompleteness class="block-cards__card" :n-algorithms="algoCount!" />
+    <CountPerType
+      class="block-cards__card"
+      :n-algorithms="algoCount"
+      :columns="columns"
+    />
+    <br />
+    <DataCompleteness class="block-cards__card" :n-algorithms="algoCount" />
   </div>
 </template>
 
 <script setup lang="ts">
-import BrokenLinksTable from '@/components/dashboard/BrokenLinksTable.vue'
-import CountPerType from '@/components/dashboard/CountPerType.vue'
-import DataCompleteness from '@/components/dashboard/DataCompleteness.vue'
-import NationalOrganisationTable from '@/components/dashboard/NationalOrganisationTable.vue'
+import BrokenLinksTable from '@/components/features/dashboard/BrokenLinksTable.vue'
+import CountPerType from '@/components/features/dashboard/CountPerType.vue'
+import DataCompleteness from '@/components/features/dashboard/DataCompleteness.vue'
+import NationalOrganisationTable from '@/components/features/dashboard/NationalOrganisationTable.vue'
 import { formatDate } from '@/utils/datetime'
-import { getTotalCount } from '@/services/algorithms'
-import { ref } from 'vue'
+import { getColumns, getTotalCount } from '@/services/algorithms'
 
 const date = new Date()
 
-const algoCount = ref<number>()
+const algoCount = ref<number>(0)
+const columns = ref<{ column_name: string; is_nullable: string }[]>([])
+
 const retrieveTotalCount = async () => {
   const result = await getTotalCount()
   algoCount.value = result.data
 }
+
+const retrieveColumns = async () => {
+  const result = await getColumns()
+  columns.value = result.data
+}
+
 retrieveTotalCount()
+retrieveColumns()
 </script>
 
 <style scoped lang="scss">

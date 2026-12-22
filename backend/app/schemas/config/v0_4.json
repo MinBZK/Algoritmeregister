@@ -2,6 +2,7 @@
   "description": "Configuratie v0.4 werd gebruikt voor het opstellen van invulvelden in de beheermodule van het Algoritmeregister en wordt gebruikt voor het valideren van downloadbestanden.",
   "properties": {
     "name": {
+      "score_weight": 8,
       "type": "string",
       "title": "Naam",
       "max_length": 100,
@@ -12,6 +13,7 @@
       "required": true
     },
     "organization": {
+      "score_weight": 8,
       "type": "string",
       "title": "Organisatie",
       "max_length": 250,
@@ -22,6 +24,7 @@
       "required": true
     },
     "description_short": {
+      "score_weight": 8,
       "type": "string",
       "title": "Korte omschrijving",
       "max_length": 250,
@@ -32,6 +35,7 @@
       "required": false
     },
     "type": {
+      "score_weight": 8,
       "type": "enum",
       "title": "(Zelf)lerend",
       "show_always": true,
@@ -42,6 +46,7 @@
       "permitted_values": ["Ja", "Nee"]
     },
     "category": {
+      "score_weight": 8,
       "type": "array",
       "title": "Beleidsterrein",
       "show_always": true,
@@ -72,6 +77,7 @@
       ]
     },
     "website": {
+      "score_weight": 2,
       "type": "string",
       "title": "Link naar publiekspagina",
       "max_length": 500,
@@ -82,6 +88,7 @@
       "required": false
     },
     "status": {
+      "score_weight": 8,
       "type": "enum",
       "title": "Status",
       "show_always": true,
@@ -92,6 +99,7 @@
       "permitted_values": ["In ontwikkeling", "In gebruik", "Buiten gebruik"]
     },
     "begin_date": {
+      "score_weight": 8,
       "type": "string",
       "title": "Begindatum",
       "max_length": 7,
@@ -102,6 +110,7 @@
       "required": false
     },
     "end_date": {
+      "score_weight": 0,
       "type": "string",
       "title": "Einddatum",
       "max_length": 7,
@@ -112,6 +121,7 @@
       "required": false
     },
     "goal": {
+      "score_weight": 8,
       "type": "string",
       "title": "Doel en impact",
       "max_length": 2500,
@@ -123,6 +133,7 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "proportionality": {
+      "score_weight": 8,
       "type": "string",
       "title": "Afwegingen",
       "max_length": 2500,
@@ -134,6 +145,7 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "provider": {
+      "score_weight": 2,
       "type": "string",
       "title": "Leverancier",
       "max_length": 200,
@@ -144,6 +156,7 @@
       "required": false
     },
     "lawful_basis": {
+      "score_weight": 2,
       "type": "string",
       "title": "Wettelijke basis",
       "max_length": 2500,
@@ -155,6 +168,7 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "lawful_basis_link": {
+      "score_weight": 2,
       "type": "string",
       "title": "Link naar wettelijke basis",
       "max_length": 500,
@@ -165,6 +179,7 @@
       "required": false
     },
     "impacttoetsen": {
+      "score_weight": 8,
       "type": "array",
       "title": "Impacttoetsen",
       "show_always": true,
@@ -178,6 +193,7 @@
       ]
     },
     "iama_description": {
+      "score_weight": 2,
       "type": "string",
       "title": "Link naar impacttoetsen",
       "max_length": 500,
@@ -189,6 +205,7 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "url": {
+      "score_weight": 2,
       "type": "string",
       "title": "Link naar bronregistratie",
       "max_length": 500,
@@ -199,6 +216,7 @@
       "required": false
     },
     "contact_email": {
+      "score_weight": 8,
       "type": "string",
       "title": "Contactgegevens",
       "max_length": 500,
@@ -208,17 +226,8 @@
       "example": "algoritmes@gemeentenoorderhaaks.nl",
       "required": false
     },
-    "lang": {
-      "type": "string",
-      "title": "Taal",
-      "max_length": 3,
-      "show_always": false,
-      "help_text": "De taal waarin deze registratie is ingevoerd.",
-      "instructions": "De code van de taal van de registratie. Dit veld is aanwezig, omdat het Algoritmeregister meertalig aangeboden kan worden. Op dit moment wordt alleen Nederlands (nld) aangeboden. ",
-      "example": "nld",
-      "required": false
-    },
     "standard_version": {
+      "score_weight": 0,
       "type": "enum",
       "title": "Versie publicatiestandaard",
       "show_always": false,
@@ -229,6 +238,7 @@
       "permitted_values": ["0.4"]
     },
     "uuid": {
+      "score_weight": 0,
       "type": "string",
       "title": "Landelijk-ID",
       "max_length": 100,
@@ -239,6 +249,7 @@
       "required": false
     },
     "source_id": {
+      "score_weight": 0,
       "type": "string",
       "title": "Bron-ID",
       "max_length": 100,
@@ -249,6 +260,7 @@
       "required": false
     },
     "tags": {
+      "score_weight": 2,
       "type": "string",
       "title": "Zoektermen",
       "max_length": 2500,
@@ -260,6 +272,7 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "source_data": {
+      "score_weight": 8,
       "type": "string",
       "title": "Gegevens",
       "max_length": 5000,
@@ -271,6 +284,7 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "source_data_link": {
+      "score_weight": 0,
       "type": "string",
       "title": "Link naar gegevensbronnen",
       "max_length": 500,
@@ -281,6 +295,7 @@
       "required": false
     },
     "methods_and_models": {
+      "score_weight": 2,
       "type": "string",
       "title": "Technische werking",
       "max_length": 5000,
@@ -292,6 +307,7 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "publiccode": {
+      "score_weight": 0,
       "type": "string",
       "title": "Link naar broncode",
       "max_length": 500,
@@ -302,6 +318,7 @@
       "required": false
     },
     "human_intervention": {
+      "score_weight": 8,
       "type": "string",
       "title": "Menselijke tussenkomst",
       "max_length": 2500,
@@ -313,6 +330,7 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "risks": {
+      "score_weight": 8,
       "type": "string",
       "title": "Risicobeheer",
       "max_length": 2500,
@@ -324,12 +342,21 @@
       "allowed_html_tags": ["div", "br", "p", "ul", "ol", "li"]
     },
     "lars": {
+      "score_weight": 0,
       "title": "Algoritme-ID",
       "type": "string",
       "required": false,
       "instructions": "Een unieke identificatie voor het algoritmebeschrijving. Dit wordt automatisch aangemaakt en ingevuld."
     },
+    "org_id": {
+      "score_weight": 0,
+      "title": "Organisatie-ID",
+      "type": "string",
+      "required": false,
+      "instructions": "De unieke identificatie van de organisatie die eigenaar is van dit algoritme. Dit wordt automatisch aangemaakt en ingevuld."
+    },
     "publication_dt": {
+      "score_weight": 0,
       "title": "Publicatie datum",
       "type": "string",
       "required": false,

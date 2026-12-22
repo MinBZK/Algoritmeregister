@@ -6,46 +6,69 @@ import type {
   OrganisationQueryResult,
   OrganisationRelationResponse,
   OrganisationSearchSuggestionResponse,
+  OrganisationChildRelationResponse,
 } from '@/types/organisation'
 
 const getOne = (orgId: string, language: Language) =>
-  useFetch<OrganisationPage>(`/organisation-details/${orgId}/${language}`, {
-    baseURL: useRuntimeConfig().public.apiBaseUrl,
-  })
+  useFetch<OrganisationPage>(
+    `/organisation-details/${encodeURIComponent(orgId)}/${encodeURIComponent(language)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+    }
+  )
 
-const getMany = (query: OrganisationQuery, language: Language) => {
-  if (!query.searchtext) {
-    delete query.searchtext
+const sanitizeQuery = (query: OrganisationQuery) => {
+  const payload = { ...query }
+  if (!payload.searchtext) {
+    delete payload.searchtext
   }
-  return useFetch<OrganisationQueryResult>(`/organisation/${language}`, {
-    baseURL: useRuntimeConfig().public.apiBaseUrl,
-    method: 'POST',
-    body: query,
-  })
+  return payload
 }
 
+const fetchMany = (query: OrganisationQuery, language: Language) =>
+  $fetch<OrganisationQueryResult>(
+    `/organisation/${encodeURIComponent(language)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+      method: 'POST',
+      body: sanitizeQuery(query),
+    }
+  )
+
 const getFullNameOrganisation = (search: string, language: Language) =>
-  useFetch<OrganisationSearchSuggestionResponse | null>(
-    `/organisation/${language}/${search}`,
+  $fetch<OrganisationSearchSuggestionResponse | null>(
+    `/organisation/${encodeURIComponent(language)}/${encodeURIComponent(search)}`,
     {
       baseURL: useRuntimeConfig().public.apiBaseUrl,
     }
   )
 
 const getCountOrganisation = (language: Language) =>
-  useFetch<number>(`/organisation-count/${language}`, {
+  useFetch<number>(`/organisation-count/${encodeURIComponent(language)}`, {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
   })
 
 const getOrgIdByCode = async (orgCode: string) => {
-  return await $fetch<OrganisationCodeResponse>(`/organisation/${orgCode}`, {
-    baseURL: useRuntimeConfig().public.apiBaseUrl,
-  })
+  return await $fetch<OrganisationCodeResponse>(
+    `/organisation/${encodeURIComponent(orgCode)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+    }
+  )
 }
 
 const getOrgRelationById = (orgId: string) => {
   return useFetch<OrganisationRelationResponse>(
-    `/organisation-relation/${orgId}`,
+    `/organisation-relation/${encodeURIComponent(orgId)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+    }
+  )
+}
+
+const fetchOrgChildrenById = (language: Language, orgId: string) => {
+  return $fetch<OrganisationChildRelationResponse>(
+    `/organisation-child-relation/${encodeURIComponent(language)}/${encodeURIComponent(orgId)}`,
     {
       baseURL: useRuntimeConfig().public.apiBaseUrl,
     }
@@ -54,9 +77,10 @@ const getOrgRelationById = (orgId: string) => {
 
 export default {
   getOne,
-  getMany,
+  fetchMany,
   getFullNameOrganisation,
   getCountOrganisation,
   getOrgIdByCode,
   getOrgRelationById,
+  fetchOrgChildrenById,
 }

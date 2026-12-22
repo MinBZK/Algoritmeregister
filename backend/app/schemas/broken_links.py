@@ -1,19 +1,22 @@
 import datetime
-from typing import Optional
+
 from pydantic import BaseModel, ConfigDict
 
+from app.domain.enums import BrokenLinkSource
 from app.schemas.misc import Language
 
 
 class BrokenLink(BaseModel):
     id: int
     name: str
-    lars: str
-    broken_links: list[tuple[str, Optional[int]]]
+    lars: str | None = None
+    broken_links: list[tuple[str, int | None]]
     language: Language
     create_dt: datetime.datetime
-    organisation: str
+    organisation: str | None = None
     batch: int
+    source: BrokenLinkSource = BrokenLinkSource.algoritmeregister
+    ak_path: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

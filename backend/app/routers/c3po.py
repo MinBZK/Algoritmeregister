@@ -1,15 +1,15 @@
 from fastapi import APIRouter, Depends
-from app.middleware.authorisation.authoriser import AuthType, Authoriser
 
 import app.services.c3po
-from app.util.logger import get_logger
-from app.schemas.c3po import C3poResults, C3poRequest
-from app.config.settings import Settings
+from app.core.settings import Settings
+from app.middleware.authorisation.authoriser import Authoriser, AuthType
+from app.schemas.c3po import C3poRequest, C3poResults
+from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
 env_settings = Settings()
 
-router = APIRouter()
+router = APIRouter(prefix="/c3po", tags=["C3PO"])
 
 
 @router.post(

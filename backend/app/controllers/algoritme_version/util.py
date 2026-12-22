@@ -1,8 +1,10 @@
-from sqlalchemy.orm import Session
 from threading import Timer
-from app.config.settings import Settings
+
+from sqlalchemy.orm import Session
+
 from app import schemas
-from app.repositories import ActionHistoryRepository, AlgoritmeVersionRepository
+from app.core.settings import Settings
+from app.crud import ActionHistoryRepository, AlgoritmeVersionRepository
 
 env_settings = Settings()
 
@@ -21,9 +23,7 @@ def wait_then_disable_preview(lars: str, db: Session) -> None:
     S.start()
 
 
-def disable_preview(
-    lars: str, db: Session, user: str, reason: schemas.OperationEnum
-) -> bool:
+def disable_preview(lars: str, db: Session, user: str, reason: schemas.OperationEnum) -> bool:
     algoritme_version_repo = AlgoritmeVersionRepository(db)
     action_history_repo = ActionHistoryRepository(db)
 
@@ -45,7 +45,4 @@ def find_version_changes(
     Compares two algoritme_versions.
     Return true if at least one difference is found.
     """
-    for key in dict(v1).keys():
-        if getattr(v1, key) != getattr(v2, key):
-            return True
-    return False
+    return any(getattr(v1, key) != getattr(v2, key) for key in dict(v1))

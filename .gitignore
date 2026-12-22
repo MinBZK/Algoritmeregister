@@ -1,24 +1,92 @@
+# --- Python ---
 backend/*venv
-etl/*venv
 __pycache__/
-.idea
-backend/.env
-frontend/.env
-etl/.env
 *.pyc
-.vscode
+
+# --- Node / build output ---
 node_modules
-*.log*
 .nuxt
 .nitro
 .cache
 .output
 dist
+
+# --- Env files ---
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+etl/.env
+
+# --- Test coverage artefacts ---
 .coverage
-backend/.DS_Store
+backend/.coverage
+backend/coverage.json
+backend/coverage.xml
+backend/htmlcov/
+backend/rag-eval.txt
+backend/wording-*.json
+frontend/coverage/
+frontend-beheer-2024/coverage/
+frontend-cms/coverage/
+
+# --- Playwright e2e artefacts (regenerated on every run) ---
+/test-results/
+frontend/test-results/
+frontend-beheer-2024/test-results/
+frontend/playwright-report/
+frontend-beheer-2024/playwright-report/
+
+# --- Logs / OS / editor cruft ---
+*.log*
 .DS_Store
+.idea
+.vscode
+
+# --- Secrets (defensive — no committed file should match these) ---
 **/*secrets.txt
 **/*secret*.json
+
+# --- App-generated runtime data ---
 **/static_content_draft.json
 **/static_content_pub.json
-venv
+**/static_content_pub_prd.json
+algreg-PRD.sql
+frontend/ruvector.db
+frontend-beheer-2024/vector.db
+ruvector.db
+
+# --- Agent / tool state ---
+# Claude Code writes internal state into the loaded skills dir; ignore it.
+# Library skills bundled by claude-flow are ignored; only project skills are committed.
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/algreg-backend-patterns/
+!.agents/skills/algreg-feature-completion/
+!.agents/skills/algreg-frontend-patterns/
+!.agents/skills/algreg-quality-pipeline/
+.claude/
+.claude-flow/
+.cursor/
+.swarm/
+.cursorrules
+
+# --- Graphify related files and folders ---
+graphify-out/*
+
+
+# Playwright MCP session artifacts (a11y audit tooling)
+.playwright-mcp/
+
+# Local scratch
+.superpowers/
+
+# Gebouwde assistent-bundel (komt uit ida-app, niet uit deze repo)
+frontend/public/ida/
+
+# RAG eval artefacts
+rag-eval-*.txt
+backend/evals/out/
+backend/evals/promptfoo/redteam-tests.yaml
+backend/evals/promptfoo/intents.json

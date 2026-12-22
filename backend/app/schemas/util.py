@@ -1,7 +1,8 @@
-from typing import Union
-from functools import lru_cache
 import os
 import re
+from functools import lru_cache
+from typing import Union
+
 from app import schemas
 
 
@@ -15,5 +16,5 @@ def get_all_output_schemas_union():
     for v in version_names:
         schema = schemas.versions.create_algorithm_schema(v)
         output_schemas.append(schema)
-    schemas_union = Union[*output_schemas]  # type: ignore
+    schemas_union = Union[*output_schemas]  # ty: ignore[invalid-type-form]
     return schemas_union

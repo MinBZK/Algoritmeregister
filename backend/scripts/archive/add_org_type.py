@@ -3,11 +3,13 @@ This module assigns a type to each organisation.
 It is meant to be run as a script once, and will not be used in the actual application.
 """
 
+from typing import Sequence
 from sqlalchemy.orm import Session
-from app.database.database import SessionLocal
+from app.db.database import SessionLocal
 from app.models import Organisation
 from app.schemas import OrgType
-from app.util.logger import get_logger
+from app.utils.logger import get_logger
+from sqlalchemy import select, update
 
 # initialize new independent logger
 logger = get_logger(__name__)
@@ -50,8 +52,12 @@ mapping: dict[str, OrgType] = {
 }
 
 
-def get_orgs(db: Session) -> list[Organisation]:
-    return db.query(Organisation).filter(Organisation.type.is_(None)).all()
+def get_orgs(db: Session) -> Sequence[Organisation]:
+    return (
+        db.execute(select(Organisation).where(Organisation.type.is_(None)))
+        .scalars()
+        .all()
+    )
 
 
 def assign_type(db: Session, org: Organisation):
@@ -75,14 +81,18 @@ def assign_type(db: Session, org: Organisation):
     else:
         assigned_type = mapping.get(org.code)
 
-    if assigned_type == None:
+    if assigned_type is None:
         logger.info(f"Could not assign {org.code} a type")
         return
 
     logger.info(f"Assigned {org.code} as {assigned_type}")
-    db.query(Organisation).filter(Organisation.id == org.id).update(
-        {Organisation.type: assigned_type}, synchronize_session=False
+    stmt = (
+        update(Organisation)
+        .where(Organisation.id == org.id)
+        .values(type=assigned_type)
+        .execution_options(synchronize_session=False)
     )
+    db.execute(stmt)
     db.commit()
 
 

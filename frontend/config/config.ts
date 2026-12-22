@@ -46,6 +46,14 @@ const navigationItems = [
     routeName: 'privacyverklaring',
   },
   {
+    localeName: 'navigation.soevereiniteit',
+    routeName: 'soevereiniteit',
+  },
+  {
+    localeName: 'navigation.api',
+    routeName: 'api',
+  },
+  {
     localeName: 'navigation.toegankelijkheid',
     routeName: 'toegankelijkheid',
   },
@@ -96,6 +104,10 @@ const navigationItems = [
   {
     localeName: 'navigation.organisatie-niet-gepubliceerd',
     routeName: 'organisatie-niet-gepubliceerd',
+  },
+  {
+    localeName: 'navigation.sjablonen',
+    routeName: 'sjablonen',
   },
 ]
 

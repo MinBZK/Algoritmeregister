@@ -1,1 +1,0 @@
-The PVC overwrites anything in this folder. For local development use the static_content_default.json in the app/data folder.

@@ -1,17 +1,13 @@
 <template>
   <nav>
     <v-container class="inner-container">
-      <v-row
-        class="header-row"
-        no-gutters
-        align="center"
-      >
+      <v-row class="header-row" no-gutters align="center">
         <div class="logo">
           <router-link to="/">
             <img
               src="../../assets/images/logo.svg"
               alt="Logo Overheid.nl, ga naar de startpagina"
-            >
+            />
           </router-link>
         </div>
         <v-col class="breadcrumb">
@@ -24,8 +20,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
 import Breadcrumb from '@/components/layout/Breadcrumb.vue'
 import { Breadcrumb as BreadcrumbType } from '@/types'
 import NavBar from '@/components/layout/NavBar.vue'

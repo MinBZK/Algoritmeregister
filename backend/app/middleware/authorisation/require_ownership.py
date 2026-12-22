@@ -1,9 +1,10 @@
 from typing import Annotated
+
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app.crud.algoritme import AlgoritmeRepository
 from app.middleware.middleware import get_db
-from app.repositories.algoritme import AlgoritmeRepository
 
 
 class RequireOwnership:

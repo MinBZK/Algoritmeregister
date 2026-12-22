@@ -1,7 +1,8 @@
-import type { FilterData, QueryBase } from '.'
+import type { FilterData, QueryBase } from '../filter'
 
 export interface OrganisationFilterQuery {
   organisationtype?: string
+  organisation?: string
 }
 
 export type OrganisationQuery = QueryBase & OrganisationFilterQuery

@@ -1,17 +1,25 @@
 <template>
-  <div class="form-field-wrapper">
+  <div class="form-field-wrapper" :data-field-key="fieldKey">
     <div class="toolbar">
-      <v-label>
+      <v-label :id="`field-label-${fieldKey}`">
         {{ fieldProperties.title }}
-        <span v-if="fieldProperties.required" class="color-red">*</span>
+        <span
+          v-if="fieldProperties.required"
+          aria-hidden="true"
+          class="color-red"
+          >*</span
+        >
+        <span v-if="fieldProperties.required" class="sr-only">(verplicht)</span>
+        <span v-if="fieldIndex && fieldTotal" class="sr-only"
+          >, veld {{ fieldIndex }} van {{ fieldTotal }}</span
+        >
       </v-label>
       <div class="top-right-block">
         <div
+          v-if="fieldProperties.type !== 'fixed'"
           class="explainer-text"
           :class="{
-            disabled:
-              !!fieldProperties.fixedValue ||
-              !!(fieldProperties.type === 'fixed'),
+            disabled: !!fieldProperties.fixedValue,
           }"
         >
           {{
@@ -27,9 +35,10 @@
           class="questionmark"
           :class="{
             disabled:
-              !!fieldProperties.fixedValue ||
-              !!(fieldProperties.type === 'fixed'),
+              !!fieldProperties.fixedValue || fieldProperties.type === 'fixed',
           }"
+          :aria-label="`Hulptekst: ${fieldProperties.title}`"
+          :aria-describedby="`field-full-instructions-${fieldKey}`"
         >
           <v-menu
             activator="parent"
@@ -37,6 +46,7 @@
             location="end center"
             offset="10"
             open-on-hover
+            open-on-focus
           >
             <v-card
               rounded="0"
@@ -45,9 +55,20 @@
               color="grey-lighten-2"
             />
           </v-menu>
-          <v-icon> mdi-help </v-icon>
+          <v-icon aria-hidden="true"> mdi-help </v-icon>
         </v-btn>
       </div>
+    </div>
+    <div :id="`field-instructions-${fieldKey}`" class="sr-only">
+      {{ fieldProperties.help_text }}
+      <template
+        v-if="fieldProperties.type === 'fixed' || fieldProperties.fixedValue"
+      >
+        Dit veld is automatisch ingevuld.
+      </template>
+    </div>
+    <div :id="`field-full-instructions-${fieldKey}`" class="sr-only">
+      {{ fieldProperties.instructions }}
     </div>
     <form-field-input
       :content="dataStore.data[fieldKey]"
@@ -56,19 +77,28 @@
       :field-key="fieldKey"
       :unsaved-change="hasUnsavedChanges"
       :editor-id="editorId"
+      :label-id="`field-label-${fieldKey}`"
+      :instructions-id="`field-instructions-${fieldKey}`"
       @update:content="(newValue) => handleUpdatedContent(newValue)"
       @update:focus="focused = !focused"
       @show-c3po-menu="menu = true"
       @blur="performLanguageChecks"
     />
-    <v-row v-if="languageCheckInProgress" class="mb-3 text-grey-darken-2">
+    <v-row
+      class="mb-3 text-grey-darken-2"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      :style="{ visibility: languageCheckInProgress ? 'visible' : 'hidden' }"
+    >
       <v-progress-circular
         indeterminate
         color="primary"
         size="24"
         class="ma-0 v-col-1"
+        aria-hidden="true"
       />
-      Taalcontroles uitvoeren ...
+      <span>Taalcontroles uitvoeren ...</span>
     </v-row>
     <div class="px-10">
       <v-expansion-panels
@@ -90,11 +120,16 @@
                 : 'text-error'
             "
           >
+            <span class="sr-only">
+              {{
+                failedRule.severity_level === 'warning'
+                  ? 'Waarschuwing: '
+                  : 'Fout: '
+              }}
+            </span>
             <v-icon
               :color="
-                failedRule.severity_level === 'warning'
-                  ? 'warning'
-                  : 'error'
+                failedRule.severity_level === 'warning' ? 'warning' : 'error'
               "
               :icon="
                 failedRule.severity_level === 'warning'
@@ -102,11 +137,12 @@
                   : 'mdi-alert-circle'
               "
               class="mr-4"
+              aria-hidden="true"
             />
             {{ failedRule.title }}
           </v-expansion-panel-title>
           <v-expansion-panel-text>
-            <span v-html="applyStyling(failedRule.feedback_message)" />
+            <span v-html="linkifyFeedback(failedRule.feedback_message)" />
             <v-row class="mt-6">
               <v-col v-if="failedRule.result?.suggestion">
                 <v-label class="font-weight-bold mr-4">
@@ -120,12 +156,14 @@
                   color="success"
                   variant="tonal"
                   class="text-lowercase mr-4 justify-end"
+                  :aria-label="`Verbetervoorstel accepteren voor: ${failedRule.title}`"
                   @click="insertSuggestion"
                 >
                   <v-icon
                     icon="mdi-check-circle"
                     class="mr-2"
                     size="24"
+                    aria-hidden="true"
                   />
                   <span class="btn-title">Accepteren</span>
                 </v-btn>
@@ -134,12 +172,14 @@
                   color="error"
                   variant="tonal"
                   class="text-lowercase btn-title"
+                  :aria-label="`Taalregel negeren: ${failedRule.title}`"
                   @click="ignoreRule(failedRule.rule_code)"
                 >
                   <v-icon
                     icon="mdi-close-circle"
                     class="mr-2"
                     size="24"
+                    aria-hidden="true"
                   />
                   <span class="btn-title">Negeren</span>
                 </v-btn>
@@ -147,7 +187,11 @@
             </v-row>
             <v-row v-if="failedRule.result?.suggestion" class="mt-1">
               <v-col v-if="suggestion" cols="12">
-                <div class="pa-5 border rounded-lg">
+                <div
+                  class="pa-5 border rounded-lg"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
                   {{ suggestion }}
                 </div>
               </v-col>
@@ -161,11 +205,13 @@
 
 <script setup lang="ts">
 import { FormFieldProperties } from '@/types/form'
+import type { FormFieldValue } from '@/types/form'
 import { useFormDataStore } from '@/store/form-data'
-import { computed, ref, watch } from 'vue'
+
 import FormFieldInput from './FormFieldInput.vue'
 import { postC3poRequest } from '@/services/c3po'
 import { LanguageRule } from '@/types/c3po'
+import { linkifyFeedback } from '@/utils/feedback'
 
 const dataStore = useFormDataStore()
 
@@ -173,10 +219,12 @@ const props = defineProps<{
   fieldProperties: FormFieldProperties
   fieldKey: string
   ruleSet: string
+  fieldIndex?: number
+  fieldTotal?: number
 }>()
 
 const hasUnsavedChanges = ref(false)
-const handleUpdatedContent = (content: any) => {
+const handleUpdatedContent = (content: FormFieldValue) => {
   dataStore.data[props.fieldKey] = content
   dataStore.unsavedChanges = true
   hasUnsavedChanges.value = true
@@ -192,6 +240,9 @@ const suggestion = computed(() => {
 })
 const languageCheckInProgress = ref(false)
 const performLanguageChecks = () => {
+  if (props.fieldProperties.spellcheck !== true) {
+    return
+  }
   if (!hasUnsavedChanges.value) {
     return
   }
@@ -237,29 +288,6 @@ const insertSuggestion = () => {
   handleUpdatedContent(suggestion.value)
   ignoreRule('B1_LANGUAGE_LEVEL')
   performLanguageChecks()
-}
-
-const applyStyling = (text: string) => {
-  if (!text) {
-    return ''
-  }
-
-  const pattern =
-    /\b(https?:\/\/[a-zA-Z0-9\-._~:\/?#[\]@!$&'()*+,;=%]+|www\.[a-zA-Z0-9\-._~:\/?#[\]@!$&'()*+,;=%]+)\b/g
-  return text.replace(pattern, (match) => {
-    // Extract the URL part without trailing punctuation
-    const urlPart = match.match(pattern)?.[0]
-    if (!urlPart) {
-      return match
-    }
-    const punctuation = match.slice(urlPart.length)
-
-    // Ensure the URL starts with http:// or https://
-    const url = urlPart.startsWith('www.') ? `https://${urlPart}` : urlPart
-
-    // Return the anchor tag with the URL, followed by any punctuation
-    return `<a href="${url}" target="_blank">${urlPart}</a>${punctuation}`
-  })
 }
 
 const editorId = computed(() => `rich-text-editor-${props.fieldKey}`)
@@ -317,6 +345,7 @@ watch(positiveFeedbackWatcher, (oldValue, newValue) => {
 
   &.disabled {
     border-color: rgb(223, 223, 223) !important;
+    border-bottom-width: 1px !important;
   }
 }
 
@@ -333,6 +362,8 @@ watch(positiveFeedbackWatcher, (oldValue, newValue) => {
 }
 
 :deep(.v-expansion-panel__shadow) {
-  box-shadow: 0 0.3px 6px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 0.3px 6px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.1);
 }
 </style>

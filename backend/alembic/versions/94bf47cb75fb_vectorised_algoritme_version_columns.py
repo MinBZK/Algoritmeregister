@@ -5,8 +5,8 @@ Revises: 3de4ce027fe0
 Create Date: 2023-10-30 11:08:48.176935
 
 """
-from alembic import op
 
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = "94bf47cb75fb"

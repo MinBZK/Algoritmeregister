@@ -1,5 +1,13 @@
-from app import schemas, models
+from fastapi import HTTPException, status
+from sqlalchemy.orm import selectinload
+
+from app import models, schemas
+from app.crud.organisation import OrganisationRepository
 from app.middleware.authorisation.schemas import State
+
+_ALGORITME_VERSION_LOAD = selectinload(models.AlgoritmeVersion.algoritme).selectinload(
+    models.Algoritme.organisation
+)
 
 
 def search_similar(
@@ -8,6 +16,7 @@ def search_similar(
     if lars[0] == "C":
         current = (
             db.query(models.AlgoritmeVersion)
+            .options(_ALGORITME_VERSION_LOAD)
             .join(models.Algoritme)
             .filter(
                 models.Algoritme.lars == lars[1:],
@@ -19,6 +28,7 @@ def search_similar(
     else:
         current = (
             db.query(models.AlgoritmeVersion)
+            .options(_ALGORITME_VERSION_LOAD)
             .join(models.Algoritme)
             .filter(
                 models.Algoritme.lars == lars,
@@ -28,13 +38,19 @@ def search_similar(
             .first()
         )
 
-    # distance_func = model.l2_distance
-    # distance_func = model.l1_distance
-    # distance_func = model.max_inner_product
+    if current is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Kan algoritme niet vinden.",
+        )
+
+    # pgvector also exposes l2_distance / l1_distance / max_inner_product; cosine
+    # is the one that matches how these embeddings are normalised.
     distance_func = model.cosine_distance
 
     _results = (
         db.query(models.AlgoritmeVersion, distance_func(getattr(current, model.key)))
+        .options(_ALGORITME_VERSION_LOAD)
         .order_by(distance_func(getattr(current, model.key)))
         .filter(
             models.AlgoritmeVersion.language == language,
@@ -47,6 +63,14 @@ def search_similar(
     _results = [item for item in _results if (1 - item[1]) * 100 > min_score]
     results = [item[0] for item in _results]
     scores = [(1 - item[1]) * 100 for item in _results]
+
+    # Resolve ancestors before these rows are serialised. Left unresolved they
+    # serialise as null and the frontend falls back to the short redirecting
+    # link -- correct, but it pays the redirect this change exists to remove.
+    # One CTE for the whole block; see OrganisationRepository.get_hierarchy_paths.
+    hierarchy_paths = OrganisationRepository(db).get_hierarchy_paths([r.org_id for r in results])
+    for row in results:
+        row.hierarchy_path = hierarchy_paths.get(row.org_id, "")
 
     filter_data = schemas.AlgoritmeFilterData(
         organisation=None,

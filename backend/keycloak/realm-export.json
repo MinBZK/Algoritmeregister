@@ -1,0 +1,133 @@
+{
+  "realm": "algoritmeregister",
+  "displayName": "Algoritmeregister (local development)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 3600,
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"roles\",\"displayName\":\"Algoritmeregister roles\",\"multivalued\":true,\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}},{\"name\":\"groups\",\"displayName\":\"Organisation codes\",\"multivalued\":true,\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]}}],\"unmanagedAttributePolicy\":\"ENABLED\"}"
+          ]
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "authentication-client",
+      "name": "Algoritmeregister frontends",
+      "description": "Public client used by frontend-beheer-2024 and frontend-cms.",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "",
+      "baseUrl": "",
+      "redirectUris": ["http://localhost:*", "http://127.0.0.1:*"],
+      "webOrigins": ["*"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "algoritmeregister-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "roles",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "algoritmeregister-groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "groups",
+            "claim.name": "groups",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "aggregate.attrs": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "service-client",
+      "name": "Backend admin API client",
+      "description": "Service account the backend uses for the Keycloak Admin API.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "local-development-only-not-a-real-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "createdTimestamp": 1700000000000,
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "Admin",
+      "email": "admin@example.org",
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "attributes": { "roles": ["admin", "all_groups", "role_1", "orgdetail", "content_editor"], "groups": [] }
+    },
+    {
+      "username": "editor",
+      "createdTimestamp": 1700000000000,
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "Editor",
+      "email": "editor@example.org",
+      "credentials": [{ "type": "password", "value": "editor", "temporary": false }],
+      "attributes": { "roles": ["role_1", "orgdetail", "all_groups"], "groups": [] }
+    },
+    {
+      "username": "content-editor",
+      "createdTimestamp": 1700000000000,
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Local",
+      "lastName": "ContentEditor",
+      "email": "content-editor@example.org",
+      "credentials": [{ "type": "password", "value": "content-editor", "temporary": false }],
+      "attributes": { "roles": ["content_editor", "all_groups"], "groups": [] }
+    },
+    {
+      "username": "service-account-service-client",
+      "enabled": true,
+      "serviceAccountClientId": "service-client",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users", "query-users", "query-groups"]
+      }
+    }
+  ]
+}

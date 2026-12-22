@@ -1,13 +1,13 @@
 import type {
   Algoritme,
-  Language,
   HighlightedAlgoritme,
+  Language,
   Suggestion,
 } from '@/types/algoritme'
 import type {
   AlgoritmeFilterData,
-  AlgoritmeSelectedFilter,
   AlgoritmeQuery,
+  AlgoritmeSelectedFilter,
 } from '@/types/filter/algoritme'
 
 export type AlgoritmeQueryResult = {
@@ -22,16 +22,65 @@ export type SearchSuggestionResult = {
   algorithms: Suggestion[]
 }
 
-const getAll = (query: AlgoritmeQuery, language: Language) => {
-  if (!query.searchtext) {
-    delete query.searchtext
+const sanitizeQuery = (query: AlgoritmeQuery) => {
+  const payload = { ...query }
+  if (!payload.searchtext) {
+    delete payload.searchtext
   }
-  return useFetch<AlgoritmeQueryResult>(`/algoritme/${language}`, {
+  return payload
+}
+
+/** The search and filters of a query, without the paging that only shapes
+ * the result list -- what the selection download sends. */
+export const selectionBody = (query: AlgoritmeQuery) => {
+  const {
+    page: _page,
+    limit: _limit,
+    sort_option: _sort,
+    ...rest
+  } = sanitizeQuery(query)
+  return rest
+}
+
+const selectionDownloads = new Map<string, Promise<Blob>>()
+
+/** The file for a selection, fetched once per search, file type and version
+ * for the rest of the visit -- as the full download's useFetch already does. */
+export const downloadSelection = (
+  url: string,
+  filetype: string,
+  query: AlgoritmeQuery
+): Promise<Blob> => {
+  const body = selectionBody(query)
+  const key = JSON.stringify([url, filetype, Object.entries(body).sort()])
+  const cached = selectionDownloads.get(key)
+  if (cached) return cached
+  const request = $fetch<Blob>(url, {
+    method: 'POST',
+    query: { filetype },
+    body,
+    responseType: 'blob',
+  }).catch((error: unknown) => {
+    selectionDownloads.delete(key)
+    throw error
+  })
+  selectionDownloads.set(key, request)
+  return request
+}
+
+const getAll = (query: AlgoritmeQuery, language: Language) =>
+  useFetch<AlgoritmeQueryResult>(`/algoritme/${encodeURIComponent(language)}`, {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
     method: 'POST',
-    body: query,
+    body: sanitizeQuery(query),
   })
-}
+
+const fetchAll = (query: AlgoritmeQuery, language: Language) =>
+  $fetch<AlgoritmeQueryResult>(`/algoritme/${encodeURIComponent(language)}`, {
+    baseURL: useRuntimeConfig().public.apiBaseUrl,
+    method: 'POST',
+    body: sanitizeQuery(query),
+  })
 
 // 'Get' version of the getAll service, but does not seem to load properly.
 // const getAll = (query: AlgoritmeQuery) => {
@@ -45,12 +94,15 @@ const getAll = (query: AlgoritmeQuery, language: Language) => {
 // }
 
 const getOne = (id: string, language: Language) =>
-  useFetch<Algoritme>(`/algoritme/${language}/${id}`, {
-    baseURL: useRuntimeConfig().public.apiBaseUrl,
-  })
+  useFetch<Algoritme>(
+    `/algoritme/${encodeURIComponent(language)}/${encodeURIComponent(id)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+    }
+  )
 
 const getCount = (column: string) =>
-  useFetch<any>(`/db-count/${column}`, {
+  useFetch<any>(`/db-count/${encodeURIComponent(column)}`, {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
   })
 
@@ -60,9 +112,12 @@ const getTotalCount = () =>
   })
 
 const getHighlighted = (language: Language) =>
-  useFetch<HighlightedAlgoritme[]>(`/precomputed/${language}`, {
-    baseURL: useRuntimeConfig().public.apiBaseUrl,
-  })
+  useFetch<HighlightedAlgoritme[]>(
+    `/precomputed/${encodeURIComponent(language)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+    }
+  )
 
 const getColumns = () =>
   // useFetch<[{ table_name: string; column_name: string; is_nullable: string }]>(
@@ -82,17 +137,17 @@ const getApiStandard = (version: string) =>
   })
 
 const downloadAllUrl = (language: Language) => {
-  return `${useRuntimeConfig().public.apiBaseUrl}/downloads/${language}`
+  return `${useRuntimeConfig().public.apiBaseUrl}/downloads/${encodeURIComponent(language)}`
 }
 
 const downloadAllPublishedVersionsUrl = (language: Language) => {
-  return `${useRuntimeConfig().public.apiBaseUrl}/downloads/history/${language}`
+  return `${useRuntimeConfig().public.apiBaseUrl}/downloads/history/${encodeURIComponent(language)}`
 }
 
 const downloadOneUrl = (lars: string, language: Language) => {
   return `${
     useRuntimeConfig().public.apiBaseUrl
-  }/downloads/algorithms/${lars}/${language}`
+  }/downloads/algorithms/${encodeURIComponent(lars)}/${encodeURIComponent(language)}`
 }
 
 const downloadAllPublishedVersionsOneUrl = (
@@ -101,17 +156,20 @@ const downloadAllPublishedVersionsOneUrl = (
 ) => {
   return `${
     useRuntimeConfig().public.apiBaseUrl
-  }/downloads/history/algorithms/${lars}/${language}`
+  }/downloads/history/algorithms/${encodeURIComponent(lars)}/${encodeURIComponent(language)}`
 }
 
 const getSearchSuggestion = (search: string, language: Language) =>
-  useFetch<SearchSuggestionResult>(`/suggestion/${language}/${search}`, {
-    baseURL: useRuntimeConfig().public.apiBaseUrl,
-  })
+  $fetch<SearchSuggestionResult>(
+    `/suggestion/${encodeURIComponent(language)}/${encodeURIComponent(search)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+    }
+  )
 
 const getSimilar = (lars: string, language: Language) => {
   return useFetch<AlgoritmeQueryResult>(
-    `/algoritme/${language}/similar/${lars}`,
+    `/algoritme/${encodeURIComponent(language)}/similar/${encodeURIComponent(lars)}`,
     {
       baseURL: useRuntimeConfig().public.apiBaseUrl,
     }
@@ -120,6 +178,7 @@ const getSimilar = (lars: string, language: Language) => {
 
 export default {
   getAll,
+  fetchAll,
   getOne,
   getCount,
   getHighlighted,

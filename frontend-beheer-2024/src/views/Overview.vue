@@ -1,34 +1,33 @@
 <template>
   <v-row class="mt-10">
     <v-col class="d-flex align-center">
-      <h1 :class="{ 'text-h4 px-0': true }">
-        Overzicht {{ authStore.selectedOrg?.name }}
-      </h1>
+      <div>
+        <h1 id="overview-title" :class="{ 'text-h4 px-0': true }">
+          Overzicht {{ authStore.selectedOrg?.name }}
+        </h1>
+        <span v-if="flowLabel" class="text-body-1 text-medium-emphasis">
+          {{ flowLabel }}
+        </span>
+      </div>
     </v-col>
-    <v-col
-      v-if="authStore.organisations.length != 0"
-      lg="4"
-      md="5"
-      cols="12"
-    >
+    <v-col v-if="authStore.organisations.length != 0" lg="4" md="5" cols="12">
       <template v-if="!singleOrgOverview">
         <v-row>
-          <v-label> Organisatie </v-label>
-        </v-row>
-        <v-row>
-          <v-autocomplete
-            v-model="selectedOrg"
-            class="org-selector"
-            :items="authStore.organisations"
-            density="comfortable"
-            placeholder="Organisatie"
-            return-object
-            item-title="name"
-            rounded="lg"
-            variant="outlined"
-            hide-details
-            @update:model-value="authStore.selectOrganisation($event.org_id)"
-          />
+          <v-col cols="12" class="pa-0">
+            <v-autocomplete
+              v-model="selectedOrg"
+              class="org-selector"
+              :items="authStore.organisations"
+              density="comfortable"
+              label="Organisatie"
+              return-object
+              item-title="name"
+              rounded="lg"
+              variant="outlined"
+              hide-details
+              @update:model-value="authStore.selectOrganisation($event.org_id)"
+            />
+          </v-col>
         </v-row>
       </template>
       <v-row>
@@ -38,11 +37,7 @@
         >
           <download-dropdown />
         </v-col>
-        <v-col
-          v-if="authStore.canAddRecord"
-          cols="6"
-          class="pl-2 pt-3 pr-0"
-        >
+        <v-col v-if="authStore.canAddRecord" cols="6" class="pl-2 pt-3 pr-0">
           <v-btn
             class="text-lowercase block new-algorithm-button"
             color="blue-darken-2"
@@ -51,7 +46,7 @@
             block
             @click="navigateToForm"
           >
-            <v-icon class="mr-2" size="21">
+            <v-icon class="mr-2" size="21" aria-hidden="true">
               mdi-playlist-plus
             </v-icon>
             <span class="btn-title"> Nieuw algoritme </span>
@@ -62,64 +57,78 @@
   </v-row>
   <v-row v-if="!algorithmStore.loaded || authStore.loading">
     <v-col cols="12" align="center">
-      <v-progress-circular
-        indeterminate
-        :size="64"
-        :width="6"
-      />
+      <div
+        role="status"
+        aria-label="Algoritmen worden geladen, een moment geduld."
+      >
+        <v-progress-circular
+          indeterminate
+          :size="64"
+          :width="6"
+          aria-hidden="true"
+        />
+      </div>
     </v-col>
   </v-row>
   <v-row v-else>
     <v-col v-if="algorithms.length > 0">
-      <v-data-table
-        items-per-page="-1"
-        :headers="headers"
-        :items="algorithms"
-        item-value="lars"
-        item-title="name"
-        class="pa-6 hover"
-        @click:row="navigateToForm"
-      >
-        <template #item.actions="item">
-          <v-hover>
-            <div class="d-flex d-align-end">
-              <v-btn
-                size="small"
-                class="me-2"
-                color="blue-darken-2"
-                variant="tonal"
-              >
-                <v-icon icon="mdi-lead-pencil" size="20" />
-              </v-btn>
-              <download-dropdown variant="v-btn" :lars="item?.item.lars" />
-            </div>
-          </v-hover>
-        </template>
-      </v-data-table>
+      <section aria-labelledby="overview-title">
+        <v-data-table
+          items-per-page="-1"
+          :headers="headers"
+          :items="algorithms"
+          item-value="lars"
+          item-title="name"
+          class="pa-6 hover"
+          @click:row="navigateToForm"
+        >
+          <template #item.actions="item">
+            <v-hover>
+              <div class="d-flex d-align-end">
+                <v-btn
+                  size="small"
+                  class="me-2"
+                  color="blue-darken-2"
+                  variant="tonal"
+                  :aria-label="`${item?.item.name} bewerken`"
+                >
+                  <v-icon icon="mdi-lead-pencil" size="20" aria-hidden="true" />
+                </v-btn>
+                <download-dropdown variant="v-btn" :lars="item?.item.lars" />
+              </div>
+            </v-hover>
+          </template>
+        </v-data-table>
+      </section>
     </v-col>
     <v-col v-else-if="!authStore.me?.id" class="light-border text-center">
-      Je account is nog niet geactiveerd. Neem contact op met de beheerder van
-      het Algoritmeregister.
+      <output>
+        Je account is nog niet geactiveerd. Neem contact op met de beheerder van
+        het Algoritmeregister.
+      </output>
     </v-col>
     <v-col
       v-else-if="authStore.organisations.length == 0"
       class="light-border text-center"
     >
-      Je bent nog niet aan een organisatie gekoppeld. Neem contact op met de
-      beheerder om rechten tot een organisatie te verkrijgen.
+      <output>
+        Je bent nog niet aan een organisatie gekoppeld. Neem contact op met de
+        beheerder om rechten tot een organisatie te verkrijgen.
+      </output>
     </v-col>
     <v-col v-else class="light-border text-center">
-      Dit overzicht is nog leeg. Voer een eerste algoritmebeschrijving in.
+      <output>
+        Dit overzicht is nog leeg. Voer een eerste algoritmebeschrijving in.
+      </output>
     </v-col>
   </v-row>
 </template>
 
 <script lang="ts" setup>
-import DownloadDropdown from '@/components/DownloadDropdown.vue'
+import DownloadDropdown from '@/components/features/algorithm/DownloadDropdown.vue'
 import { useAuthStore } from '@/store/auth'
 import { useAlgorithmStore } from '@/store/overview'
-import { computed, watch, ref } from 'vue'
-import { useRouter } from 'vue-router'
+
 import { Algorithm } from '@/types/algorithm'
 import { Organisation } from '@/types/organisation'
 import { useFormDataStore } from '@/store/form-data'
@@ -150,14 +159,22 @@ const headers = [
   { title: 'Actie', key: 'actions', sortable: false },
 ]
 
-const navigateToForm = (_: Event, data: any) => {
+const navigateToForm = (_: Event, data: { item: Algorithm }) => {
   const lars = data?.item.lars
+  const algVersionId = data?.item.alg_version_id
   if (lars) {
-    router.push({ name: 'algorithm.edit', params: { lars } })
+    router.push({ name: 'algorithm.edit', params: { lars, algVersionId } })
   } else {
     router.push({ name: 'algorithm.create' })
   }
 }
+
+const flowLabels: Record<string, string> = {
+  self_publish_two: '4-ogen principe',
+}
+const flowLabel = computed(
+  () => flowLabels[authStore.selectedOrg?.flow ?? ''] ?? ''
+)
 
 const singleOrgOverview = computed(() => authStore.organisations.length == 1)
 
@@ -188,6 +205,7 @@ watch(
 }
 
 :deep(.org-selector) {
+  width: 100%;
   .v-input__append {
     padding-top: 0px;
   }

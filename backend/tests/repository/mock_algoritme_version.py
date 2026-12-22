@@ -1,11 +1,14 @@
 import datetime
+
 from sqlalchemy.orm import Session
 
 from app import schemas
-from app.repositories.index import IRepository
+from app.crud.index import IRepository
 
 
-class MockAlgoritmeVersionRepository(IRepository):
+class MockAlgoritmeVersionRepository(
+    IRepository[schemas.AlgoritmeVersionIn, schemas.AlgoritmeVersionDB]
+):
     def __init__(self, session: Session):
         self.session = session
 

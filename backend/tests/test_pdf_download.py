@@ -1,0 +1,103 @@
+import json
+
+import pytest
+from fastapi.exceptions import HTTPException
+from fastapi.responses import StreamingResponse
+
+from app import schemas
+from app.controllers import pdf_download
+from app.middleware.middleware import get_db
+
+db = next(get_db())
+
+
+def dummy_org_data() -> list[schemas.AlgoritmeVersionDB]:
+    filename = "tests/files/db_output_1.json"
+    with open(filename) as file:
+        content = json.load(file)
+
+    return [schemas.AlgoritmeVersionDB(**c) for c in content]
+
+
+def mocked_db_org_data() -> list[schemas.AlgoritmeVersionDB]:
+    mock_db_response = dummy_org_data()
+    return mock_db_response
+
+
+def test_get_org_data(mocker):
+    content = dummy_org_data()
+    mock_db_response = mocked_db_org_data()
+    mocker.patch(
+        "app.controllers.pdf_download.AlgoritmeVersionRepository.get_latest_by_org_by_lang",
+        return_value=mock_db_response,
+    )
+    org_name = "sandbox"
+    response = pdf_download.get_org_data(db, org_name)
+    for i, algorithm in enumerate(response):
+        assert algorithm.name == content[i].name
+        assert algorithm.standard_version == content[i].standard_version
+        assert algorithm.lars == content[i].lars
+
+
+def test_get_algo_data(mocker):
+    content = dummy_org_data()[0]
+    mock_db_response = mocked_db_org_data()[0]
+    mocker.patch(
+        "app.controllers.pdf_download.AlgoritmeVersionRepository.get_latest_by_lars_by_lang",
+        return_value=mock_db_response,
+    )
+    response = pdf_download.get_algo_data(db, content.lars)
+
+    if not response:
+        raise ValueError
+    assert response.name == content.name
+    assert response.standard_version == content.standard_version
+    assert response.lars == content.lars
+
+
+def test_generate_pdf_download1(mocker):
+    mock_db_response = mocked_db_org_data()
+    mocker.patch(
+        "app.controllers.pdf_download.AlgoritmeVersionRepository.get_latest_by_org_by_lang",
+        return_value=mock_db_response,
+    )
+
+    org_name = "sandbox"
+    response = pdf_download.generate_pdf_download(db, org_name=org_name)
+    assert isinstance(response, StreamingResponse)
+
+
+def test_generate_word_download2(mocker):
+    mock_db_response = mocked_db_org_data()[0]
+    mocker.patch(
+        "app.controllers.pdf_download.AlgoritmeVersionRepository.get_latest_by_lars_by_lang",
+        return_value=mock_db_response,
+    )
+
+    lars = "mock_lars"
+    response = pdf_download.generate_pdf_download(db, lars=lars)
+    assert isinstance(response, StreamingResponse)
+
+    with pytest.raises(Exception):
+        pdf_download.generate_pdf_download(db)
+
+    mocker.patch(
+        "app.controllers.pdf_download.get_one_algorithm_pdf",
+        return_value=(None, "mock_filename"),
+    )
+    with pytest.raises(HTTPException):
+        pdf_download.generate_pdf_download(db, lars=lars)
+
+
+def test_get_one_algorithm_doc(mocker):
+    mocker.patch("app.controllers.pdf_download.get_algo_data", return_value=None)
+    lars = "mock_lars"
+    response = pdf_download.get_one_algorithm_pdf(db, lars)
+    assert response == (None, None)
+
+
+def test_get_all_algorithm_doc(mocker):
+    mocker.patch("app.controllers.pdf_download.get_org_data", return_value=[])
+    lars = "mock_lars"
+    response = pdf_download.get_all_algorithm_pdf(db, lars)
+    assert response == (None, None)

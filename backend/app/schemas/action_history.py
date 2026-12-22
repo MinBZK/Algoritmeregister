@@ -1,17 +1,21 @@
-from .misc import OperationEnum
-from pydantic import BaseModel, ConfigDict
 import datetime
 
+from pydantic import BaseModel, ConfigDict
 
-class ActionHistoryIn(BaseModel):
+from .misc import OperationEnum
+
+
+class ActionHistoryBase(BaseModel):
     algoritme_version_id: int
     operation: OperationEnum
     user_id: str
+
+
+class ActionHistoryIn(ActionHistoryBase):
     create_dt: datetime.datetime | None = None
 
 
-class ActionHistoryDB(ActionHistoryIn):
+class ActionHistoryDB(ActionHistoryBase):
     id: int
-    create_dt: datetime.datetime
 
     model_config = ConfigDict(from_attributes=True)

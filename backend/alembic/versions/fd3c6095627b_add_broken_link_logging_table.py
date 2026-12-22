@@ -11,7 +11,6 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 from app.schemas import Language
 
-
 # revision identifiers, used by Alembic.
 revision = "fd3c6095627b"
 down_revision = "26b1ef55e478"

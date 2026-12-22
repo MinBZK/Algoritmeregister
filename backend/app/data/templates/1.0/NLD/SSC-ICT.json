@@ -1,0 +1,51 @@
+{
+  "supplier_name": "SSC-ICT",
+  "templates": [
+    {
+      "id": "ssc-ict-vlam-chat",
+      "name": "vlam-chat",
+      "organization": null,
+      "description_short": "Vlam-chat is een veilige, lokaal gehoste AI-chatassistent ontwikkeld door SSC-ICT voor de Rijksoverheid. Het is een veilig alternatief voor AI-chatbots die in de cloud werken. Met vlam-chat kunnen ambtenaren veilig werken met generatieve AI om hun kantoorwerkzaamheden uit te voeren.",
+      "type": null,
+      "category": [
+        "Organisatie en bedrijfsvoering"
+      ],
+      "publication_category": "Overige algoritmes",
+      "website": null,
+      "status": "In gebruik",
+      "begin_date": "2026-06",
+      "end_date": null,
+      "goal": "<p>Het hoofddoel van de inzet van vlam-chat is het bieden van een veilig, veelzijdig generatief AI-systeem ter ondersteuning van algemene kantoorwerkzaamheden van medewerkers van de Rijksoverheid. Werkzaamheden die hier onder vallen zijn bijvoorbeeld: samenvatten, herschrijven of vertalen.</p>",
+      "proportionality": "<p>Het betreft een AI-systeem voor algemene doeleinden (GPAI), waardoor het doel en impact afhankelijk kan zijn van de context waarbinnen het wordt ingezet.</p>",
+      "provider": "Vlam-chat is ontwikkeld door SSC-ICT. De AI-modellen Mistral Medium 3 en Shieldstral zijn geleverd door Mistral. De software Presidio is op basis van open source van de Data Privacy Stack.",
+      "lawful_basis": null,
+      "lawful_basis_grouping": [
+        {
+          "title": "Verordening Artificiële Intelligentie (AI Act)",
+          "link": "https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=OJ:L_202401689"
+        },
+        {
+          "title": "Algemene verordening gegevensbescherming (AVG)",
+          "link": "https://wetten.overheid.nl/BWBR0040940"
+        },
+        {
+          "title": "Cyberbeveiligingswet (CBW)",
+          "link": "https://wetten.overheid.nl/BWBR0052872/2026-08-15/0"
+        }
+      ],
+      "impacttoetsen": "<div><p>De DPIA is uitgevoerd omdat er sprake is van:</p><ol><li>Innovatieve technologie;</li><li>Grootschalige gegevensverwerking, omdat veel ambtenaren gebruiker zijn.</li></ol></div>",
+      "iama_description": null,
+      "url": null,
+      "standard_version": "1.0",
+      "uuid": null,
+      "source_id": null,
+      "tags": "<p>AI, Chatbot, SSC-ICT, Generatieve AI, vlam, vlam-chat</p>",
+      "source_data": "<p>Gebruikers worden gestimuleerd om zorgvuldig om te gaan met gegevens die zij invoeren in vlam-chat. Zij zijn zelf verantwoordelijk voor de ingevoerde gegevens. Vlam-chat waarschuwt gebruikers als zij gevoelige gegevens invoeren, die als zodanig worden herkend door vlam-chat. Het gaat bijvoorbeeld om BSN-nummers.</p>",
+      "source_data_link": null,
+      "methods_and_models": "<div><p>Zodra de gebruiker een chatbericht (prompt) heeft verzonden via de webapplicatie, start het algoritme. Vervolgens controleert vlam-chat de prompt, bijvoorbeeld op gegevens die niet verwerkt mogen worden. Dit zijn zogenoemde moderatiemaatregelen. Als gevoelige informatie wordt gedetecteerd, weegt de applicatie af wat er moet gebeuren: het weghalen van gegevens, de gebruiker attenderen of mogelijk verkeerd gebruik of het blokkeren van de prompt.</p><p>Zolang het prompt niet wordt geblokkeerd, wordt de prompt aangeboden aan het AI-model. Deze zal tot een antwoord komen met behulp van een systeemprompt. Dit is een instructie die helpt om tot betere antwoorden te komen.</p><p>Het huidige model dat wordt gebruikt is Mistral Medium 3.5. Dit kan in de toekomst vervangen worden als er betere modellen beschikbaar komen. De documentatie van dit model staat op de website van Mistral. Vervolgens controleert vlam-chat opnieuw de uitkomst, aan de hand van moderatiemaatregelen, waarna de gebruiker het antwoord krijgt te zien.</p><p>Afwezigheid van leervermogen</p><p>Vlam-chat is niet zelflerend en de data die gebruiker naar vlam-chat sturen zal niet gebruikt worden voor het trainen van AI-modellen.</p><p>Moderatiemaatregelen</p><p>Als onderdeel van de moderatiemaatregelen, wordt gebruik gemaakt van het AI-model Shieldstral. De documentatie van dit model staat op de website van Mistral.</p><p>Dit model wordt aangevuld met de inzet van Presidio, zonder diens AI-gestuurd capaciteiten. De documentatie van Presidio staat op de website van Presidio.</p></div>",
+      "publiccode": null,
+      "human_intervention": "<p>Menselijke tussenkomst en controle is in het gebruik altijd de norm. De medewerker die vlam-chat gebruikt, is verantwoordelijk voor de einduitkomst en beoordeelt, corrigeert of vult de uitkomst altijd aan of negeert deze indien nodig. De uitkomst van vlam-chat heeft zelf geen enkele formele status. Het is voor de gebruiker altijd mogelijk om af te wijken van wat vlam-chat voorstelt.</p>",
+      "risks": "<div><p>Bij de inzet van vlam-chat zijn de volgende risico's geïdentificeerd:</p><ol><li>Onjuiste of misleidende output (hallucinaties): het model kan foutieve informatie genereren. Als gebruikers de output onvoldoende kritisch controleren kunnen onjuistheden zich verspreiden binnen de organisatie.</li><li>Bevooroordeelde of discriminerende output(bias): het model kan maatschappelijke vooroordelen uit de trainingsdata reproduceren.</li><li>Verschraling van vakmanschap (deskilling): veelvuldig gebruik kan op termijn het kritisch denkvermogen en de professionele autonomie van medewerkers verminderen.</li><li>Function creep: het risico dat vlam-chat in de praktijk wordt ingezet voor andere, mogelijk hoog-risico, doeleinden dan waarvoor het is bedoeld.</li></ol><p>Deze risico's worden beperkt met maatregelen zoals:</p><ol><li>gebruikers volgen een AI-geletterdheidstraining voordat zij toegang krijgen;</li><li>de output van vlam-chat geldt altijd als een concept dat menselijke controle vereist.</li></ol><p>Gebruik van vlam-chat is enkel buiten de hoog-risicotoepassingen, zoals werving en selectie, rechtshandhaving of het toekennen van uitkeringen.</p></div>"
+    }
+  ]
+}

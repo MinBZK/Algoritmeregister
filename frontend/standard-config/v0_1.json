@@ -322,15 +322,6 @@
                 "show_always": false,
                 "help_text": "Het geografische gebied waarin het algoritme wordt ingezet."
             },
-            "lang": {
-                "title": "Taal",
-                "maxLength": 1024,
-                "type": "string",
-                "example": "",
-                "instructions": "",
-                "show_always": false,
-                "help_text": "De taal waarin deze registratie is ingevoerd."
-            },
             "revision_date": {
                 "title": "Herzieningsdatum",
                 "maxLength": 1024,

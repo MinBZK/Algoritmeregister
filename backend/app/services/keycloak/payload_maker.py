@@ -48,7 +48,7 @@ class KeycloakPayloadMaker:
         skip: int | None = None,
         group: str | None = None,
         role: str | None = None,
-        q: str | None = None
+        q: str | None = None,
     ) -> dict:
         """
         Converts keyword arguments to a query that keycloak API understands.

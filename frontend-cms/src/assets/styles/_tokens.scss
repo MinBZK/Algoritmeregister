@@ -1,0 +1,186 @@
+// Design tokens for the CMS, copied from the design proposal
+// "Algoritmeregister CMS — ontwerpvoorstel v2" (sections 1 and 2).
+// See docs/CMS_DESIGN_SYSTEM.md. Components only use the semantic layer;
+// dark mode overrides only that layer.
+
+/* ==========================================================================
+   1. TOKENS — PRIMITIEVEN
+   Ruwe waarden. Nergens direct gebruiken in componenten; alleen doorgeven
+   aan de semantische laag hieronder. Zo kun je later één keer van palet
+   wisselen zonder componenten aan te raken.
+   Blauw/groen/oranje/rood volgen de Rijkshuisstijl-webkleuren.
+   ========================================================================== */
+:root {
+  /* Blauw — Rijkshuisstijl */
+  --ar-blue-050: #eaf2f9;
+  --ar-blue-100: #cfe3f2;
+  --ar-blue-200: #8fbfe0;
+  --ar-blue-400: #007bc7; /* hemelblauw  */
+  --ar-blue-600: #01689b; /* lintblauw   */
+  --ar-blue-800: #154273; /* donkerblauw */
+  --ar-blue-900: #0f2f52;
+
+  /* Neutraal — licht koel, zodat het blauw er niet vuil naast valt */
+  --ar-grey-000: #ffffff;
+  --ar-grey-025: #fafbfc;
+  --ar-grey-050: #f4f6f8;
+  --ar-grey-100: #e9edf1;
+  --ar-grey-200: #d6dce3;
+  --ar-grey-300: #b6c0ca;
+  --ar-grey-500: #6b7885;
+  --ar-grey-600: #535e69;
+  --ar-grey-700: #3b444d;
+  --ar-grey-800: #252c33;
+  --ar-grey-850: #1b2127;
+  --ar-grey-900: #12171c;
+
+  --ar-green-050: #e8f2e2;
+  --ar-green-600: #39870c;
+  --ar-green-700: #2b6609;
+  --ar-amber-050: #fdf0e0;
+  --ar-amber-600: #a35a00;
+  --ar-amber-700: #7d4500;
+  --ar-red-050: #fbe9e8;
+  --ar-red-600: #d52b1e;
+  --ar-red-700: #a81f15;
+
+  /* Typografie
+     RO Sans is licentieplichtig. Source Sans 3 ligt er qua humanistische
+     vormen dicht tegenaan en is vrij te gebruiken; vervang de eerste
+     familienaam zodra je de licentie hebt. */
+  --ar-font-ui:
+    'Source Sans 3', 'RO Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ar-font-mono:
+    'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --ar-size-11: 0.6875rem;
+  --ar-size-12: 0.75rem;
+  --ar-size-13: 0.8125rem;
+  --ar-size-14: 0.875rem;
+  --ar-size-15: 0.9375rem;
+  --ar-size-16: 1rem;
+  --ar-size-18: 1.125rem;
+  --ar-size-22: 1.375rem;
+  --ar-size-28: 1.75rem;
+
+  --ar-weight-regular: 400;
+  --ar-weight-medium: 500;
+  --ar-weight-semibold: 600;
+  --ar-leading-tight: 1.25;
+  --ar-leading-normal: 1.5;
+  --ar-leading-loose: 1.65;
+
+  /* Ruimte — 4px-basisraster */
+  --ar-space-1: 0.25rem;
+  --ar-space-2: 0.5rem;
+  --ar-space-3: 0.75rem;
+  --ar-space-4: 1rem;
+  --ar-space-5: 1.25rem;
+  --ar-space-6: 1.5rem;
+  --ar-space-8: 2rem;
+  --ar-space-10: 2.5rem;
+
+  --ar-radius-sm: 3px;
+  --ar-radius-md: 5px;
+  --ar-radius-lg: 8px;
+  --ar-radius-pill: 999px;
+  --ar-border-hairline: 1px;
+
+  --ar-duration-fast: 120ms;
+  --ar-duration-base: 200ms;
+  --ar-ease: cubic-bezier(0.2, 0, 0.2, 1);
+
+  --ar-layout-sidebar: 15rem;
+  --ar-layout-content-max: 78rem;
+}
+
+/* ==========================================================================
+   2. TOKENS — SEMANTISCH
+   Dit is de laag die componenten gebruiken. Alleen deze laag wordt hieronder
+   overschreven voor donkere modus; alle componenten volgen dan vanzelf.
+   Naamgeving sluit aan op NL Design System (utrecht-/nl-)-conventies, zodat
+   omzetten later een zoek-en-vervang is.
+   ========================================================================== */
+:root {
+  --ar-surface-page: var(--ar-grey-050);
+  --ar-surface-raised: var(--ar-grey-000);
+  --ar-surface-sunken: var(--ar-grey-025);
+  --ar-surface-hover: var(--ar-grey-050);
+  --ar-surface-selected: var(--ar-blue-050);
+  --ar-surface-chrome: var(--ar-grey-000);
+
+  --ar-text-default: var(--ar-grey-800);
+  --ar-text-muted: var(--ar-grey-600);
+  --ar-text-subtle: var(--ar-grey-500);
+  --ar-text-inverse: var(--ar-grey-000);
+  --ar-text-link: var(--ar-blue-600);
+
+  --ar-border-subtle: var(--ar-grey-100);
+  --ar-border-default: var(--ar-grey-200);
+  --ar-border-strong: var(--ar-grey-300);
+
+  --ar-action-primary-bg: var(--ar-blue-600);
+  --ar-action-primary-bg-hover: var(--ar-blue-800);
+  --ar-action-primary-text: var(--ar-grey-000);
+  --ar-action-secondary-border: var(--ar-grey-300);
+  --ar-action-secondary-text: var(--ar-grey-800);
+  --ar-action-danger-text: var(--ar-red-600);
+
+  --ar-focus-ring: var(--ar-blue-400);
+  --ar-control-accent: var(--ar-blue-600);
+
+  --ar-status-live-bg: var(--ar-green-050);
+  --ar-status-live-text: var(--ar-green-700);
+  --ar-status-live-dot: var(--ar-green-600);
+  --ar-status-draft-bg: var(--ar-amber-050);
+  --ar-status-draft-text: var(--ar-amber-700);
+  --ar-status-draft-dot: var(--ar-amber-600);
+  --ar-status-offline-bg: var(--ar-grey-100);
+  --ar-status-offline-text: var(--ar-grey-700);
+  --ar-status-offline-dot: var(--ar-grey-500);
+
+  --ar-shadow-raised: 0 1px 2px rgba(18, 23, 28, 0.06);
+  --ar-shadow-overlay: 0 4px 16px rgba(18, 23, 28, 0.12);
+}
+
+/* Donkere modus: alleen de semantische laag verschuift. */
+:root[data-theme='dark'] {
+  --ar-surface-page: var(--ar-grey-900);
+  --ar-surface-raised: var(--ar-grey-850);
+  --ar-surface-sunken: var(--ar-grey-900);
+  --ar-surface-hover: var(--ar-grey-800);
+  --ar-surface-selected: #16324d;
+  --ar-surface-chrome: var(--ar-grey-850);
+
+  --ar-text-default: var(--ar-grey-050);
+  --ar-text-muted: var(--ar-grey-300);
+  --ar-text-subtle: #8f9aa5;
+  --ar-text-link: #7cc0ea;
+
+  --ar-border-subtle: #2b333b;
+  --ar-border-default: #39434d;
+  --ar-border-strong: #4d5862;
+
+  --ar-action-primary-bg: var(--ar-blue-400);
+  --ar-action-primary-bg-hover: #3396d6;
+  --ar-action-primary-text: var(--ar-grey-900);
+  --ar-action-secondary-border: #4d5862;
+  --ar-action-secondary-text: var(--ar-grey-050);
+  --ar-action-danger-text: #f08a80;
+
+  --ar-focus-ring: #7cc0ea;
+  --ar-control-accent: var(--ar-blue-400);
+
+  --ar-status-live-bg: #1d3315;
+  --ar-status-live-text: #a7d68a;
+  --ar-status-live-dot: #5aa832;
+  --ar-status-draft-bg: #3a2a12;
+  --ar-status-draft-text: #e6b26a;
+  --ar-status-draft-dot: #c98420;
+  --ar-status-offline-bg: #2b333b;
+  --ar-status-offline-text: #b6c0ca;
+  --ar-status-offline-dot: #8f9aa5;
+
+  --ar-shadow-raised: none;
+  --ar-shadow-overlay: 0 4px 16px rgba(0, 0, 0, 0.5);
+}

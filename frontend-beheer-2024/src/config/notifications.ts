@@ -123,6 +123,12 @@ export const notifications: Record<string, Notification> = {
     message: 'Het algoritme is succesvol vrijgegeven.',
     theme: SnackbarTheme.success,
   },
+  releaseToReviewerSuccess: {
+    message:
+      'Vraag uw collega om de algoritmebeschrijving te beoordelen. Pas na goedkeuring kan deze gepubliceerd worden.',
+    theme: SnackbarTheme.success,
+    duration: 0,
+  },
   releaseOnPublishedError: {
     message:
       'Dit algoritme kan niet worden vrijgegeven. Deze fout kan voorkomen als een gepubliceerd en ongewijzigd algoritme word vrijgegeven.',
@@ -150,6 +156,11 @@ export const notifications: Record<string, Notification> = {
       'Een gedeelte van het proces is misgegaan. Probeer het opnieuw of ververs je scherm.',
     theme: SnackbarTheme.error,
   },
+  frontendValidationError: {
+    message:
+      'Het formulier bevat fouten. Verbeter de gemarkeerde velden voor het opslaan.',
+    theme: SnackbarTheme.error,
+  },
   fetchAlgorithmVersionsError: {
     message: 'Er is iets fout gegaan bij het ophalen van opgeslagen versies.',
     theme: SnackbarTheme.error,
@@ -159,7 +170,8 @@ export const notifications: Record<string, Notification> = {
     theme: SnackbarTheme.success,
   },
   archiveVersionError: {
-    message: 'Er is iets fout gegaan bij het archiveren van de geselecteerde versie.',
+    message:
+      'Er is iets fout gegaan bij het archiveren van de geselecteerde versie.',
     theme: SnackbarTheme.error,
   },
   unarchiveVersionSuccess: {
@@ -167,7 +179,8 @@ export const notifications: Record<string, Notification> = {
     theme: SnackbarTheme.success,
   },
   unarchiveVersionError: {
-    message: 'Er is iets fout gegaan bij het dearchiveren van de geselecteerde versie.',
+    message:
+      'Er is iets fout gegaan bij het dearchiveren van de geselecteerde versie.',
     theme: SnackbarTheme.error,
   },
 }
@@ -210,7 +223,8 @@ export const dialogContent: Record<string, ActionWarning> = {
   },
   showArchivedVersion: {
     title: 'je gaat een gearchiveerde versie inladen',
-    content: 'U gaat een gearchiveerde versie van dit algoritme in het webformulier laden.',
+    content:
+      'U gaat een gearchiveerde versie van dit algoritme in het webformulier laden.',
   },
 }
 
@@ -240,4 +254,13 @@ export const httpNotifications: Record<number, Notification> = {
       '(500) Er is een interne applicatiefout opgetreden. Neem contact op met de beheerder.',
     theme: SnackbarTheme.error,
   },
+}
+
+export const actionThemes: Record<
+  string,
+  'primary' | 'default' | 'delete' | 'green' | 'purple'
+> = {
+  publish: 'green',
+  release_to_2: 'green',
+  release: 'green',
 }

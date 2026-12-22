@@ -22,7 +22,6 @@
     "data",
     "technical_operation",
     "supplier",
-    "language",
     "schema"
   ],
   "properties": {
@@ -305,15 +304,6 @@
       "description": "Een URL naar de codepagina van de ontwikkelaar. Op deze pagina is de code van het algoritme te vinden. Indien er geen codebase publiekelijk beschikbaar is, dient dit veld leeg te blijven.",
       "instructions": "Een URL naar de codepagina van de ontwikkelaar. Op deze pagina is de code van het algoritme te vinden. Indien er geen codebase publiekelijk beschikbaar is, dient dit veld leeg te blijven. Begin een URL met https://",
       "example": "https://github.com/haakssoftwarebedrijf/vrisoftware"
-    },
-    "language": {
-      "name": "Taal",
-      "category": "Metadata",
-      "const": "nld",
-      "display": "hidden",
-      "description": "De taal waarin deze registratie is ingevoerd.",
-      "instructions": "De code van de taal van de registratie. Dit veld is aanwezig, omdat het Algoritmeregister meertalig aangeboden kan worden. Op dit moment wordt alleen Nederlands (nld) aangeboden. De talen zijn in ISO 639-3 code.",
-      "example": "nld"
     },
     "schema": {
       "name": "Schema",

@@ -1,4 +1,4 @@
-export interface apiStandardField {
+export interface ApiStandardField {
   title: string
   maxLength?: string
   type: string
@@ -11,5 +11,5 @@ export interface apiStandardField {
 }
 
 export interface AlgorithmIn {
-  [key: string]: apiStandardField
+  [key: string]: ApiStandardField
 }

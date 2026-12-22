@@ -1,16 +1,22 @@
 <template>
   <v-chip
+    tabindex="0"
     prepend-icon="mdi-information-outline"
     class="chip-colours"
     rounded="pill"
+    aria-describedby="status-chip-hint"
   >
     {{ currentChip.text }}
+    <span class="sr-only"
+      >. {{ currentChip.menuText }}. {{ nextStepText }}</span
+    >
     <v-menu
       activator="parent"
       scroll-strategy="none"
       location="right center"
       offset="10"
       open-on-hover
+      open-on-focus
     >
       <v-card
         class="rounded-card"
@@ -27,11 +33,18 @@
       </v-card>
     </v-menu>
   </v-chip>
+  <output
+    id="status-chip-hint"
+    aria-live="polite"
+    aria-atomic="true"
+    class="sr-only"
+  >
+    {{ currentChip.menuText }}. {{ nextStepText }}
+  </output>
 </template>
 
 <script setup lang="ts">
 import { useFormDataStore } from '@/store/form-data'
-import { computed } from 'vue'
 
 const dataStore = useFormDataStore()
 const state = computed(() => dataStore.data.state)
@@ -39,6 +52,7 @@ const state = computed(() => dataStore.data.state)
 interface Chip {
   text: string
   menuText: string
+  nextStepText: string
   backgroundColour: string
   backgroundColourHover: string
 }
@@ -59,6 +73,8 @@ const chips: Record<string, Chip> = {
   notPublished: {
     text: 'Niet gepubliceerd',
     menuText: 'Deze algoritmebeschrijving is nog niet gepubliceerd',
+    nextStepText:
+      'Als u tevreden bent met uw beschrijving, kunt u op de knop "Vrijgeven" klikken. U kunt uw beschrijving nog zo vaak aanpassen als u wilt voordat u deze vrijgeeft. Na het vrijgeven controleert een redacteur uw beschrijving voordat deze gepubliceerd wordt.',
     backgroundColour: '#ffa5a2',
     backgroundColourHover: 'rgb(255, 81, 81)',
   },
@@ -66,12 +82,16 @@ const chips: Record<string, Chip> = {
     text: 'Vrijgegeven, wachten op goedkeuring',
     menuText:
       'Deze algoritmebeschrijving wordt op dit moment beoordeeld door een eindredacteur',
+    nextStepText:
+      'Er is geen actie vereist. Een eindredacteur beoordeelt momenteel uw beschrijving.',
     backgroundColour: '#fffd76',
     backgroundColourHover: 'rgb(246, 250, 24)',
   },
   published: {
     text: 'Gepubliceerd',
     menuText: 'Deze algoritmebeschrijving is gepubliceerd.',
+    nextStepText:
+      'Uw beschrijving is gepubliceerd en zichtbaar op het Algoritmeregister.',
     backgroundColour: '#91ff97',
     backgroundColourHover: 'rgb(82, 255, 30)',
   },
@@ -79,10 +99,18 @@ const chips: Record<string, Chip> = {
     text: 'Er is iets foutgegaan',
     menuText:
       'Deze tekst hoor je niet te zien, neem aub contact op met de beheerder.',
+    nextStepText: 'Neem contact op met de beheerder.',
     backgroundColour: 'red',
     backgroundColourHover: 'red',
   },
 }
+
+const nextStepText = computed(() => {
+  if (currentChip.value === chips.notPublished && dataStore.unsavedChanges) {
+    return 'U heeft wijzigingen. Deze kunt u opslaan met de knop "Opslaan".'
+  }
+  return currentChip.value.nextStepText
+})
 
 const backgroundColour = computed(() => currentChip.value.backgroundColour)
 const hoveredBackground = computed(

@@ -1,11 +1,13 @@
 import type { DocumentCount } from './aggregates'
 import type { Language } from '@/types/algoritme'
 import type {
+  MiniTrendSeries,
+  MonthlyCount,
+  NationalOrganisationsCountDashboard,
   OrganisationTop20,
   PublicationCategoriesCount,
-  MonthlyCount,
-  HtmlFiguresRecent,
-  NationalOrganisationsCountDashboard,
+  PublicationCategoryPerMinistryDashboard,
+  ZboCount,
 } from '@/types/dashboard'
 
 const getJoinedOrg = () => {
@@ -22,16 +24,53 @@ const getPublishedAlg = () => {
   })
 }
 
-const getOrgTop20 = (language: Language) => {
-  return useFetch<OrganisationTop20[]>(`/organisation/top-20/${language}`, {
+const getJoinedOrgData = () =>
+  $fetch<MonthlyCount[]>('/organisation/joined-permonth', {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
     method: 'GET',
   })
+
+const getPublishedAlgData = () =>
+  $fetch<MonthlyCount[]>('/algorithm/published-permonth', {
+    baseURL: useRuntimeConfig().public.apiBaseUrl,
+    method: 'GET',
+  })
+
+const getStatusTrendData = async (
+  language: Language
+): Promise<MiniTrendSeries[]> => {
+  const raw = await $fetch<{ status: string; data: MonthlyCount[] }[]>(
+    `/algorithm/status-permonth/${encodeURIComponent(language)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+      method: 'GET',
+    }
+  )
+  return raw.map((s) => ({ value: s.status, data: s.data }))
 }
 
-const getPubCategories = (language: Language) => {
-  return useFetch<PublicationCategoriesCount[]>(
-    `/algorithm/publication-categories/${language}`,
+const getPubcatTrendData = async (
+  language: Language
+): Promise<MiniTrendSeries[]> => {
+  const raw = await $fetch<{ category: string; data: MonthlyCount[] }[]>(
+    `/algorithm/publication-categories-permonth/${encodeURIComponent(language)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+      method: 'GET',
+    }
+  )
+  return raw.map((s) => ({ value: s.category, data: s.data }))
+}
+
+const getPublishingOrgData = () =>
+  $fetch<MonthlyCount[]>('/organisation/publishing-permonth', {
+    baseURL: useRuntimeConfig().public.apiBaseUrl,
+    method: 'GET',
+  })
+
+const getOrgTop20 = (language: Language) => {
+  return useFetch<OrganisationTop20[]>(
+    `/organisation/top-20/${encodeURIComponent(language)}`,
     {
       baseURL: useRuntimeConfig().public.apiBaseUrl,
       method: 'GET',
@@ -39,9 +78,38 @@ const getPubCategories = (language: Language) => {
   )
 }
 
+const getPubCategories = (language: Language) => {
+  return useFetch<PublicationCategoriesCount[]>(
+    `/algorithm/publication-categories/${encodeURIComponent(language)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+      method: 'GET',
+    }
+  )
+}
+
+const getPubCategoriesData = (language: Language) =>
+  $fetch<PublicationCategoriesCount[]>(
+    `/algorithm/publication-categories/${encodeURIComponent(language)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+      method: 'GET',
+    }
+  )
+
 const getNationalOrgs = (language: Language) => {
   return useFetch<NationalOrganisationsCountDashboard[]>(
-    `/algorithm/national-organisations/${language}`,
+    `/algorithm/national-organisations/${encodeURIComponent(language)}`,
+    {
+      baseURL: useRuntimeConfig().public.apiBaseUrl,
+      method: 'GET',
+    }
+  )
+}
+
+const getPublicationCategoriesPerMinistry = (language: Language) => {
+  return useFetch<PublicationCategoryPerMinistryDashboard[]>(
+    `/algorithm/publication-categories-per-ministry/${encodeURIComponent(language)}`,
     {
       baseURL: useRuntimeConfig().public.apiBaseUrl,
       method: 'GET',
@@ -50,55 +118,87 @@ const getNationalOrgs = (language: Language) => {
 }
 
 const getMunicipalityData = () => {
-  return useFetch<DocumentCount[]>('/organisation/municipalities', {
+  return $fetch<DocumentCount[]>('/organisation/municipalities', {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
     method: 'GET',
   })
 }
 
 const getProvinceData = () => {
-  return useFetch<DocumentCount[]>('/organisation/provinces', {
+  return $fetch<DocumentCount[]>('/organisation/provinces', {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
     method: 'GET',
   })
 }
 
 const getWaterAuthorityData = () => {
-  return useFetch<DocumentCount[]>('/organisation/water-authorities', {
+  return $fetch<DocumentCount[]>('/organisation/water-authorities', {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
     method: 'GET',
   })
 }
 
 const getEnvironmentalServiceData = () => {
-  return useFetch<DocumentCount[]>('/organisation/environmental-services', {
+  return $fetch<DocumentCount[]>('/organisation/environmental-services', {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
     method: 'GET',
   })
 }
 
 const getSafetyData = () => {
-  return useFetch<DocumentCount[]>('/organisation/safety-regions', {
+  return $fetch<DocumentCount[]>('/organisation/safety-regions', {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
     method: 'GET',
   })
 }
 
-const getHtmlFiguresRecent = () =>
-  useFetch<HtmlFiguresRecent>(`/dashboard/figures`, {
+const getGGDRegionData = () => {
+  return $fetch<DocumentCount[]>('/organisation/ggd-regions', {
     baseURL: useRuntimeConfig().public.apiBaseUrl,
+    method: 'GET',
+  })
+}
+
+const getTaxCollaborationData = () => {
+  return $fetch<DocumentCount[]>('/organisation/tax-collaborations', {
+    baseURL: useRuntimeConfig().public.apiBaseUrl,
+    method: 'GET',
+  })
+}
+
+const getJeugdzorgRegioData = () => {
+  return $fetch<DocumentCount[]>('/organisation/jeugdzorgregios', {
+    baseURL: useRuntimeConfig().public.apiBaseUrl,
+    method: 'GET',
+  })
+}
+
+const getZboData = () =>
+  $fetch<ZboCount[]>('/organisation/zbo', {
+    baseURL: useRuntimeConfig().public.apiBaseUrl,
+    method: 'GET',
   })
 
 export default {
-  getHtmlFiguresRecent,
   getJoinedOrg,
   getPublishedAlg,
+  getJoinedOrgData,
+  getPublishedAlgData,
+  getPublishingOrgData,
+  getPubCategoriesData,
+  getStatusTrendData,
+  getPubcatTrendData,
   getOrgTop20,
   getNationalOrgs,
+  getPublicationCategoriesPerMinistry,
   getPubCategories,
   getMunicipalityData,
   getProvinceData,
   getWaterAuthorityData,
   getEnvironmentalServiceData,
   getSafetyData,
+  getZboData,
+  getGGDRegionData,
+  getTaxCollaborationData,
+  getJeugdzorgRegioData,
 }

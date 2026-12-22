@@ -1,18 +1,8 @@
+import type { components } from '.'
 import { FastApiResponse } from '.'
-import { User } from './user'
 
-export interface FlowRole {
-  key: string
-  alias: string
-  min_required: number
-  members: User[]
-}
-
-export interface Flow {
-  key: string
-  alias: string
-  roles: FlowRole[]
-}
+export type FlowRole = components['schemas']['FlowStructureRole']
+export type Flow = components['schemas']['FlowStructure']
 
 export interface FlowResponse extends FastApiResponse {
   data: Flow

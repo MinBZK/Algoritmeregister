@@ -1,9 +1,7 @@
-export enum Language {
-  NLD = 'NLD',
-  ENG = 'ENG',
-  FRY = 'FRY',
-  PAP = 'PAP',
-}
+import type { components } from '.'
+
+export type Language = components['schemas']['Language']
+export const Language = { NLD: 'NLD' } as const
 
 export interface Algoritme {
   algoritme_id: string

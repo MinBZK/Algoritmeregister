@@ -32,7 +32,7 @@
     },
     {
       "key": "metadata_algorithm",
-      "rows": ["url", "contact_email", "area", "lang", "revision_date"]
+      "rows": ["url", "contact_email", "area", "revision_date"]
     },
     {
       "key": "toepassing",
